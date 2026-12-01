@@ -29,5 +29,8 @@ Used by `js/credit.js`, `data/outside-credit.json` and the limits in the Outside
 ## Registration day
 UVU's semester pages only say "by credit hours earned". No page read says whether AP or transfer credit counts, so the registration line uses the audit's classes alone.
 
+## Transfer Guide (found, not built)
+Base https://userve.uvu.edu/BannerExtensibility/internalPb/virtualDomains.sztrnart_single_courses (and `_multiple_courses`, `_schools`), query `max=5000&hold_sbgi=<school code>&pfilter=`. SLCC 004290 is 2.1 MB raw: subject, number, title, term, UVU subject/number/title, attributes, connector. "ZZZ 0000 NOT ACCEPTABLE" = no credit; one class can have several terms. Codes: Why not yet (measured 2026-12-01 on SLCC): the answer stops at exactly 5000 rows (so it's cut off; paging not worked out), there are no credit hours or lowest grade, and core classes have two answers with the same date and no connector (MATH 1050 gives MATH 1055 and MATH 1050; MATH 1030 and 1040 too), so the safe version would say "ask UVU" for the classes most people bring. Other codes: BYU 004266, BYU-Idaho 000926, U of U 004274, USU 004276, Weber 004282, Snow 004273, SUU 004271, Utah Tech 004272, Westminster 004284, Ensign 004270.
+
 ## Not used
 Cheap-credit hints: UVU's pages give no per-exam prices or pass rates to state as fact, so nothing was built.

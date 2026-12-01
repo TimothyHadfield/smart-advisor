@@ -1765,9 +1765,10 @@ function saveCredit(list) {
 async function openCredit() {
   cr.exam = cr.undo = null;
   $('crDlg').dataset.step = 'list';
+  const loading = loadCredit(); // (started first: the sheet says Loading… until it ends)
   drawCredit();
   openDlg($('crDlg'));
-  await loadCredit();
+  await loading;
   refresh();
   if ($('crDlg').open) drawCredit();
 }
@@ -1785,7 +1786,7 @@ function drawCredit() {
     list.innerHTML = (ev?.rows || []).map((r) => `<li><button type="button" data-del="${esc(r.id)}" aria-label="Remove ${esc(r.test)} ${esc(r.exam)}"><span><b>${esc(r.test)} ${esc(r.exam)}</b>`
       + `${r.low ? esc(` · ${scoreText(r, r.test)}`) : ''}<br>${esc(r.gives.map(giveText).join(' + ') || 'No credit')}</span><em>Remove</em></button></li>`).join('') || '<li class="none">No scores yet</li>';
     const lim = limitsFor(entry(major()));
-    const tot = model ? P.degreeTotals(model, realSet(), lastPlan?.semesters && !exploring() ? lastPlan.semesters : makePlan(model, realSet(), { ...planOpts(true), grades: realGrades() }).semesters).credits : 0;
+    const tot = model ? makePlan(model, realSet(), { ...planOpts(true), grades: realGrades() }).totals.credits : 0;
     // not UVU's: these scores + what the audit marks transfer / AP / concurrent
     const rows = model ? classGroups({ model, completed: actualSet(), actual: actualSet(), grades: gradeMap(), src: {}, catalog: courseCat.map }) : [];
     const away = (rows.find((g) => g.key === 'apce')?.rows || []).reduce((a, r) => a + (Number(r.credits) || 0), 0) + (ev?.credits || 0);

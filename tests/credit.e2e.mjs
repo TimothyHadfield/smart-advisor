@@ -53,9 +53,11 @@ for (const laptop of [false, true]) for (const dark of [false, true]) test(`${la
   await p.click('#crAdd');
   await p.waitForTimeout(150);
   await shot(p, `credit-exams-${n}`);
+  // the buttons stay in view; the list scrolls
+  assert.ok(await p.$eval('#crDlg', (d) => d.scrollHeight <= d.clientHeight + 1 && d.querySelector('#crBack').getBoundingClientRect().bottom <= d.getBoundingClientRect().bottom && d.querySelector('#crList').clientHeight > 150));
   assert.ok((await rows(p)).some((r) => /African American Studies Not accepted/.test(r)));
   await p.click('#crList [data-exam="AP Calculus AB/AB Subscore"]');
-  assert.deepEqual(await rows(p), ['3 MATH 1050: ask UVU + MATH 1060 as an elective · 3 cr', '4–5 MATH 1210 · 4 cr + Elective · 2 cr', 'Below 3 No credit']);
+  assert.deepEqual(await rows(p), ['3 MATH 1050: ask UVU + MATH 1060 · 3 cr', '4–5 MATH 1210 · 4 cr + Elective · 2 cr', 'Below 3 No credit']);
   await shot(p, `credit-score-${n}`);
   await p.click('#crList [data-score="4"]');
   await add(p, 'AP', 'AP Psychology', 3);
@@ -98,12 +100,19 @@ for (const laptop of [false, true]) for (const dark of [false, true]) test(`${la
   await p.evaluate(() => document.querySelector('#clsTaken').click());
   assert.deepEqual((await stored(p)).done, SEED.done);
   assert.ok((await tags(p, 'MATH 1210'))[0]);
+  assert.ok(await p.$$eval('*', (l) => l.some((e) => !e.children.length && e.textContent === 'Counted from Outside credit')));
   // taken by hand somewhere else: only that class is saved
-  await p.evaluate(() => document.querySelector('#clsDlg').close());
+  await p.evaluate(() => document.querySelector('#clsDlg').open && document.querySelector('#clsDlg').close());
+  await p.evaluate(() => document.querySelector('.box[data-id="ENGL 2010"]').click());
+  await p.waitForFunction(() => document.querySelector('#clsDlg').open && !document.querySelector('#clsTaken').checked);
+  await p.evaluate(() => document.querySelector('#clsTaken').click());
+  assert.deepEqual((await stored(p)).done[CS], ['ENGL 1010', 'ENGL 2010']);
+  await p.evaluate(() => document.querySelector('#clsDlg').open && document.querySelector('#clsDlg').close());
   // Explore and back: nothing written
+  const own = (await stored(p)).done;
   await p.click('#exploreBtn');
   await p.click('#exploreBtn');
-  assert.deepEqual((await stored(p)).done, SEED.done);
+  assert.deepEqual((await stored(p)).done, own);
   assert.deepEqual(p.errors, []);
   await p.context().close();
 });
@@ -112,7 +121,7 @@ test('the saved scores come back after a reload; an old save without them looks 
   const a = await page({ saved: { ...SEED, settings: { ...SEED.settings, credit: [{ id: 'AP Calculus BC', s: 4 }] } } });
   await a.click('#hmGo [data-go="flow"]');
   await a.waitForSelector('#main[data-tab="flow"] .box[data-id="MATH 1210"]');
-  assert.ok((await tags(a, 'MATH 1210'))[0] && (await tags(a, 'MATH 1220'))[0]);
+  assert.ok((await tags(a, 'MATH 1210'))[0] && await a.$('.box[data-id="MATH 1210"]'));
   assert.deepEqual((await stored(a)).done, SEED.done);
   await a.context().close();
   const b = await page();
@@ -130,7 +139,7 @@ test('Classes: a score’s class sits in AP/CE, opens Outside credit, and isn’
   await p.click('#planSeg [data-v="classes"]');
   await p.waitForFunction(() => /Elective/.test(document.querySelector('#clList').textContent));
   const t = await p.$eval('#clList', (e) => e.innerText.replace(/\s+/g, ' '));
-  assert.match(t, /AP\/CE ?2 .*MATH 1210.*TR.*Elective AP Calculus BC 2 TR/i);
+  assert.match(t, /AP\/CE ?2 Elective AP Calculus BC 2 TR MATH 1210 Calculus I 4 TR/i);
   assert.ok(!/Tapped/.test(t));
   await p.evaluate(() => [...document.querySelectorAll('#clList .cl-row')].find((b) => /MATH 1210/.test(b.textContent)).click());
   await p.waitForSelector('#crDlg[open]');

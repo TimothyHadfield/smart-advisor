@@ -956,6 +956,8 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .minors #minFx { color: var(--fg); font-size: 14px; }
 .minors #minFx:empty { display: none; }
 .load .pick-list em { flex: none; margin-left: auto; color: var(--green); font-style: normal; font-size: 12px; font-weight: 600; }
+.credit form { max-height: calc(min(520px, 100dvh - 32px) - 32px); }
+.credit .pick-list { flex: 1 1 auto; }
 .credit .pick-list span { flex: 1; font-size: 13px; line-height: 1.35; }
 .credit .pick-list span b, .credit .pick-list button.on span { color: inherit; width: auto; }
 .credit .pick-list button > b { width: 64px; }
