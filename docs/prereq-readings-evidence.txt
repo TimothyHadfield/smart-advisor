@@ -1,0 +1,758 @@
+PREREQUISITE SENTENCES WITH MAJOR CONDITIONS OR ANY-OF LISTS: EVIDENCE (2026-12-01)
+
+1. Sentences read by hand (scripts/lib/readings.mjs). & = and, | = or. "25:" = a 2025-26 program file.
+   Programs = every program file holding the course, required or as an option.
+
+CS 3060 [2026-27, 2025-26]
+  sentence: CS 2370 , CS 2420 , and University Advanced Standing. If a computer science or software engineering major, also CS 2810 and matriculation to computer science or software engineering. If a computer engineering major, also ECE 2700 and ECE 3730
+  stored:   (CS 2370 & CS 2420 & CS 2810 & ECE 2700 & ECE 3730)
+  right:    (CS 2370 & CS 2420)  (everyone else)
+            (CS 2370 & CS 2420 & CS 2810)  for: Computer Science, Software Engineering
+            (CS 2370 & CS 2420 & ECE 2700 & ECE 3730)  for: Computer Engineering
+  the stored reading was: too strict for everyone else; too strict for Computer Science; too strict for Computer Engineering
+  programs: computer-engineering-bs, computer-science-bs, programmer-undergraduate-certificate, software-development-bas, software-engineering-bs, 25:computer-engineering-bs, 25:computer-science-computer-science-emphasis-bs, 25:computer-science-full-stack-web-development-emphasis-bs, 25:computer-science-secure-computing-emphasis-bs, 25:programmer-certificate-completion, 25:software-development-bas, 25:software-engineering-bs
+
+ART 1410 [2026-27, 2025-26]
+  sentence: ART 1400 . For DGM majors: DGM 1110 , DWDD 1400 .
+  stored:   (ART 1400 & DGM 1110 & DWDD 1400)
+  right:    ART 1400  (everyone else)
+            (ART 1400 & DGM 1110 & DWDD 1400)  for: Animation and Game Development, Digital Audio, Digital Cinema Production, Digital Communication Technology, Web Design and Development
+  the stored reading was: too strict for everyone else; same for Animation and Game Development
+  programs: art-design-aas-graphic-design-emphasis, art-design-bfa-graphic-design-emphasis, web-design-development-interaction-user-experience-emphasis-bs, 25:art-design-aas-graphic-design-emphasis, 25:art-design-bfa-graphic-design-emphasis, 25:web-design-development-interaction-user-experience-emphasis-bs
+
+ART 1420 [2026-27]
+  sentence: ART 1400 . For DGM majors: DGM 1110 and DWDD 1410 .
+  stored:   (ART 1400 & DGM 1110 & DWDD 1410)
+  right:    ART 1400  (everyone else)
+            (ART 1400 & DGM 1110 & DWDD 1410)  for: Animation and Game Development, Digital Audio, Digital Cinema Production, Digital Communication Technology, Web Design and Development
+  the stored reading was: too strict for everyone else; same for Animation and Game Development
+  programs: art-and-design-undergraduate-certificate, art-design-aa, art-design-aas-design-illustration-emphasis, art-design-aas-graphic-design-emphasis, art-design-aas-photography-emphasis, art-design-as, art-design-bfa-graphic-design-emphasis, art-design-bfa-illustration-emphasis, art-design-bfa-painting-drawing-emphasis, art-design-bfa-photography-emphasis, art-design-bfa-sculpture-ceramics-emphasis, art-design-bs, 25:art-design-aa, 25:art-design-aas-design-illustration-emphasis, 25:art-design-aas-graphic-design-emphasis, 25:art-design-aas-photography-emphasis, 25:art-design-as, 25:art-design-ba, 25:art-design-bfa-graphic-design-emphasis, 25:art-design-bfa-illustration-emphasis, 25:art-design-bfa-painting-drawing-emphasis, 25:art-design-bfa-photography-emphasis, 25:art-design-bfa-sculpture-ceramics-emphasis, 25:art-design-bs
+
+ART 1420 [2025-26]
+  sentence: ART 1400 . For DGM majors: DGM 1110 and DWDD 1430 .
+  stored:   (ART 1400 & DGM 1110 & DWDD 1430)
+  right:    ART 1400  (everyone else)
+            (ART 1400 & DGM 1110 & DWDD 1430)  for: Animation and Game Development, Digital Audio, Digital Cinema Production, Digital Communication Technology, Web Design and Development
+  the stored reading was: too strict for everyone else; same for Animation and Game Development
+  programs: art-and-design-undergraduate-certificate, art-design-aa, art-design-aas-design-illustration-emphasis, art-design-aas-graphic-design-emphasis, art-design-aas-photography-emphasis, art-design-as, art-design-bfa-graphic-design-emphasis, art-design-bfa-illustration-emphasis, art-design-bfa-painting-drawing-emphasis, art-design-bfa-photography-emphasis, art-design-bfa-sculpture-ceramics-emphasis, art-design-bs, 25:art-design-aa, 25:art-design-aas-design-illustration-emphasis, 25:art-design-aas-graphic-design-emphasis, 25:art-design-aas-photography-emphasis, 25:art-design-as, 25:art-design-ba, 25:art-design-bfa-graphic-design-emphasis, 25:art-design-bfa-illustration-emphasis, 25:art-design-bfa-painting-drawing-emphasis, 25:art-design-bfa-photography-emphasis, 25:art-design-bfa-sculpture-ceramics-emphasis, 25:art-design-bs
+
+EXSC 2500 [2026-27, 2025-26]
+  sentence: EXSC Majors: ZOOL 2320 (or 2320H), ZOOL 2325 (or 2320L), all with a C- or higher and ( MATH 1050 or MATH 1055 ). PETE and REC Majors: ZOOL 1090 .
+  stored:   (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055) & ZOOL 1090)
+  right:    (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055))  (everyone else)
+            (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055))  for: Exercise Science
+            ZOOL 1090  for: Physical Education
+            ZOOL 1090  for: Outdoor Recreation Management, Exercise Science and Outdoor Recreation - Outdoor Recreation Management
+  the stored reading was: too strict for everyone else; too strict for Exercise Science; too strict for Physical Education; too strict for Outdoor Recreation Management
+  programs: exercise-science-as, exercise-science-bs, 25:exercise-science-outdoor-recreation-as, 25:exercise-science-outdoor-recreation-emphasis-bs, 25:exercise-science-outdoor-recreation-management-emphasis-bs
+
+EXSC 2500 (prerequisite or concurrent) [2026-27, 2025-26]
+  sentence: ZOOL 2420 (or 2420H), ZOOL 2425 (or 2420L), EXSC 2700G all with a C- or higher and ( MATH 1050 or MATH 1055 ). PETE Majors: PETE 2700 with a C- or higher and ( MATH 1050 or MATH 1055 ). REC Majors: REC 2200 .
+  stored:   (ZOOL 2420 & ZOOL 2425 & EXSC 2700G & (MATH 1050 | MATH 1055) & PETE 2700 & REC 2200)
+  right:    (ZOOL 2420 & ZOOL 2425 & EXSC 2700G & (MATH 1050 | MATH 1055))  (everyone else)
+            (ZOOL 2420 & ZOOL 2425 & EXSC 2700G & (MATH 1050 | MATH 1055))  for: Exercise Science
+            (PETE 2700 & (MATH 1050 | MATH 1055))  for: Physical Education
+            REC 2200  for: Outdoor Recreation Management, Exercise Science and Outdoor Recreation - Outdoor Recreation Management
+  the stored reading was: too strict for everyone else; too strict for Exercise Science; too strict for Physical Education; too strict for Outdoor Recreation Management
+  programs: exercise-science-as, exercise-science-bs, 25:exercise-science-outdoor-recreation-as, 25:exercise-science-outdoor-recreation-emphasis-bs, 25:exercise-science-outdoor-recreation-management-emphasis-bs
+
+EXSC 3500 [2026-27, 2025-26]
+  sentence: ZOOL 2320 (or 2320H), ZOOL 2325 (or 2320L), all with a C- or higher and MATH 1050 or MATH 1055 . PETE Majors: ZOOL 1090 and PETE 2700 both with a C- or higher and MATH 1050 or MATH 1055 . REC Majors: ZOOL 1090 and REC 2200 both with a C- or higher and STAT 1040 or STAT 1045 or MATH 1050 or MATH 1055 . All: University Advanced Standing
+  stored:   (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055 | ZOOL 1090) & PETE 2700 & REC 2200 & (STAT 1040 | STAT 1045 | MATH 1050 | MATH 1055))
+  right:    (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055))  (everyone else)
+            (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055))  for: Exercise Science
+            (ZOOL 1090 & PETE 2700 & (MATH 1050 | MATH 1055))  for: Physical Education
+            (ZOOL 1090 & REC 2200 & (STAT 1040 | STAT 1045 | MATH 1050 | MATH 1055))  for: Outdoor Recreation Management, Exercise Science and Outdoor Recreation - Outdoor Recreation Management
+  the stored reading was: both too strict and too loose for everyone else; both too strict and too loose for Exercise Science; both too strict and too loose for Physical Education; both too strict and too loose for Outdoor Recreation Management
+  programs: biomedical-science-bs, exercise-science-bs, exercise-science-minor, physical-education-teacher-bs, 25:biomedical-science-bs, 25:exercise-science-minor, 25:exercise-science-outdoor-recreation-emphasis-bs, 25:physical-education-teacher-bs
+
+EXSC 3550 [2026-27, 2025-26]
+  sentence: EXSC Majors: ZOOL 2320 (or 2320H), ZOOL 2325 (or 2320L), all with a C- or higher and ( MATH 1050 or MATH 1055 ). PETE Majors: ZOOL 1090 and PETE 2700 both with a C- or higher and ( MATH 1050 or MATH 1055 ). REC Majors: ZOOL 1090 and REC 2200 both with a C- or higher and ( STAT 1040 or STAT 1045 or MATH 1050 or MATH 1055 ). All: University Advanced Standing
+  stored:   (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055) & ZOOL 1090 & PETE 2700 & REC 2200 & (STAT 1040 | STAT 1045 | MATH 1050 | MATH 1055))
+  right:    (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055))  (everyone else)
+            (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055))  for: Exercise Science
+            (ZOOL 1090 & PETE 2700 & (MATH 1050 | MATH 1055))  for: Physical Education
+            (ZOOL 1090 & REC 2200 & (STAT 1040 | STAT 1045 | MATH 1050 | MATH 1055))  for: Outdoor Recreation Management, Exercise Science and Outdoor Recreation - Outdoor Recreation Management
+  the stored reading was: too strict for everyone else; too strict for Exercise Science; too strict for Physical Education; too strict for Outdoor Recreation Management
+  programs: exercise-science-bs, exercise-science-minor, physical-education-teacher-bs, 25:exercise-science-minor, 25:exercise-science-outdoor-recreation-emphasis-bs, 25:exercise-science-outdoor-recreation-management-emphasis-bs, 25:physical-education-teacher-bs
+
+EXSC 3700 [2026-27, 2025-26]
+  sentence: EXSC Majors: ZOOL 2320 (or 2320H), ZOOL 2325 (or 2320L), and EXSC 2700G all with a C- or higher and ( MATH 1050 or MATH 1055 ). PETE Majors: PETE 2700 and ZOOL 1090 with a C- or higher and ( MATH 1050 or MATH 1055 ). All: University Advanced Standing
+  stored:   (ZOOL 2320 & ZOOL 2325 & EXSC 2700G & (MATH 1050 | MATH 1055) & PETE 2700 & ZOOL 1090)
+  right:    (ZOOL 2320 & ZOOL 2325 & EXSC 2700G & (MATH 1050 | MATH 1055))  (everyone else)
+            (ZOOL 2320 & ZOOL 2325 & EXSC 2700G & (MATH 1050 | MATH 1055))  for: Exercise Science
+            (PETE 2700 & ZOOL 1090 & (MATH 1050 | MATH 1055))  for: Physical Education
+  the stored reading was: too strict for everyone else; too strict for Exercise Science; too strict for Physical Education
+  programs: biomedical-science-bs, exercise-science-bs, exercise-science-minor, physical-education-teacher-bs, 25:biomedical-science-bs, 25:exercise-science-minor, 25:exercise-science-outdoor-recreation-emphasis-bs, 25:physical-education-teacher-bs
+
+ZOOL 3700 [2025-26]
+  sentence: EXSC Majors: ZOOL 2320 (or 2320H), ZOOL 2325 (or 2320L), and EXSC 2700G all with a C- or higher and ( MATH 1050 or MATH 1055 ). PETE Majors: PETE 2700 and ZOOL 1090 with a C- or higher and ( MATH 1050 or MATH 1055 ). All: University Advanced Standing
+  stored:   (ZOOL 2320 & ZOOL 2325 & EXSC 2700G & (MATH 1050 | MATH 1055) & PETE 2700 & ZOOL 1090)
+  right:    (ZOOL 2320 & ZOOL 2325 & EXSC 2700G & (MATH 1050 | MATH 1055))  (everyone else)
+            (ZOOL 2320 & ZOOL 2325 & EXSC 2700G & (MATH 1050 | MATH 1055))  for: Exercise Science
+            (PETE 2700 & ZOOL 1090 & (MATH 1050 | MATH 1055))  for: Physical Education
+  the stored reading was: too strict for everyone else; too strict for Exercise Science; too strict for Physical Education
+  programs: 25:biomedical-science-bs
+
+EXSC 3730 [2026-27, 2025-26]
+  sentence: EXSC Majors: ZOOL 2320 (or 2320H), ZOOL 2325 (or 2320L), and all with a C- or higher and ( MATH 1050 or MATH 1055 ). PETE Majors: ZOOL 1090 and Pre or Co-requisite PETE 2700 both with a C- or higher and ( MATH 1050 or MATH 1055 ). REC Majors: ZOOL 1090 and Pre or Co-requisite REC 2200 both with a C- or higher and ( STAT 1040 or STAT 1045 or MATH 1050 or MATH 1055 ). All: University Advanced Standing
+  stored:   (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055 | ZOOL 1090) & PETE 2700 & REC 2200 & (STAT 1040 | STAT 1045 | MATH 1050 | MATH 1055))
+  right:    (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055))  (everyone else)
+            (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055))  for: Exercise Science
+            (ZOOL 1090 & PETE 2700 & (MATH 1050 | MATH 1055))  for: Physical Education
+            (ZOOL 1090 & REC 2200 & (STAT 1040 | STAT 1045 | MATH 1050 | MATH 1055))  for: Outdoor Recreation Management, Exercise Science and Outdoor Recreation - Outdoor Recreation Management
+  the stored reading was: both too strict and too loose for everyone else; both too strict and too loose for Exercise Science; both too strict and too loose for Physical Education; both too strict and too loose for Outdoor Recreation Management
+  programs: exercise-science-bs, 25:exercise-science-outdoor-recreation-emphasis-bs
+
+EXSC 4300 [2026-27, 2025-26]
+  sentence: EXSC Majors: ZOOL 2320 (or 2320H), ZOOL 2420 (or 2420H), and Pre or Co-requisite EXSC 2700G all with a C- or higher and ( MATH 1050 or MATH 1055 ). REC Majors: ZOOL 1090 and Pre or Co-requisite REC 2200 both with a C- or higher and ( STAT 1040 or STAT 1045 or MATH 1050 or MATH 1055 ). All: University Advanced Standing.
+  stored:   (ZOOL 2320 & ZOOL 2420 & EXSC 2700G & (MATH 1050 | MATH 1055 | ZOOL 1090) & REC 2200 & (STAT 1040 | STAT 1045 | MATH 1050 | MATH 1055))
+  right:    (ZOOL 2320 & ZOOL 2420 & EXSC 2700G & (MATH 1050 | MATH 1055))  (everyone else)
+            (ZOOL 2320 & ZOOL 2420 & EXSC 2700G & (MATH 1050 | MATH 1055))  for: Exercise Science
+            (ZOOL 1090 & REC 2200 & (STAT 1040 | STAT 1045 | MATH 1050 | MATH 1055))  for: Outdoor Recreation Management, Exercise Science and Outdoor Recreation - Outdoor Recreation Management
+  the stored reading was: both too strict and too loose for everyone else; both too strict and too loose for Exercise Science; both too strict and too loose for Outdoor Recreation Management
+  programs: exercise-science-bs, outdoor-recreation-management-bs, 25:exercise-science-outdoor-recreation-emphasis-bs, 25:exercise-science-outdoor-recreation-management-emphasis-bs
+
+CS 4720R [2026-27]
+  sentence: University Advanced Standing, CS 2420 if a Computer Science, Software Engineering, Computational Data Science or BAS Software Development major.
+  stored:   CS 2420
+  right:    nothing  (everyone else)
+            CS 2420  for: Computer Science, Software Engineering, Computational Data Science, Software Development
+  the stored reading was: too strict for everyone else; same for Computer Science
+  programs: computer-science-bs
+
+PSY 3200 [2026-27, 2025-26]
+  sentence: ( PSY 1010 or PSY 1100 ) with grade C- or higher or (Community Health major HLTH 2800 or HLTH 3260 ) with grade C- or higher, and ( ENGL 2010 or PSY 2020 with a grade of C- or higher), and University Advanced Standing
+  stored:   ((PSY 1010 | PSY 1100 | HLTH 2800 | HLTH 3260) & (ENGL 2010 | PSY 2020))
+  right:    ((PSY 1010 | PSY 1100) & (ENGL 2010 | PSY 2020))  (everyone else)
+            ((PSY 1010 | PSY 1100 | HLTH 2800 | HLTH 3260) & (ENGL 2010 | PSY 2020))  for: Community Health
+  the stored reading was: too loose for everyone else; same for Community Health
+  programs: psychology-ba, psychology-bs, psychology-minor, 25:psychology-ba, 25:psychology-bs, 25:psychology-minor
+
+SW 6830 [2025-26]
+  sentence: SW 6820 or admission into the Advanced Standing MSW Program
+  stored:   SW 6820
+  right:    SW 6820  (everyone else)
+            nothing  for: Master of Social Work Advanced Standing
+  the stored reading was: same for everyone else; too strict for Master of Social Work Advanced Standing
+  programs: 25:master-social-work-advanced-standing-msw, 25:msw
+
+SW 6950 [2026-27]
+  sentence: SW 6400 or admission into the Advanced Standing MSW Program
+  stored:   SW 6400
+  right:    SW 6400  (everyone else)
+            nothing  for: Master of Social Work Advanced Standing
+  the stored reading was: same for everyone else; too strict for Master of Social Work Advanced Standing
+  programs: master-social-work-advanced-standing-msw, msw, 25:master-social-work-advanced-standing-msw, 25:msw
+
+AIST 3580G [2026-27, 2025-26]
+  sentence: ENGL 2010 , University Advanced Standing, and one of the following: POLS 1000 , POLS 1100 , HIST 1700 , HIST 1740 , HIST 2700 , HIST 2710
+  stored:   (ENGL 2010 & POLS 1000 & POLS 1100 & HIST 1700 & HIST 1740 & HIST 2700 & HIST 2710)
+  right:    (ENGL 2010 & (POLS 1000 | POLS 1100 | HIST 1700 | HIST 1740 | HIST 2700 | HIST 2710))
+  the stored reading was: too strict
+  programs: american-indian-studies-minor, 25:american-indian-studies-minor
+
+NSS 3010R [2026-27, 2025-26]
+  sentence: University Advanced Standing; POLS 1100 , HIST 1700 , or HIST 2700 , or CJ 1010
+  stored:   (POLS 1100 & HIST 1700 & HIST 2700 & CJ 1010)
+  right:    (POLS 1100 | HIST 1700 | HIST 2700 | CJ 1010)
+  the stored reading was: too strict
+  programs: business-and-national-security-undergraduate-certificate, intelligence-undergraduate-certificate, national-security-and-geospatial-int-cert, national-security-studies-ba, national-security-studies-bs, national-security-studies-minor, national-security-studies-undergraduate-certificate, 25:business-and-national-security-certificate-proficiency, 25:intelligence-certificate-of-prof, 25:national-security-and-geospatial-int-cert, 25:national-security-studies-ba, 25:national-security-studies-bs, 25:national-security-studies-certificate-proficiency, 25:national-security-studies-minor
+
+NSS 4600 [2026-27, 2025-26]
+  sentence: University Advanced Standing; POLS 1100 , HIST 1700 , HIST 2700 , or CJ 1010
+  stored:   (POLS 1100 & HIST 1700 & HIST 2700 & CJ 1010)
+  right:    (POLS 1100 | HIST 1700 | HIST 2700 | CJ 1010)
+  the stored reading was: too strict
+  programs: national-security-studies-ba, national-security-studies-bs, national-security-studies-minor, national-security-studies-undergraduate-certificate, 25:national-security-studies-ba, 25:national-security-studies-bs, 25:national-security-studies-certificate-proficiency, 25:national-security-studies-minor
+
+NSS 4750R [2026-27, 2025-26]
+  sentence: University Advanced Standing; POLS 1100 , HIST 1700 , HIST 2700 , or CJ 1010
+  stored:   (POLS 1100 & HIST 1700 & HIST 2700 & CJ 1010)
+  right:    (POLS 1100 | HIST 1700 | HIST 2700 | CJ 1010)
+  the stored reading was: too strict
+  programs: advanced-technology-and-national-security-undergraduate-certificate, business-and-national-security-undergraduate-certificate, intelligence-undergraduate-certificate, national-security-studies-ba, national-security-studies-bs, national-security-studies-minor, national-security-studies-undergraduate-certificate, 25:advanced-technology-and-national-security-cert, 25:business-and-national-security-certificate-proficiency, 25:intelligence-certificate-of-prof, 25:national-security-studies-ba, 25:national-security-studies-bs, 25:national-security-studies-certificate-proficiency, 25:national-security-studies-minor
+
+BOT 4650 [2026-27, 2025-26]
+  sentence: [ BOT 1800 , BOT 2050 , BOT 2100 , or BOT 2400 ] and University Advanced Standing; BOT 1800 recommended
+  stored:   (BOT 1800 & BOT 2050 & BOT 2100 & BOT 2400)
+  right:    (BOT 1800 | BOT 2050 | BOT 2100 | BOT 2400)
+  the stored reading was: too strict
+  programs: horticulture-minor, molecular-biosciences-and-biotechnology-bs, 25:horticulture-minor
+
+INFO 3430 [2026-27, 2025-26]
+  sentence: [ INFO 2410 and ( INFO 2420 or CYBR 2700 )] or [ IM 2600 and IM 2800 ] each with a grade of C- or higher within the past seven years] and ( MKTG 2200G or ENGL 2100 ) and University Advanced Standing
+  stored:   (INFO 2410 & (INFO 2420 | CYBR 2700 | IM 2600) & IM 2800 & (MKTG 2200G | ENGL 2100))
+  right:    (((INFO 2410 & (INFO 2420 | CYBR 2700)) | (IM 2600 & IM 2800)) & (MKTG 2200G | ENGL 2100))
+  the stored reading was: too strict
+  programs: business-technologies-and-education-bs, cybersecurity-bs, information-systems-application-development-emphasis-bs, information-systems-applied-artificial-intelligence-emphasis-bs, information-systems-data-analytics-emphasis-bs, information-systems-information-security-management-emphasis-bs, information-technology-bs, 25:cybersecurity-bs, 25:information-management-bs, 25:information-systems-application-development-emphasis-bs, 25:information-systems-business-intelligence-systems-emphasis-bs, 25:information-systems-information-security-management-emphasis-bs, 25:information-technology-bs
+
+MECH 3500 [2026-27, 2025-26]
+  sentence: AET 2250 and AET 2255 , or MECH 2550 and MECH 2555 , University Advanced Standing. It is also recommended that students in the AET program take AET 2270 and AET 2275
+  stored:   (AET 2250 & AET 2255 & MECH 2550 & MECH 2555)
+  right:    ((AET 2250 & AET 2255) | (MECH 2550 & MECH 2555))
+  the stored reading was: too strict
+  programs: mechatronics-engineering-technology-bs, 25:mechatronics-engineering-technology-bs
+
+MECH 3505 [2026-27, 2025-26]
+  sentence: AET 2250 and AET 2255 , or MECH 2550 and MECH 2555 , University Advanced Standing. It is also recommended that students in the AET program take AET 2270 and AET 2275
+  stored:   (AET 2250 & AET 2255 & MECH 2550 & MECH 2555)
+  right:    ((AET 2250 & AET 2255) | (MECH 2550 & MECH 2555))
+  the stored reading was: too strict
+  programs: mechatronics-engineering-technology-bs, 25:mechatronics-engineering-technology-bs
+
+MECH 2300 (prerequisite or concurrent) [2025-26]
+  sentence: MECH 2200 and MECH 2205 or AET 2110 and AET 2115
+  stored:   (MECH 2200 & (MECH 2205 | AET 2110) & AET 2115)
+  right:    ((MECH 2200 & MECH 2205) | (AET 2110 & AET 2115))
+  the stored reading was: too strict
+  programs: mechatronics-engineering-technology-automation-electrical-tech-aas, mechatronics-engineering-technology-bs, mechatronics-engineering-technology-mechatronics-aas, 25:automation-electrical-technology-aas, 25:mechatronics-engineering-technology-aas, 25:mechatronics-engineering-technology-bs
+
+MECH 2305 (prerequisite or concurrent) [2025-26]
+  sentence: MECH 2200 and MECH 2205 or AET 2110 and AET 2115
+  stored:   (MECH 2200 & (MECH 2205 | AET 2110) & AET 2115)
+  right:    ((MECH 2200 & MECH 2205) | (AET 2110 & AET 2115))
+  the stored reading was: too strict
+  programs: mechatronics-engineering-technology-automation-electrical-tech-aas, mechatronics-engineering-technology-bs, mechatronics-engineering-technology-mechatronics-aas, 25:automation-electrical-technology-aas, 25:mechatronics-engineering-technology-aas, 25:mechatronics-engineering-technology-bs
+
+FSCI 3600 [2026-27, 2025-26]
+  sentence: ZOOL 1090 , or ZOOL 2320 and ZOOL 2325 , Accepted into BS Forensic Science Program, University Advanced Standing
+  stored:   (ZOOL 1090 & ZOOL 2320 & ZOOL 2325)
+  right:    (ZOOL 1090 | (ZOOL 2320 & ZOOL 2325))
+  the stored reading was: too strict
+  programs: forensic-science-forensic-investigation-emphasis-bs, forensic-science-forensic-laboratory-emphasis-bs, 25:forensic-science-forensic-investigation-emphasis-bs, 25:forensic-science-forensic-laboratory-emphasis-bs
+
+ZOOL 3600 [2026-27, 2025-26]
+  sentence: ZOOL 1090 , or ZOOL 2320 and ZOOL 2325 , Accepted into BS Forensic Science Program, University Advanced Standing
+  stored:   (ZOOL 1090 & ZOOL 2320 & ZOOL 2325)
+  right:    (ZOOL 1090 | (ZOOL 2320 & ZOOL 2325))
+  the stored reading was: too strict
+  programs: biomedical-science-bs, 25:biomedical-science-bs
+
+GEOG 3100 [2026-27, 2025-26]
+  sentence: ( MAT 1030 , MAT 1035 , STAT 1040 , STAT 1045 , MATH 1050 , MATH 1055 , or higher) and ( GEO 1010 or GEOG 1000 or GEOG 1300 or equivalent); and University Advanced Standing
+  stored:   (MAT 1030 & MAT 1035 & STAT 1040 & STAT 1045 & MATH 1050 & MATH 1055 & (GEO 1010 | GEOG 1000 | GEOG 1300))
+  right:    ((MAT 1030 | MAT 1035 | STAT 1040 | STAT 1045 | MATH 1050 | MATH 1055) & (GEO 1010 | GEOG 1000 | GEOG 1300))
+  the stored reading was: too strict
+  programs: american-studies-minor, 25:american-studies-minor
+
+MAT 2030 [2026-27, 2025-26]
+  sentence: One of the following (within department time limits): MAT 1030 or higher, STAT 1040 or higher, MATH 1050 or higher with a grade of C– or higher.
+  stored:   (MAT 1030 & STAT 1040 & MATH 1050)
+  right:    (MAT 1030 | STAT 1040 | MATH 1050)
+  the stored reading was: too strict
+  programs: technology-management-bs, 25:technology-management-bs
+
+INFO 2100 [2025-26]
+  sentence: ( ENGL 1010 , ENGH 1005 , or higher) and ( MAT 1030 or higher)
+  stored:   (ENGL 1010 & ENGH 1005 & MAT 1030)
+  right:    ((ENGL 1010 | ENGH 1005) & MAT 1030)
+  the stored reading was: too strict
+  programs: 25:administrative-information-support-aas
+
+MICR 4500 [2026-27, 2025-26]
+  sentence: BIOL 3400 , or BIOL 3550 or MICR 3450 or MICR 2060 and University Advanced Standing.
+  stored:   (BIOL 3400 & (BIOL 3550 | MICR 3450 | MICR 2060))
+  right:    (BIOL 3400 | BIOL 3550 | MICR 3450 | MICR 2060)
+  the stored reading was: too strict
+  programs: biology-education-bs, biomedical-science-bs, microbiology-bs, zoology-bs, 25:biology-education-bs, 25:biomedical-science-bs, 25:microbiology-bs, 25:zoology-bs
+
+STAT 4400 [2026-27, 2025-26]
+  sentence: [( STAT 2040 or STAT 2050 ) and MATH 2270 ] or STAT 3000 , both with a grade of C or higher, and University Advanced Standing
+  stored:   ((STAT 2040 | STAT 2050) & (MATH 2270 | STAT 3000))
+  right:    (((STAT 2040 | STAT 2050) & MATH 2270) | STAT 3000)
+  the stored reading was: too strict
+  programs: applied-data-analytics-minor, bioinformatics-bs, mathematics-actuarial-science-emphasis-bs, statistics-bs, statistics-minor, 25:applied-data-analytics-minor, 25:bioinformatics-bs, 25:mathematics-actuarial-science-emphasis-bs, 25:statistics-bs, 25:statistics-minor
+
+PSY 3430 [2026-27, 2025-26]
+  sentence: PSY 2710 (with C- grade or higher) or ZOOL 2320 and ZOOL 2420 (with C- grade or higher in both courses) and ENGL 2010 (with a C- or higher) or PSY 2020 (with a C- or higher), and University Advanced Standing
+  stored:   ((PSY 2710 | ZOOL 2320) & ZOOL 2420 & (ENGL 2010 | PSY 2020))
+  right:    ((PSY 2710 | (ZOOL 2320 & ZOOL 2420)) & (ENGL 2010 | PSY 2020))
+  the stored reading was: too strict
+  programs: cognitive-neuroscience-minor, psychology-ba, psychology-bs, psychology-minor, 25:cognitive-neuroscience-minor, 25:psychology-ba, 25:psychology-bs, 25:psychology-minor
+
+PSY 3450 [2026-27, 2025-26]
+  sentence: PSY 2710 (with C- grade or higher) or ZOOL 2320 and ZOOL 2420 (with C- or higher in both courses) and ENGL 2010 (with a C- or higher) or PSY 2020 (with a C- or higher), and University Advanced Standing.
+  stored:   ((PSY 2710 | ZOOL 2320) & ZOOL 2420 & (ENGL 2010 | PSY 2020))
+  right:    ((PSY 2710 | (ZOOL 2320 & ZOOL 2420)) & (ENGL 2010 | PSY 2020))
+  the stored reading was: too strict
+  programs: cognitive-neuroscience-minor, psychology-ba, psychology-bs, psychology-minor, 25:cognitive-neuroscience-minor, 25:psychology-ba, 25:psychology-bs, 25:psychology-minor
+
+SURV 3210 [2026-27, 2025-26]
+  sentence: EGDT 1400 , SURV 1220 , MATH 1060 , or ( EGDT 1600 and 1610 ), or appropriate math placement score, and University Advanced Standing, Completed and Approved Matriculation into any Surveying and Mapping degree program.
+  stored:   (EGDT 1400 & SURV 1220 & MATH 1060 & EGDT 1600)
+  right:    (EGDT 1400 & SURV 1220 & (MATH 1060 | (EGDT 1600 & EGDT 1610)))
+  the stored reading was: too strict
+  programs: geographic-information-systems-undergraduate-certificate, 25:geographic-information-systems-certificate-proficiency, 25:surveying-mapping-bs
+
+ASL 3710 [2026-27, 2025-26]
+  sentence: ASL 3050 and ( ASL 3510 or 3520 or 3530 ) and University Advanced Standing
+  stored:   (ASL 3050 & ASL 3510)
+  right:    (ASL 3050 & (ASL 3510 | ASL 3520 | ASL 3530))
+  the stored reading was: too strict
+  programs: deaf-studies-general-emphasis-ba, 25:deaf-studies-general-emphasis-ba
+
+ART 2400 [2026-27, 2025-26]
+  sentence: ART 1110 , ART 1120 , ART 1400 , ART 1410 , ART 1420 , formal acceptance to Associate of Applied Science in Graphic Design (AAS) Program by portfolio review, or department approval.
+  stored:   (ART 1110 | ART 1120 | ART 1400 | ART 1410 | ART 1420)
+  right:    (ART 1110 & ART 1120 & ART 1400 & ART 1410 & ART 1420)
+  the stored reading was: too loose
+  programs: art-design-aas-graphic-design-emphasis, art-design-bfa-graphic-design-emphasis, 25:art-design-aas-graphic-design-emphasis, 25:art-design-bfa-graphic-design-emphasis
+
+ART 2430 [2026-27, 2025-26]
+  sentence: ART 1110 , ART 1120 , ART 1400 , ART 1410 , ART 1420 , formal acceptance to Associate of Applied Science in Graphic Design (AAS) Program by portfolio review, or department approval.
+  stored:   (ART 1110 | ART 1120 | ART 1400 | ART 1410 | ART 1420)
+  right:    (ART 1110 & ART 1120 & ART 1400 & ART 1410 & ART 1420)
+  the stored reading was: too loose
+  programs: art-design-aas-graphic-design-emphasis, art-design-bfa-graphic-design-emphasis, 25:art-design-aas-graphic-design-emphasis, 25:art-design-bfa-graphic-design-emphasis
+
+ART 2440 [2026-27, 2025-26]
+  sentence: ART 1110 or ART 1210 , ART 1120 , ART 1400 , declared Entertainment Design (AAS), or formal acceptance to Associate of Applied Science in Graphic Design (AAS) Program by portfolio review, or department approval
+  stored:   (ART 1110 | ART 1210 | ART 1120 | ART 1400)
+  right:    ((ART 1110 | ART 1210) & ART 1120 & ART 1400)
+  the stored reading was: too loose
+  programs: art-design-aas-graphic-design-emphasis, art-design-bfa-graphic-design-emphasis, entertainment-design-aas, entertainment-design-bfa, 25:art-design-aas-graphic-design-emphasis, 25:art-design-bfa-graphic-design-emphasis, 25:entertainment-design-aas, 25:entertainment-design-bfa
+
+ART 3670R [2026-27, 2025-26]
+  sentence: ( ART 1110 or ART 1020 ), ART 2680 , University Advanced Standing, or department approval
+  stored:   (ART 1110 | ART 1020 | ART 2680)
+  right:    ((ART 1110 | ART 1020) & ART 2680)
+  the stored reading was: too loose
+  programs: art-design-bfa-painting-drawing-emphasis, 25:art-design-bfa-painting-drawing-emphasis
+
+ART 3680R [2026-27, 2025-26]
+  sentence: ( ART 1110 or ART 1020 ), ART 2680 , University Advanced Standing, or departmental approval
+  stored:   (ART 1110 | ART 1020 | ART 2680)
+  right:    ((ART 1110 | ART 1020) & ART 2680)
+  the stored reading was: too loose
+  programs: art-design-bfa-painting-drawing-emphasis, 25:art-design-bfa-painting-drawing-emphasis
+
+ART 4680R [2026-27, 2025-26]
+  sentence: ( ART 1110 or ART 1020 ), ART 2680 , University Advanced Standing, or departmental approval
+  stored:   (ART 1110 | ART 1020 | ART 2680)
+  right:    ((ART 1110 | ART 1020) & ART 2680)
+  the stored reading was: too loose
+  programs: art-design-bfa-painting-drawing-emphasis, 25:art-design-bfa-painting-drawing-emphasis
+
+EDEC 2700 [2026-27]
+  sentence: ACT (or equivalent) composite score of 21+, or ( ENGL 1010 or ENGL 1005 or higher) with a minimum grade of C-, EDEC 2600 with a B- or higher
+  stored:   (ENGL 1010 | ENGL 1005 | EDEC 2600)
+  right:    ((ENGL 1010 | ENGL 1005) & EDEC 2600)
+  the stored reading was: too loose
+  programs: early-childhood-education-as, 25:early-care-education-certificate-completion, 25:early-childhood-education-as
+
+EDEC 2720 [2026-27]
+  sentence: ACT (or equivalent) composite score of 21+, or ( ENGL 1010 or ENGL 1005 or higher) with a minimum grade of C-, EDEC 2600 with a B- or higher
+  stored:   (ENGL 1010 | ENGL 1005 | EDEC 2600)
+  right:    ((ENGL 1010 | ENGL 1005) & EDEC 2600)
+  the stored reading was: too loose
+  programs: early-childhood-education-as, 25:early-care-education-certificate-completion, 25:early-childhood-education-as
+
+EDEC 2700 [2025-26]
+  sentence: ACT (or equivalent) composite score of 21+, or ( ENGL 1010 or ENGH 1005 or higher) with a minimum grade of C-, EDEC 2600 with a B- or higher
+  stored:   (ENGL 1010 | ENGH 1005 | EDEC 2600)
+  right:    ((ENGL 1010 | ENGH 1005) & EDEC 2600)
+  the stored reading was: too loose
+  programs: early-childhood-education-as, 25:early-care-education-certificate-completion, 25:early-childhood-education-as
+
+EDEC 2720 [2025-26]
+  sentence: ACT (or equivalent) composite score of 21+, or ( ENGL 1010 or ENGH 1005 or higher) with a minimum grade of C-, EDEC 2600 with a B- or higher
+  stored:   (ENGL 1010 | ENGH 1005 | EDEC 2600)
+  right:    ((ENGL 1010 | ENGH 1005) & EDEC 2600)
+  the stored reading was: too loose
+  programs: early-childhood-education-as, 25:early-care-education-certificate-completion, 25:early-childhood-education-as
+
+SURV 2240 [2026-27]
+  sentence: EGDT 1400 , EGDT 1610 or MATH 1060 or equivalent.
+  stored:   (EGDT 1400 | EGDT 1610 | MATH 1060)
+  right:    (EGDT 1400 & (EGDT 1610 | MATH 1060))
+  the stored reading was: too loose
+  programs: surveying-technology-aas, surveying-technology-undergraduate-certificate, 25:surveying-mapping-as, 25:surveying-mapping-bs, 25:surveying-technology-aas, 25:surveying-technology-certificate-proficiency
+
+SURV 2310 [2026-27, 2025-26]
+  sentence: EGDT 1400 , MATH 1060 or EGDT 1600 and 1610 or appropriate math placement score, Completed and Approved Matriculation into any Surveying and Mapping degree program.
+  stored:   (EGDT 1400 & (MATH 1060 | EGDT 1600))
+  right:    (EGDT 1400 & (MATH 1060 | (EGDT 1600 & EGDT 1610)))
+  the stored reading was: too loose
+  programs: surveying-technology-aas, surveying-technology-undergraduate-certificate, 25:surveying-mapping-bs, 25:surveying-technology-aas, 25:surveying-technology-certificate-proficiency
+
+SURV 3230 [2026-27, 2025-26]
+  sentence: SURV 2100 , EGDT 1040 , MATH 1060 or EGDT 1600 and 1610 , or appropriate math placement score, University Advanced Standing, Completed and Approved Matriculation into any Surveying and Mapping degree program.
+  stored:   (SURV 2100 & EGDT 1040 & (MATH 1060 | EGDT 1600))
+  right:    (SURV 2100 & EGDT 1040 & (MATH 1060 | (EGDT 1600 & EGDT 1610)))
+  the stored reading was: too loose
+  programs: construction-management-bs, 25:construction-management-bs, 25:surveying-mapping-bs
+
+SURV 3250 [2026-27, 2025-26]
+  sentence: SURV 1030 , 2100 , MATH 1060 or EGDT 1600 and 1610 or appropriate math placement score, and University Advanced Standing, Completed and Approved Matriculation into any Surveying and Mapping degree program.
+  stored:   (SURV 1030 & (MATH 1060 | EGDT 1600))
+  right:    (SURV 1030 & SURV 2100 & (MATH 1060 | (EGDT 1600 & EGDT 1610)))
+  the stored reading was: too loose
+  programs: geographic-information-systems-undergraduate-certificate, 25:geographic-information-systems-certificate-proficiency, 25:surveying-mapping-bs
+
+EGDT 2600 [2026-27, 2025-26]
+  sentence: MATH 1050 or MATH 1055 or ( EGDT 1600 and 1610 )
+  stored:   (MATH 1050 | MATH 1055 | EGDT 1600)
+  right:    (MATH 1050 | MATH 1055 | (EGDT 1600 & EGDT 1610))
+  the stored reading was: too loose
+  programs: architecture-barch, construction-management-bs, engineering-design-technology-aas, engineering-design-technology-as, 25:architecture-barch, 25:construction-management-bs, 25:engineering-design-technology-aas, 25:engineering-design-technology-as
+
+CMGT 3030 [2026-27, 2025-26]
+  sentence: ( CMGT 2035 or IM 2010 ), MAT 1010 or higher (excluding MAT 1020 ) or EGDT 1600 , and University Advanced Standing
+  stored:   ((CMGT 2035 | IM 2010) & (MAT 1010 | MAT 1020 | EGDT 1600))
+  right:    ((CMGT 2035 | IM 2010) & (MAT 1010 | EGDT 1600))
+  the stored reading was: too loose
+  programs: architecture-barch, civil-engineering-bs, construction-management-bs, 25:architecture-barch, 25:civil-engineering-bs, 25:construction-management-bs
+
+2. Left as they are, and why
+
+CS 3240: the condition only changes admission, not a class
+  CS 2300 , CS 2420 , CS 2810 , computer engineering major or (matriculation to computer science or software engineering), and University Advanced Standing
+CS 3250: the condition only changes admission, not a class
+  CS 2420 , matriculation to computer science or software engineering if computer science or software engineering major, and University Advanced Standing
+CS 3270: the condition only changes admission, not a class
+  CS 2420 , matriculation to computer science or software engineering if computer science or software engineering major, and University Advanced Standing
+CS 3380: the condition only changes admission, not a class
+  CS 2420 , ( CS 2550 or DWDD 2720 ) matriculation into the Computer Science or Software Engineering program if a Computer Science or Software Engineering major, and University Advanced Standing
+CS 3660: the condition only changes admission, not a class
+  CS 2420 , ( CS 2550 or DWDD 2720 ), matriculation into CS or Software Engineering if a CS or SE major, and University Advanced Standing. CS 3520 and CS 3380 recommended.
+CS 3680: the condition only changes admission, not a class
+  Matriculation to CS or Software Engineering if a CS or SE major and University Advanced Standing
+CMGT 3050: approval instead of the class, for other majors
+  CMGT Major and University Advanced Standing  [PRE OR CO] CMGT 3030
+CMGT 3160: approval instead of the class, for other majors
+  EGDT 1020 or CMGT Instructor/Program approval for non-CMGT majors and University Advanced Standing
+CMGT 4010: approval instead of the class, for other majors
+  ENGL 2010 , CMGT 1010 , Junior Standing, and University Advanced Standing, or CMGT Instructor/Program approval for non-CMGT majors
+CMGT 4020: approval instead of the class, for other majors
+  University Advanced Standing  [PRE OR CO] CMGT 2080
+CMGT 4050G: approval instead of the class, for other majors
+  CMGT 2060 and Construction Management majors, or CMGT Instructor/Program approval for non-CMGT majors; and University Advanced Standing.
+CJ 1340: advice only
+  CJ 1010 ; CJ 1390 is also strongly recommended as a pre- or co-requisite for Criminal Justice majors
+BIOL 1610H: advice for two majors; the class stays for everyone
+    [PRE OR CO] ACT (or equivalent) composite score of 21+, or ENGL 1005 or ENGL 1010 (or higher); BIOL 1615 ( BIOL 1615 is recommended, but not required for pre-nursing or pre-dental hygiene majors.)
+ARTH 3080: B-ARCH students may get approval instead
+  ( ARTH 2710 or ARTH 2720G or B-ARCH degree student with department approval), ( ENGL 1010 or ENGL 1005 ), and University Advanced Standing
+ARTH 3100: B-ARCH students may get approval instead
+  ( ARTH 2710 or ARTH 2720G or B-ARCH degree student with department approval), ( ENGL 1010 or ENGL 1005 ), and University Advanced Standing
+CIVE 4810: "at least three of" six classes, or approval; a count cannot be stored, so all six stay
+  University Advanced Standing, Formal Acceptance into Civil Engineering Program, and at least three of the following courses: CIVE 3010 , CIVE 3130 , CIVE 3210 , CIVE 3320 , CIVE 3410 , and CIVE 3610 , or Program Approval.
+THEA 3231: unclear
+  THEA 2211 , THEA 2100 , or Instructor Approval; University Advanced Standing
+THEA 4840R: "3 credits out of" two classes; a count cannot be stored
+  Theatre Major in BFA Theatre Arts; complete a total of 3 credits out of THEA 1840R and THEA 2840R (one of which must be 2840R), or receive department approval; Successful Completion of Sophomore Review; University Advanced Standing
+AVSC 2090: unclear
+  MAT 1030 or 1035 , STAT 1040 or 1045 , MATH 1050 or 1055 , AVSC 2150
+AVSC 2250: unclear
+  MAT 1030 or 1035 , MATH 1050 or 1055 , or STAT 1040 or 1045
+EXSC 3750: unclear "pre or co" list
+  University Advanced Standing.  [PRE OR CO] ZOOL 1090 or ZOOL 2320 (or 232H) and ZOOL 2325 (or 232L)
+HLTH 3750: alternatives lost; stays strict
+  MATH 1050 or 1055 or STAT 1040 or 1045 and University Advanced Standing
+IS 3000R: alternatives lost; stays strict
+  University Advanced Standing
+BIOL 4700: CHEM/BIOL 3600 is one class
+  (CHEM/ BIOL 3600 or BIOL 3400 or BIOL 4300 ) and University Advanced Standing
+DMT 1510: AUT 1260 "or any MAT or MATH course": a subject, not a list; stays strict
+  AUT 1260 (or any MAT or MATH course 1000 or higher) with a C- or better
+DMT 1510L: same as DMT 1510
+  AUT 1260 (or any MAT or MATH course 1000 or higher) with a C- or better
+DMT 2310: same as DMT 1510
+  AUT 1260 (or any MATH MAT course 1000 or higher) with a C- or better
+DMT 2310L: same as DMT 1510
+  AUT 1260 (or any MATH MAT course 1000 or higher) with a C- or better
+SW 6950: 2025-26 only: what "or admission" replaces is unclear (the 2026-27 sentence is read)
+  SW 6400 or admission into the Advanced Standing MSW Program
+DANC 2670: audition instead of the class
+  DANC 2650R or Matriculation in BS Dance Education Program
+MUSC 3600R: depends on admission
+  Admittance into Music Technology Certificate of Proficiency or MUSC 2500R and University Advanced Standing for bachelor's students
+DANC 4240R: "and/or"
+  ( DANC 3210R and/or DANC 3270R ) or higher recommended; or advanced-intermediate equivalent skill level to be determined by audition.
+ANTH 3000: "any foreign language 2010 course" is not a list
+  ENGL 1010 or ENGL 1005 , ( ANTH 1010G or any foreign language 2010 course), Sophomore status, and University Advanced Standing
+LANG 3000: unclear
+  ENGL 1010 or ENGL 1005 , ( ANTH 1010G or any foreign language 2010 course), Sophomore status, and University Advanced Standing
+CHEM 1010: placement scores named as courses
+  MAT 1010 or higher with a C- or better, OR STAT 1040 or STAT 1045 or above with a C- or better, OR a placement score equivalent to MATH 1050 or above
+CHEM 1210: placement scores named as courses
+  MATH 1080 , MATH 1050 , MATH 1055 or any higher MATH course with a C- or better, or appropriate placement scores for MATH 1060 or higher. Also, it is highly recommended to have prior chemistry experience in high school or in CHEM 1010
+EXSC 4500: a bare "3705"
+  ZOOL 2320 (or 2320H), ZOOL 2325 (or 2320L), ZOOL 2420 (or 2420H), ZOOL 2425 (or 2420L), EXSC 2700G and Pre or Co-requisite EXSC 3700 and 3705 all with a C- or higher and ( MATH 1050 or MATH 1055 ), and University Advanced Standing
+EDSC 4250: unclear corequisites
+  University Advanced Standing and admission to Professional Education Program or permission of department chair
+
+Also left (a gate, not a class): "X majors only" (FIN, MUSC 1110, THEA) and "formal acceptance ... or department approval".
+"or higher" lists: only the classes named count, as before.
+
+3. Programs whose default plan changes (Spring 2027 start, 16 credits, no summers)
+
+art-design-aas-graphic-design-emphasis (Art and Design - Graphic Design Emphasis, A.A.S.): 72 -> 62 credits, graduates Spring 2029 -> Fall 2028
+  gone: DGM 1110, DWDD 1400, DWDD 1410   new: nothing
+  before: Spring 2027: ART 1120, ARTH 2710, DGM 1110, DWDD 1400, ENGL 1010 / Fall 2027: ART 1130, ART 1410, ART 2000R, DWDD 1410, ART/ARTH Elective, Biology or Physical Science / Spring 2028: ART 1420, ART 2000R, DWDD 1600, ART/ARTH Elective, ART/ARTH Elective, Social or Behavioral Science / Fall 2028: ART 2280, ART 2400, ART 2430, ART 2440, Quantitative Literacy / Spring 2029: Complete 9 credits from any ART/ARTH courses not previously used., Complete 9 credits from any ART/ARTH courses not previously used., Complete 9 credits from any ART/ARTH courses not previously used.
+  after : Spring 2027: ART 1120, ART 1410, ART 1420, ART 2000R, ARTH 2710, ENGL 1010 / Fall 2027: ART 1130, ART 2000R, ART/ARTH Elective, ART/ARTH Elective, ART/ARTH Elective, Biology or Physical Science / Spring 2028: ART 2280, ART 2400, ART 2430, DWDD 1600, Social or Behavioral Science / Fall 2028: ART 2440, Complete 9 credits from any ART/ARTH courses not previously used., Complete 9 credits from any ART/ARTH courses not previously used., Complete 9 credits from any ART/ARTH courses not previously used., Quantitative Literacy
+
+art-design-bfa-graphic-design-emphasis (Art and Design - Graphic Design Emphasis, B.F.A.): 130 -> 120 credits, graduates Spring 2031 -> Fall 2030
+  gone: DGM 1110, DWDD 1400, DWDD 1410   new: nothing
+  before: Spring 2027: ART 1120, DGM 1110, DWDD 1400, ENGL 1010, Quantitative Literacy Requirement / Fall 2027: ART 1410, ART 2000R, DWDD 1410, ENGL 2010, Elective, Elective / Spring 2028: ART 1420, ART 2000R, DWDD 1600, Elective, Elective, Elective / Fall 2028: ART 1130, ART 2280, ART 2400, ARTH 2710, Humanities / Spring 2029: ART 2430, ART 2440, ARTH 2720G, Physical Science, Social/Behavioral Science / Fall 2029: ART 3420, ART 3440, ART 3450, ARTH 3010, ARTH 3070 / Spring 2030: ART 3480, Art/ Art History Elective, Art/ Art History Elective, Biology, Personal, Professional, and Civic Growth / Fall 2030: ART 4430R, ART 4810R, ART 4990R, Choose 9 credits, History/PoliSci/American Institutions / Spring 2031: ART 4990R, Choose 9 credits, Choose 9 credits
+  after : Spring 2027: ART 1120, ART 1410, ART 1420, ART 2000R, ENGL 1010, Quantitative Literacy Requirement / Fall 2027: ART 2000R, ENGL 2010, Elective, Elective, Elective, Elective / Spring 2028: ART 1130, ART 2280, DWDD 1600, Elective, Humanities / Fall 2028: ART 2400, ART 2430, ART 2440, ARTH 2710, ARTH 2720G / Spring 2029: ART 3420, ARTH 3010, ARTH 3070, Physical Science, Social/Behavioral Science / Fall 2029: ART 3440, ART 3450, ART 3480, Biology, Personal, Professional, and Civic Growth / Spring 2030: ART 4430R, ART 4810R, ART 4990R, Art/ Art History Elective, Art/ Art History Elective / Fall 2030: ART 4990R, Choose 9 credits, Choose 9 credits, Choose 9 credits, History/PoliSci/American Institutions
+
+cognitive-neuroscience-minor (Cognitive Neuroscience, Minor): 22 -> 22 credits, graduates Spring 2028 -> Fall 2027
+  gone: nothing   new: nothing
+  before: Spring 2027: ENGL 1010, PSY 1010 / Fall 2027: PSY 2420, PSY 2710, Cognitive Neuroscience Electives (6 credits), Cognitive Neuroscience Electives (6 credits) / Spring 2028: Choose one
+  after : Spring 2027: ENGL 1010, PSY 1010, Choose one, Cognitive Neuroscience Electives (6 credits), Cognitive Neuroscience Electives (6 credits) / Fall 2027: PSY 2420, PSY 2710
+
+computer-engineering-bs (Computer Engineering, B.S.): 128 -> 125 credits, graduates Spring 2031 (same)
+  gone: CS 2810   new: nothing
+  before: Spring 2027: CS 1400, ENGL 1010, MATH 1080, American Institutions / Fall 2027: CS 1410, ECE 1000, ENGL 2010, MATH 1210, Physical Science (CHEM 1210 & CHEM 1215 recommended) / Spring 2028: CS 2370, ECE 2700, ECE 2705, MATH 1220, PHYS 2210, PHYS 2215 / Fall 2028: CS 2300, ECE 2750, ECE 3710, PHYS 2220, PHYS 2225 / Spring 2029: CS 2420, ECE 2250, ECE 2255, CE Elective l: (Select a course from CS (above CS 3060) or ECE 4810R or ECE 3250 or ECE 3350 or (ECE 3780 and ECE 3785)), Humanities (COMM 1020 recommended), Personal, Professional, and Civic Growth / Fall 2029: CS 2810, ECE 3730, ECE 3740, ECE 3760, ECE 3765, ECE 3770 / Spring 2030: ECE 4700, ECE 4730, ECE 4750, ECE 4755, CE Elective l: (Select a course from CS (above CS 3060) or ECE 4810R or ECE 3250 or ECE 3350 or (ECE 3780 and ECE 3785)) / Fall 2030: ECE 4760, ECE 4765, ECE 4800, Biology (Choose from list), Fine Arts (Choose from list: https://www.uvu.edu/catalog/current/policies-requirements/general-education.html), Social/Behavioral Science (COMM 2110 recommended) / Spring 2031: CS 3060, ECE 4850
+  after : Spring 2027: CS 1400, ENGL 1010, MATH 1080, American Institutions / Fall 2027: CS 1410, ECE 1000, ENGL 2010, MATH 1210, Physical Science (CHEM 1210 & CHEM 1215 recommended) / Spring 2028: CS 2370, ECE 2700, ECE 2705, MATH 1220, PHYS 2210, PHYS 2215 / Fall 2028: CS 2300, ECE 2750, ECE 3710, PHYS 2220, PHYS 2225 / Spring 2029: CS 2420, ECE 2250, ECE 2255, CE Elective l: (Select a course from CS (above CS 3060) or ECE 4810R or ECE 3250 or ECE 3350 or (ECE 3780 and ECE 3785)), Humanities (COMM 1020 recommended), Personal, Professional, and Civic Growth / Fall 2029: ECE 3730, ECE 3740, ECE 3760, ECE 3765, ECE 3770, Fine Arts (Choose from list: https://www.uvu.edu/catalog/current/policies-requirements/general-education.html) / Spring 2030: ECE 4700, ECE 4730, ECE 4750, ECE 4755, CE Elective l: (Select a course from CS (above CS 3060) or ECE 4810R or ECE 3250 or ECE 3350 or (ECE 3780 and ECE 3785)) / Fall 2030: CS 3060, ECE 4760, ECE 4765, ECE 4800, Biology (Choose from list), Social/Behavioral Science (COMM 2110 recommended) / Spring 2031: ECE 4850
+
+computer-science-bs (Computer Science, B.S.): 131 -> 125 credits, graduates Spring 2031 (same)
+  gone: ECE 2700, ECE 3730   new: nothing
+  before: Spring 2027: CS 2420, CS 2810, ENGL 1010, MATH 1080, Choose 1 / Fall 2027: CS 2300, CS 2370, CS 2600, ENGL 2010, MATH 1210 / Spring 2028: CS 2450, CS 2550, CS 2900, CS 3520, ECE 2700 / Fall 2028: ECE 3710, ECE 3730, American Institutions, CS Elective, CS Elective / Spring 2029: CS 3060, CS 3240, CS 3250, CS 3310, Arts / Fall 2029: CS 3050G, Humanities, Life Sciences, Physical Sciences, Social & Behavioral Sciences / Spring 2030: Choose 1, Complete 18 credits from CS 2700 , ECE 4850 , any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 18 credits from CS 2700 , ECE 4850 , any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), CS 3450, Personal, Professional, and Civic Growth / Fall 2030: Complete 18 credits from CS 2700 , ECE 4850 , any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 18 credits from CS 2700 , ECE 4850 , any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 18 credits from CS 2700 , ECE 4850 , any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 18 credits from CS 2700 , ECE 4850 , any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), CS 4380 / Spring 2031: Complete 3 credits of Senior Elective Requirements; R courses are not approved for this credit., CS 4450, CS 4470
+  after : Spring 2027: CS 2420, CS 2810, ENGL 1010, MATH 1080, Choose 1 / Fall 2027: CS 2300, CS 2370, CS 2600, ENGL 2010, MATH 1210 / Spring 2028: CS 2450, CS 2550, CS 2900, CS 3520, American Institutions / Fall 2028: ECE 3710, Arts, CS Elective, CS Elective, Humanities / Spring 2029: CS 3060, CS 3240, CS 3250, CS 3310, Life Sciences / Fall 2029: CS 3050G, Choose 1, Personal, Professional, and Civic Growth, Physical Sciences, Social & Behavioral Sciences / Spring 2030: Complete 18 credits from CS 2700 , ECE 4850 , any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 18 credits from CS 2700 , ECE 4850 , any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 18 credits from CS 2700 , ECE 4850 , any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 18 credits from CS 2700 , ECE 4850 , any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), CS 3450 / Fall 2030: Complete 18 credits from CS 2700 , ECE 4850 , any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 18 credits from CS 2700 , ECE 4850 , any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 3 credits of Senior Elective Requirements; R courses are not approved for this credit., CS 4380, CS 4450 / Spring 2031: CS 4470
+
+cybersecurity-bs (Cybersecurity, B.S.): 123 -> 120 credits, graduates Spring 2031 -> Fall 2030
+  gone: IM 2800   new: nothing
+  before: Spring 2027: ENGL 1010, INFO 1120, IT 1510, Choose 1, Social/Behavioral Science Distribution / Fall 2027: ENGL 2010, INFO 1200, IT 1600, IT 2600, Fine Arts Distribution / Spring 2028: CYBR 2650, CYBR 2700, INFO 2410, MGMT 2340, Personal, Professional, and Civic Growth / Fall 2028: CS 2300, CYBR 2750, CYBR 2800, INFO 3300, IT 2530 / Spring 2029: CS 3110, ENGL 2100, IT 3600, Biology Distribution, Discipline Elective / Fall 2029: CYBR 3700, CYBR 4350, IM 2800, Discipline Elective, Physical Science Distribution / Spring 2030: INFO 3430, Major Elective, Major Elective, Major Elective, Major Elective / Fall 2030: CYBR 4150, CYBR 4550, CYBR 4700, INFO 4050G, American Institutions / Spring 2031: CYBR 4750
+  after : Spring 2027: ENGL 1010, INFO 1120, IT 1510, Choose 1, Social/Behavioral Science Distribution / Fall 2027: ENGL 2010, INFO 1200, IT 1600, IT 2600, Fine Arts Distribution / Spring 2028: CYBR 2650, CYBR 2700, INFO 2410, MGMT 2340, Personal, Professional, and Civic Growth / Fall 2028: CS 2300, CYBR 2750, CYBR 2800, INFO 3300, IT 2530 / Spring 2029: CS 3110, ENGL 2100, IT 3600, Biology Distribution, Discipline Elective / Fall 2029: CYBR 3700, CYBR 4350, Discipline Elective, Major Elective, Physical Science Distribution / Spring 2030: CYBR 4550, INFO 3430, Major Elective, Major Elective, Major Elective / Fall 2030: CYBR 4150, CYBR 4700, CYBR 4750, INFO 4050G, American Institutions
+
+exercise-science-as (Exercise Science, A.S.): 63 -> 60 credits, graduates Spring 2029 (same)
+  gone: ZOOL 1090   new: nothing
+  before: Spring 2027: BIOL 1610, BIOL 1615, ENGL 1010, ZOOL 2320, ZOOL 2325, Quantitative Literacy / Fall 2027: ENGL 2010, ZOOL 1090, American Institutions Distribution, Personal, Professional, and Civic Growth, Social/Behavioral Science / Spring 2028: CHEM 1110, Any 1000-level course or higher, Any 1000-level course or higher, Fine Arts Distribution, Humanities Distribution / Fall 2028: ZOOL 2420, ZOOL 2425, Any 1000-level course or higher, Any 1000-level course or higher / Spring 2029: EXSC 2500, EXSC 2700G
+  after : Spring 2027: BIOL 1610, BIOL 1615, ENGL 1010, ZOOL 2320, ZOOL 2325, Quantitative Literacy / Fall 2027: ENGL 2010, American Institutions Distribution, Fine Arts Distribution, Personal, Professional, and Civic Growth, Social/Behavioral Science / Spring 2028: CHEM 1110, Any 1000-level course or higher, Any 1000-level course or higher, Any 1000-level course or higher, Humanities Distribution / Fall 2028: ZOOL 2420, ZOOL 2425, Any 1000-level course or higher / Spring 2029: EXSC 2500, EXSC 2700G
+
+exercise-science-bs (Exercise Science, B.S.): 120 -> 120 credits, graduates Fall 2030 (same)
+  gone: REC 2200, ZOOL 1090, PETE 2700   new: General Elective Requirements (up to 32 credits), General Elective Requirements (up to 32 credits), General Elective Requirements (up to 32 credits)
+  before: Spring 2027: ENGL 1010, MAT 1010, Fine Arts, Humanities, Personal, Professional, and Civic Growth / Fall 2027: BIOL 1615, ENGL 2010, MATH 1050, ZOOL 2320, ZOOL 2325, Social/Behavioral Science / Spring 2028: EXSC 3750, REC 2200, ZOOL 1090, ZOOL 2420, ZOOL 2425, American Institutions (complete one of the following for 3 credits): / Fall 2028: EXSC 2500, EXSC 2700G, EXSC 3270, PETE 2700, EXSC/General Elective / Spring 2029: EXSC 3500, EXSC 3550, EXSC 3700, EXSC 3705, EXSC 3730, EXSC 4300 / Fall 2029: Biology Distribution, Choose 15 credits, Choose 15 credits, Physical Science / Spring 2030: Choose 15 credits, Choose 15 credits, Choose 15 credits, General Elective Requirements (up to 32 credits), General Elective Requirements (up to 32 credits) / Fall 2030: General Elective Requirements (up to 32 credits), General Elective Requirements (up to 32 credits), General Elective Requirements (up to 32 credits), General Elective Requirements (up to 32 credits)
+  after : Spring 2027: ENGL 1010, MAT 1010, Fine Arts, Humanities, Personal, Professional, and Civic Growth / Fall 2027: BIOL 1615, ENGL 2010, MATH 1050, ZOOL 2320, ZOOL 2325, Social/Behavioral Science / Spring 2028: EXSC 3750, ZOOL 2420, ZOOL 2425, American Institutions (complete one of the following for 3 credits):, Biology Distribution / Fall 2028: EXSC 2500, EXSC 2700G, EXSC 3270, EXSC 3500, EXSC 3550 / Spring 2029: EXSC 3700, EXSC 3705, EXSC 3730, EXSC 4300, Choose 15 credits, EXSC/General Elective / Fall 2029: Choose 15 credits, Choose 15 credits, Choose 15 credits, Choose 15 credits, Physical Science / Spring 2030: General Elective Requirements (up to 32 credits), General Elective Requirements (up to 32 credits), General Elective Requirements (up to 32 credits), General Elective Requirements (up to 32 credits), General Elective Requirements (up to 32 credits) / Fall 2030: General Elective Requirements (up to 32 credits), General Elective Requirements (up to 32 credits), General Elective Requirements (up to 32 credits), General Elective Requirements (up to 32 credits)
+
+exercise-science-minor (Exercise Science, Minor): 45 -> 36 credits, graduates Fall 2028 (same)
+  gone: PETE 2700, REC 2200, ZOOL 1090   new: nothing
+  before: Spring 2027: BIOL 1610, CHEM 1110, MATH 1050, ZOOL 2320, ZOOL 2325 / Fall 2027: PETE 2700, REC 2200, ZOOL 1090, ZOOL 2420, ZOOL 2425, Complete one of the following: / Spring 2028: EXSC 2700G, EXSC 3270, EXSC 3500 / Fall 2028: EXSC 3700, EXSC 3705
+  after : Spring 2027: BIOL 1610, CHEM 1110, MATH 1050, ZOOL 2320, ZOOL 2325 / Fall 2027: ZOOL 2420, ZOOL 2425, Complete one of the following: / Spring 2028: EXSC 2700G, EXSC 3270, EXSC 3500 / Fall 2028: EXSC 3700, EXSC 3705
+
+horticulture-minor (Horticulture, Minor): 29 -> 23 credits, graduates Fall 2028 -> Fall 2027
+  gone: BOT 2100, BOT 2050   new: nothing
+  before: Spring 2027: BIOL 1610, BIOL 1615, BOT 1800, Choose 12 credits, Choose 12 credits / Summer 2027: BOT 2100 / Fall 2027: BOT 2050, Choose 12 credits, Choose 12 credits / Fall 2028: BOT 4650
+  after : Spring 2027: BIOL 1610, BIOL 1615, BOT 1800, Choose 12 credits, Choose 12 credits / Fall 2027: BOT 4650, Choose 12 credits, Choose 12 credits
+
+information-systems-application-development-emphasis-bs (Information Systems - Application Development Emphasis, B.S.): 120 -> 120 credits, graduates Spring 2031 (same)
+  gone: IM 2800   new: Free Electives
+  before: Spring 2027: ENGL 1010, INFO 1120, Math Requirement. Complete one of the following:, Personal, Professional, and Civic Growth, Social/Behavioral Science Distribution / Fall 2027: INFO 1200, INFO 2420, IT 1510, Biology Distribution, Fine Arts Distribution / Spring 2028: ENGL 2010, IM 2600, INFO 2200, American Institutions General Education, Any 3-credit 1000 or 2000 level course from ACC, ECON, FIN, MGMT, HR, MKTG / Fall 2028: INFO 2410, IT 2600, MGMT 2340, Humanities Distribution, Physical Science Distribution / Spring 2029: ACC 2110, CYBR 2700, INFO 3130, INFO 3300, MKTG 2200G / Fall 2029: IM 2800, INFO 3330, INFO 3410, MGMT 3000, Application Development Elective / Spring 2030: INFO 3430, MKTG 3600, Application Development Elective, Application Development Elective, Free Electives / Fall 2030: CYBR 4350, INFO 3360, INFO 4050G, INFO 4420 / Spring 2031: INFO 4300
+  after : Spring 2027: ENGL 1010, INFO 1120, Math Requirement. Complete one of the following:, Personal, Professional, and Civic Growth, Social/Behavioral Science Distribution / Fall 2027: INFO 1200, INFO 2420, IT 1510, Biology Distribution, Fine Arts Distribution / Spring 2028: ENGL 2010, IM 2600, INFO 2200, American Institutions General Education, Any 3-credit 1000 or 2000 level course from ACC, ECON, FIN, MGMT, HR, MKTG / Fall 2028: INFO 2410, IT 2600, MGMT 2340, Humanities Distribution, Physical Science Distribution / Spring 2029: ACC 2110, CYBR 2700, INFO 3130, INFO 3300, MKTG 2200G / Fall 2029: INFO 3330, INFO 3410, MGMT 3000, Application Development Elective, Application Development Elective / Spring 2030: INFO 3430, MKTG 3600, Application Development Elective, Free Electives, Free Electives / Fall 2030: CYBR 4350, INFO 3360, INFO 4050G, INFO 4420 / Spring 2031: INFO 4300
+
+information-systems-applied-artificial-intelligence-emphasis-bs (Information Systems - Applied Artificial Intelligence Emphasis, B.S.): 123 -> 120 credits, graduates Spring 2031 -> Fall 2030
+  gone: IM 2800   new: nothing
+  before: Spring 2027: ENGL 1010, INFO 1120, Biology Distribution, Math General Education (Complete one of the following), Personal, Professional, and Civic Growth / Fall 2027: ACC 2110, ENGL 2010, INFO 1200, INFO 2420, MKTG 2200G / Spring 2028: IM 2600, INFO 2410, MGMT 2340, American Institutions General Education, Any 3-credit 1000 or 2000 level course from ACC, ECON, FIN, MGMT, HR, MKTG / Fall 2028: INFO 2200, IT 1510, IT 2600, Fine Arts Distribution, Physical Science Distribution / Spring 2029: CYBR 2700, IM 2800, INFO 2500, Humanities Distribution, Social/Behavioral Science Distribution / Fall 2029: INFO 3130, INFO 3410, INFO 3430, INFO 3500, MGMT 3000 / Spring 2030: DWDD 2420, INFO 3300, MGMT 3410, MKTG 3600, PHIL 3250 / Fall 2030: INFO 4050G, MGMT 3510, MKTG 3700, AI Elective, AI Elective / Spring 2031: INFO 4500
+  after : Spring 2027: ENGL 1010, INFO 1120, Biology Distribution, Math General Education (Complete one of the following), Personal, Professional, and Civic Growth / Fall 2027: ACC 2110, ENGL 2010, INFO 1200, INFO 2420, MKTG 2200G / Spring 2028: IM 2600, INFO 2410, MGMT 2340, American Institutions General Education, Any 3-credit 1000 or 2000 level course from ACC, ECON, FIN, MGMT, HR, MKTG / Fall 2028: INFO 2200, IT 1510, IT 2600, Fine Arts Distribution, Physical Science Distribution / Spring 2029: CYBR 2700, INFO 2500, MGMT 3000, Humanities Distribution, Social/Behavioral Science Distribution / Fall 2029: DWDD 2420, INFO 3130, INFO 3410, INFO 3430, INFO 3500 / Spring 2030: INFO 3300, MGMT 3410, MKTG 3600, PHIL 3250, AI Elective / Fall 2030: INFO 4050G, INFO 4500, MGMT 3510, MKTG 3700, AI Elective
+
+information-systems-data-analytics-emphasis-bs (Information Systems - Data Analytics Emphasis, B.S.): 120 -> 120 credits, graduates Fall 2030 (same)
+  gone: IM 2800   new: Free Electives
+  before: Spring 2027: ENGL 1010, INFO 1120, Biology Distribution, Math Requirement. Complete one of the following:, Personal, Professional, and Civic Growth / Fall 2027: ACC 2110, ENGL 2010, INFO 1200, INFO 2420, MKTG 2200G / Spring 2028: IM 2600, IT 1510, MGMT 2340, Any 3-credit 1000 or 2000 level course from ACC, ECON, FIN, MGMT, HR, MKTG, Humanities Distribution / Fall 2028: INFO 2200, IT 2600, American Institutions General Education, Fine Arts Distribution, Physical Science Distribution / Spring 2029: CYBR 2700, INFO 2410, MGMT 3000, MGMT 3345, Social/Behavioral Science Distribution / Fall 2029: IM 2800, INFO 3130, INFO 3300, INFO 3410, MKTG 3600 / Spring 2030: INFO 3430, Data Analytics Elective, Data Analytics Elective, Data Analytics Elective, Data Analytics Elective / Fall 2030: CYBR 4150, INFO 4050G, INFO 4120, INFO 4130, Free Electives
+  after : Spring 2027: ENGL 1010, INFO 1120, Biology Distribution, Math Requirement. Complete one of the following:, Personal, Professional, and Civic Growth / Fall 2027: ACC 2110, ENGL 2010, INFO 1200, INFO 2420, MKTG 2200G / Spring 2028: IM 2600, IT 1510, MGMT 2340, Any 3-credit 1000 or 2000 level course from ACC, ECON, FIN, MGMT, HR, MKTG, Humanities Distribution / Fall 2028: INFO 2200, IT 2600, American Institutions General Education, Fine Arts Distribution, Physical Science Distribution / Spring 2029: CYBR 2700, INFO 2410, MGMT 3000, MGMT 3345, Social/Behavioral Science Distribution / Fall 2029: INFO 3130, INFO 3300, INFO 3410, MKTG 3600, Data Analytics Elective / Spring 2030: INFO 3430, INFO 4120, Data Analytics Elective, Data Analytics Elective, Data Analytics Elective / Fall 2030: CYBR 4150, INFO 4050G, INFO 4130, Free Electives, Free Electives
+
+information-systems-information-security-management-emphasis-bs (Information Systems - Information Security Management Emphasis, B.S.): 120 -> 120 credits, graduates Spring 2031 (same)
+  gone: IM 2800   new: Complete 6 credits of free electives
+  before: Spring 2027: ENGL 1010, INFO 1120, Complete 6 credits of free electives, Math Requirement (Complete One), Social/Behavioral Science Distribution / Fall 2027: ENGL 2010, INFO 1200, INFO 2420, Biology Distribution, Humanities Distribution / Spring 2028: INFO 2200, INFO 2410, MKTG 2200G, American Institutions Distribution, Personal, Professional, and Civic Growth / Fall 2028: IT 1510, IT 2600, Any 3-credit 1000 or 2000 level course from ACC, ECON, FIN, MGMT, HR, MKTG, Fine Arts Distribution, Physical Science Distribution / Spring 2029: ACC 2110, CYBR 2700, IM 2600, MGMT 2340, MKTG 3600 / Fall 2029: IM 2800, INFO 3130, INFO 3300, INFO 3410, MGMT 3000 / Spring 2030: CYBR 4150, INFO 3430, INFO 4410, Emphasis Elective, Emphasis Elective / Fall 2030: CYBR 4350, CYBR 4700, INFO 4050G, Emphasis Elective / Spring 2031: CYBR 4250
+  after : Spring 2027: ENGL 1010, INFO 1120, Complete 6 credits of free electives, Math Requirement (Complete One), Social/Behavioral Science Distribution / Fall 2027: ENGL 2010, INFO 1200, INFO 2420, Biology Distribution, Complete 6 credits of free electives / Spring 2028: INFO 2410, MKTG 2200G, American Institutions Distribution, Humanities Distribution, Personal, Professional, and Civic Growth / Fall 2028: INFO 2200, IT 1510, Any 3-credit 1000 or 2000 level course from ACC, ECON, FIN, MGMT, HR, MKTG, Fine Arts Distribution, Physical Science Distribution / Spring 2029: ACC 2110, IM 2600, IT 2600, MGMT 2340, MKTG 3600 / Fall 2029: CYBR 2700, INFO 3130, INFO 3300, INFO 3410, MGMT 3000 / Spring 2030: CYBR 4150, INFO 3430, INFO 4410, Emphasis Elective, Emphasis Elective / Fall 2030: CYBR 4350, CYBR 4700, INFO 4050G, Emphasis Elective / Spring 2031: CYBR 4250
+
+information-technology-bs (Information Technology, B.S.): 127 -> 124 credits, graduates Spring 2031 (same)
+  gone: IM 2800   new: nothing
+  before: Spring 2027: ENGL 1010, INFO 1120, IT 1510, MAT 1010, Social/Behavioral Science Distribution / Fall 2027: ENGL 2010, INFO 1200, IT 1600, MATH 1050, Fine Arts Distribution / Spring 2028: INFO 2200, INFO 2410, IT 2600, MGMT 2340, Personal, Professional, and Civic Growth / Fall 2028: CYBR 2700, IT 2530, IT 3600, Lower Division Electives, Lower Division Electives / Spring 2029: ENGL 2100, INFO 3300, IT 3510, IT Application Domain Requirement, IT Application Domain Requirement / Fall 2029: CS 2300, IM 2800, IT 3200, IT 3530, Biology Distribution / Spring 2030: IT 4600, Physical Science Distribution, Select 12 Credits Hours from the following, Select 12 Credits Hours from the following, Select 12 Credits Hours from the following / Fall 2030: CYBR 4700, INFO 3430, American Institutions, Select 12 Credits Hours from the following / Spring 2031: INFO 4050G, IT 4300, IT 4750
+  after : Spring 2027: ENGL 1010, INFO 1120, IT 1510, MAT 1010, Social/Behavioral Science Distribution / Fall 2027: ENGL 2010, INFO 1200, IT 1600, MATH 1050, Fine Arts Distribution / Spring 2028: INFO 2200, INFO 2410, IT 2600, MGMT 2340, Personal, Professional, and Civic Growth / Fall 2028: CYBR 2700, IT 2530, IT 3600, Lower Division Electives, Lower Division Electives / Spring 2029: ENGL 2100, INFO 3300, IT 3510, IT Application Domain Requirement, IT Application Domain Requirement / Fall 2029: CS 2300, IT 3200, IT 3530, IT 4600, Biology Distribution / Spring 2030: Physical Science Distribution, Select 12 Credits Hours from the following, Select 12 Credits Hours from the following, Select 12 Credits Hours from the following, Select 12 Credits Hours from the following / Fall 2030: CYBR 4700, INFO 3430, American Institutions / Spring 2031: INFO 4050G, IT 4300, IT 4750
+
+master-social-work-advanced-standing-msw (Master of Social Work Advanced Standing, M.S.W.): 44 -> 41 credits, graduates Spring 2030 -> Fall 2029
+  gone: SW 6400   new: nothing
+  before: Spring 2027: Elective requirements, Elective requirements / Summer 2027: SW 6490, SW 6630 / Summer 2028: SW 6491 / Fall 2028: SW 6030, SW 6050, SW 6060, SW 6930 / Spring 2029: SW 6400 / Fall 2029: SW 6500 / Spring 2030: SW 6040, SW 6940, SW 6950
+  after : Spring 2027: Elective requirements, Elective requirements / Summer 2027: SW 6490, SW 6630 / Summer 2028: SW 6491 / Fall 2028: SW 6030, SW 6050, SW 6060, SW 6930 / Spring 2029: SW 6040, SW 6940, SW 6950 / Fall 2029: SW 6500
+
+national-security-studies-minor (National Security Studies, Minor): 30 -> 24 credits, graduates Fall 2027 (same)
+  gone: HIST 1700, HIST 2700   new: nothing
+  before: Spring 2027: CJ 1010, HIST 1700, HIST 2700, NSS 2010, Choose 9 credits / Fall 2027: NSS 3010R, NSS 4600, NSS 4750R, Choose 9 credits, Choose 9 credits
+  after : Spring 2027: CJ 1010, NSS 2010, Choose 9 credits, Choose 9 credits, Choose 9 credits / Fall 2027: NSS 3010R, NSS 4600, NSS 4750R
+
+national-security-studies-undergraduate-certificate (National Security Studies, Undergraduate Certificate): 33 -> 24 credits, graduates Spring 2028 -> Fall 2027
+  gone: CJ 1010, HIST 1700, HIST 2700   new: nothing
+  before: Spring 2027: CJ 1010, HIST 1700, HIST 2700, POLS 1100, POLS 2100 / Fall 2027: NSS 2010, NSS 3010R, NSS 4600, Elective, Elective / Spring 2028: POLS 4500
+  after : Spring 2027: NSS 2010, POLS 1100, POLS 2100, Elective, Elective / Fall 2027: NSS 3010R, NSS 4600, POLS 4500
+
+outdoor-recreation-management-bs (Outdoor Recreation Management, B.S.): 122 -> 120 credits, graduates Spring 2031 -> Fall 2030
+  gone: ZOOL 2320, ZOOL 2420, EXSC 2700G   new: ZOOL 1090, Electives
+  before: Spring 2027: ENGL 1010, MAT 1010, REC 1527, REC 1535, REC 2200, American Institutions / Fall 2027: ENGL 2010, REC 1500, REC 2400, STAT 1040, Biology, Social/Behavioral Science / Spring 2028: REC 3300, Directed Elective, Directed Elective, Directed Elective, Directed Elective, Directed Elective / Fall 2028: REC 2600, REC 4800, ZOOL 2320, Directed Elective, Personal, Professional and Civic Growth, Physical Science / Spring 2029: REC 1600, REC 2700, REC 3100, ZOOL 2420, Complete one of the following:, Fine Arts, Humanities / Fall 2029: EXSC 2700G, EXSC 3750, REC 1542, REC 3200, REC 4200R, REC 4400 / Spring 2030: EXSC 4300, REC 3400, REC 3850G, REC 4810R / Fall 2030: REC 3500, Choose 6 credits, Choose 6 credits / Spring 2031: REC 4950
+  after : Spring 2027: ENGL 1010, MAT 1010, REC 1527, REC 1535, REC 2200, American Institutions / Fall 2027: ENGL 2010, REC 1500, REC 2400, STAT 1040, Biology, Social/Behavioral Science / Spring 2028: REC 3300, Directed Elective, Directed Elective, Directed Elective, Directed Elective, Directed Elective / Fall 2028: REC 2600, REC 4800, ZOOL 1090, Directed Elective, Personal, Professional and Civic Growth, Physical Science / Spring 2029: EXSC 4300, REC 1600, REC 2700, REC 3100, Complete one of the following:, Fine Arts, Humanities / Fall 2029: EXSC 3750, REC 1542, REC 3200, REC 3500, REC 4200R, REC 4400 / Spring 2030: REC 3400, REC 3850G, REC 4810R, REC 4950 / Fall 2030: Choose 6 credits, Choose 6 credits, Electives
+
+physical-education-teacher-bs (Physical Education Teacher Education, B.S.): 131 -> 124 credits, graduates Spring 2031 (same)
+  gone: ZOOL 2325, REC 2200, ZOOL 2320   new: nothing
+  before: Spring 2027: EDSC 1010, ENGL 1010, EXSC 1097, PETE 2140, Biology, Fine Arts / Fall 2027: ENGL 2010, NUTR 1020, PETE 2500, PETE 2700, ZOOL 2325, Humanities / Spring 2028: PETE 2120, REC 2200, ZOOL 1090, ZOOL 2320, Personal, Professional, and Civic Growth, Social/Behavioral Science / Fall 2028: EDSP 3400G, HLSC 1200, MAT 1010, PETE 2240, Physical Science / Spring 2029: PETE 2340, Additional 3 credits of any courses, American Institutions, Quantitative Literacy / Fall 2029: EXSC 3500, EXSC 3550, EXSC 3700, EXSC 3705, EXSC 3750, PETE 3100 / Spring 2030: EDSC 3000, EDSC 3250G, EDSC 4200, PETE 3450, PETE 4200, PETE 4400 / Fall 2030: EDSC 4440, EDSC 4450G, EDSC 4550G, PETE 4250 / Spring 2031: EDSC 4250, EDSC 4850, EDSC 4990, PETE 4900
+  after : Spring 2027: EDSC 1010, ENGL 1010, EXSC 1097, PETE 2140, Biology, Fine Arts / Fall 2027: ENGL 2010, NUTR 1020, PETE 2500, PETE 2700, Humanities / Spring 2028: HLSC 1200, PETE 2120, ZOOL 1090, Personal, Professional, and Civic Growth, Physical Science, Social/Behavioral Science / Fall 2028: EDSP 3400G, MAT 1010, PETE 2240, Additional 3 credits of any courses, American Institutions / Spring 2029: PETE 2340, Quantitative Literacy / Fall 2029: EXSC 3500, EXSC 3550, EXSC 3700, EXSC 3705, EXSC 3750, PETE 3100 / Spring 2030: EDSC 3000, EDSC 3250G, EDSC 4200, PETE 3450, PETE 4200, PETE 4400 / Fall 2030: EDSC 4440, EDSC 4450G, EDSC 4550G, PETE 4250 / Spring 2031: EDSC 4250, EDSC 4850, EDSC 4990, PETE 4900
+
+software-development-bas (Software Development, B.A.S.): 131 -> 125 credits, graduates Spring 2031 (same)
+  gone: ECE 2700, ECE 3730   new: nothing
+  before: Spring 2027: CS 2420, ENGL 1010, MAT 1010, Arts, Humanities / Fall 2027: CS 2370, ENGL 2010, MATH 1050, Life Sciences, Physical Sciences / Spring 2028: CS 2300, CS 2550, CS 2810, CS 3050G, Social & Behavioral Science / Fall 2028: CS 2450, CS 2600, ECE 2700, American Institutions, Personal, Professional, and Civic Growth / Spring 2029: CS 3520, ECE 3730, CS Electives (3000 or 4000-level CS Classes not already taken), Electives, Electives / Fall 2029: Courses in a single major other than Computer Science or Software Engineering, CS Electives (3000 or 4000-level CS Classes not already taken), CS Electives (3000 or 4000-level), CS Electives (3000 or 4000-level), One of / Spring 2030: CS 3060, CS 3250, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering / Fall 2030: CS 3450, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering / Spring 2031: Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering
+  after : Spring 2027: CS 2420, ENGL 1010, MAT 1010, Arts, Humanities / Fall 2027: CS 2370, ENGL 2010, MATH 1050, Life Sciences, Physical Sciences / Spring 2028: CS 2300, CS 2550, CS 2810, CS 3050G, Social & Behavioral Science / Fall 2028: CS 2450, CS 2600, American Institutions, Electives, Personal, Professional, and Civic Growth / Spring 2029: CS 3520, Courses in a single major other than Computer Science or Software Engineering, CS Electives (3000 or 4000-level CS Classes not already taken), CS Electives (3000 or 4000-level CS Classes not already taken), Electives / Fall 2029: Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, CS Electives (3000 or 4000-level), CS Electives (3000 or 4000-level), One of / Spring 2030: CS 3060, CS 3250, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering / Fall 2030: CS 3450, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering / Spring 2031: Courses in a single major other than Computer Science or Software Engineering
+
+software-engineering-bs (Software Engineering, B.S.): 131 -> 125 credits, graduates Spring 2031 (same)
+  gone: ECE 2700, ECE 3730   new: nothing
+  before: Spring 2027: CS 2420, CS 2810, ENGL 1010, MATH 1080, Choose 1 / Fall 2027: CS 2300, CS 2370, ENGL 2010, MATH 1210, Complete one of the following: / Spring 2028: CS 2450, CS 2600, CS 2900, Complete one of the following:, Complete one of the following: / Fall 2028: CS 3240, CS 3410, CS 3520, ECE 2700, ECE 3710 / Spring 2029: CS 3450, ECE 3730, CS Elective, CS Elective, CS Elective / Fall 2029: CS 3060, CS 4230, CS 4400, CS Elective, CS Elective / Spring 2030: CS 2700, CS 3050G, CS 3310, CS 4450, MATH 2270 / Fall 2030: American Institutions, Arts, Humanities, Life Sciences, Physical Sciences / Spring 2031: Choose 1, Personal, Professional and Civic Growth, Social & Behavioral Sciences
+  after : Spring 2027: CS 2420, CS 2810, ENGL 1010, MATH 1080, Choose 1 / Fall 2027: CS 2300, CS 2370, ENGL 2010, MATH 1210, Complete one of the following: / Spring 2028: CS 2450, CS 2600, CS 2900, Complete one of the following:, Complete one of the following: / Fall 2028: CS 3060, CS 3240, CS 3410, CS 3520, ECE 3710 / Spring 2029: CS 3450, CS Elective, CS Elective, CS Elective, CS Elective / Fall 2029: CS 4230, CS 4400, CS 4450, MATH 2270, CS Elective / Spring 2030: CS 2700, CS 3050G, CS 3310, American Institutions, Arts / Fall 2030: Humanities, Life Sciences, Personal, Professional and Civic Growth, Physical Sciences, Social & Behavioral Sciences / Spring 2031: Choose 1
+
+surveying-technology-aas (Surveying Technology, A.A.S.): 64 -> 64 credits, graduates Spring 2029 (same)
+  gone: nothing   new: nothing
+  before: Spring 2027: EGDT 1040, EGDT 1400, ENGL 1010, MAT 1010, Elective / Fall 2027: EGDT 1600, GIS 2800, SURV 1340, SURV 1850, SURV 2240 / Spring 2028: EGDT 1610, SURV 1030, SURV 1220, SURV 2100, SURV 2350 / Fall 2028: SURV 1700, SURV 2310, SURV 2320, SURV 2500, Any approved Behavioral Science, Social or Political Science Distribution Course (Recommend GEOG 1300G) / Spring 2029: SURV 2700
+  after : Spring 2027: EGDT 1040, EGDT 1400, ENGL 1010, MAT 1010, Elective / Fall 2027: EGDT 1600, GIS 2800, SURV 1340, SURV 1850, SURV 2500 / Spring 2028: EGDT 1610, SURV 1030, SURV 1220, SURV 2100, SURV 2350 / Fall 2028: SURV 1700, SURV 2240, SURV 2310, SURV 2320, Any approved Behavioral Science, Social or Political Science Distribution Course (Recommend GEOG 1300G) / Spring 2029: SURV 2700
+
+technology-management-bs (Technology Management, B.S.): 120 -> 120 credits, graduates Fall 2030 (same)
+  gone: MAT 1030, MATH 1050   new: Complete 9 credits from any course numbered 1000 or higher, Complete 9 credits from any course numbered 1000 or higher
+  before: Spring 2027: ENGL 1010, STAT 1040, Discipline Elective Requirement, Discipline Elective Requirement, Personal, Professional, and Civic Growth / Fall 2027: complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, Discipline Elective Requirement, Discipline Elective Requirement / Spring 2028: complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits / Fall 2028: ENGL 2010, MAT 1030, MATH 1050, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits / Spring 2029: IM 2010, MAT 2030, TECH 2010, TECH 3010R, Humanities, Social/Behavioral Science (TECH 2000G recommended) / Fall 2029: TECH 2850, TECH 3000, American Institutions, Biology, Complete 9 credits from any course numbered 1000 or higher, Physical Science / Spring 2030: ACC 3000, TECH 3010, TECH 3400, TECH 3850, TECH 4050G / Fall 2030: HR 3430, TECH 4420, TECH 4910, Fine Arts
+  after : Spring 2027: ENGL 1010, STAT 1040, Discipline Elective Requirement, Discipline Elective Requirement, Personal, Professional, and Civic Growth / Fall 2027: complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, Discipline Elective Requirement, Discipline Elective Requirement / Spring 2028: complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits / Fall 2028: ENGL 2010, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, Humanities, Social/Behavioral Science (TECH 2000G recommended) / Spring 2029: IM 2010, MAT 2030, TECH 2010, TECH 3010R, American Institutions, Physical Science / Fall 2029: TECH 2850, TECH 3000, TECH 3010, TECH 3400, Biology / Spring 2030: ACC 3000, HR 3430, TECH 3850, TECH 4050G, Fine Arts / Fall 2030: TECH 4420, TECH 4910, Complete 9 credits from any course numbered 1000 or higher, Complete 9 credits from any course numbered 1000 or higher, Complete 9 credits from any course numbered 1000 or higher
+
+2025-2026/art-design-aas-graphic-design-emphasis (Art and Design - Graphic Design Emphasis, A.A.S.): 72 -> 62 credits, graduates Spring 2029 -> Fall 2028
+  gone: DGM 1110, DWDD 1400, DWDD 1410   new: nothing
+  before: Spring 2027: ART 1120, ARTH 2710, DGM 1110, DWDD 1400, ENGL 1010 / Fall 2027: ART 1130, ART 1410, ART 2000R, DWDD 1410, ART/ARTH Elective, Biology or Physical Science / Spring 2028: ART 1420, ART 2000R, DWDD 1600, ART/ARTH Elective, ART/ARTH Elective, Social or Behavioral Science / Fall 2028: ART 2280, ART 2400, ART 2430, ART 2440, Quantitative Literacy / Spring 2029: Complete 9 credits from any ART/ARTH courses not previously used., Complete 9 credits from any ART/ARTH courses not previously used., Complete 9 credits from any ART/ARTH courses not previously used.
+  after : Spring 2027: ART 1120, ART 1410, ART 1420, ART 2000R, ARTH 2710, ENGL 1010 / Fall 2027: ART 1130, ART 2000R, ART/ARTH Elective, ART/ARTH Elective, ART/ARTH Elective, Biology or Physical Science / Spring 2028: ART 2280, ART 2400, ART 2430, DWDD 1600, Social or Behavioral Science / Fall 2028: ART 2440, Complete 9 credits from any ART/ARTH courses not previously used., Complete 9 credits from any ART/ARTH courses not previously used., Complete 9 credits from any ART/ARTH courses not previously used., Quantitative Literacy
+
+2025-2026/art-design-bfa-graphic-design-emphasis (Art and Design - Graphic Design Emphasis, B.F.A.): 133 -> 123 credits, graduates Spring 2031 (same)
+  gone: DGM 1110, DWDD 1400, DWDD 1410   new: nothing
+  before: Spring 2027: ART 1120, DGM 1110, DWDD 1400, ENGL 1010, Quantitative Literacy Requirement / Fall 2027: ART 1410, ART 2000R, DWDD 1410, ENGL 2010, Elective, Elective / Spring 2028: ART 1420, ART 2000R, DWDD 1600, Elective, Elective, Elective / Fall 2028: ART 1130, ART 2280, ART 2400, ARTH 2710, Humanities / Spring 2029: ART 2430, ART 2440, ARTH 2720, ARTH 2720G, Social/Behavioral Science / Fall 2029: ART 3420, ART 3440, ARTH 3010, ARTH 3070, Physical Science / Spring 2030: ART 3450, ART 3480, Art/ Art History Elective, Art/ Art History Elective, Biology / Fall 2030: ART 4430R, ART 4810R, ART 4990R, History/PoliSci/American Institutions, Personal, Professional, and Civic Growth / Spring 2031: ART 4990R, Choose 9 credits, Choose 9 credits, Choose 9 credits
+  after : Spring 2027: ART 1120, ART 1410, ART 1420, ART 2000R, ENGL 1010, Quantitative Literacy Requirement / Fall 2027: ART 2000R, ENGL 2010, Elective, Elective, Elective, Elective / Spring 2028: ART 1130, ART 2280, DWDD 1600, Elective, Humanities / Fall 2028: ART 2400, ART 2430, ART 2440, ARTH 2710, ARTH 2720G / Spring 2029: ARTH 2720, ARTH 3010, ARTH 3070, Physical Science, Social/Behavioral Science / Fall 2029: ART 3420, ART 3440, ART 3450, ART 3480, Biology / Spring 2030: ART 4430R, ART 4990R, Art/ Art History Elective, Art/ Art History Elective, Personal, Professional, and Civic Growth / Fall 2030: ART 4810R, ART 4990R, Choose 9 credits, Choose 9 credits, History/PoliSci/American Institutions / Spring 2031: Choose 9 credits
+
+2025-2026/cognitive-neuroscience-minor (Cognitive Neuroscience, Minor): 22 -> 22 credits, graduates Spring 2028 -> Fall 2027
+  gone: nothing   new: nothing
+  before: Spring 2027: ENGL 1010, PSY 1010 / Fall 2027: PSY 2420, PSY 2710, Cognitive Neuroscience Electives (6 credits), Cognitive Neuroscience Electives (6 credits) / Spring 2028: Choose one
+  after : Spring 2027: ENGL 1010, PSY 1010, Choose one, Cognitive Neuroscience Electives (6 credits), Cognitive Neuroscience Electives (6 credits) / Fall 2027: PSY 2420, PSY 2710
+
+2025-2026/computer-engineering-bs (Computer Engineering, B.S.): 128 -> 125 credits, graduates Spring 2031 (same)
+  gone: CS 2810   new: nothing
+  before: Spring 2027: CS 1400, ENGL 1010, MATH 1080, American Institutions / Fall 2027: CS 1410, ECE 1000, ENGL 2010, MATH 1210, Physical Science (CHEM 1210 & CHEM 1215 recommended) / Spring 2028: CS 2370, ECE 2700, ECE 2705, MATH 1220, PHYS 2210, PHYS 2215 / Fall 2028: CS 2300, ECE 2750, ECE 3710, PHYS 2220, PHYS 2225 / Spring 2029: CS 2420, ECE 2250, ECE 2255, CE Elective l: (Select a course from CS (above CS 3060) or ECE 4810R or ECE 3250 or ECE 3350 or (ECE 3780 and ECE 3785)), Humanities (COMM 1020 recommended), Personal, Professional, and Civic Growth / Fall 2029: CS 2810, ECE 3730, ECE 3740, ECE 3760, ECE 3765, ECE 3770 / Spring 2030: ECE 4700, ECE 4730, ECE 4750, ECE 4755, CE Elective l: (Select a course from CS (above CS 3060) or ECE 4810R or ECE 3250 or ECE 3350 or (ECE 3780 and ECE 3785)) / Fall 2030: ECE 4760, ECE 4765, ECE 4800, Biology (Choose from list), Fine Arts (Choose from list: https://www.uvu.edu/catalog/current/policies-requirements/general-education.html), Social/Behavioral Science (COMM 2110 recommended) / Spring 2031: CS 3060, ECE 4850
+  after : Spring 2027: CS 1400, ENGL 1010, MATH 1080, American Institutions / Fall 2027: CS 1410, ECE 1000, ENGL 2010, MATH 1210, Physical Science (CHEM 1210 & CHEM 1215 recommended) / Spring 2028: CS 2370, ECE 2700, ECE 2705, MATH 1220, PHYS 2210, PHYS 2215 / Fall 2028: CS 2300, ECE 2750, ECE 3710, PHYS 2220, PHYS 2225 / Spring 2029: CS 2420, ECE 2250, ECE 2255, CE Elective l: (Select a course from CS (above CS 3060) or ECE 4810R or ECE 3250 or ECE 3350 or (ECE 3780 and ECE 3785)), Humanities (COMM 1020 recommended), Personal, Professional, and Civic Growth / Fall 2029: ECE 3730, ECE 3740, ECE 3760, ECE 3765, ECE 3770, Fine Arts (Choose from list: https://www.uvu.edu/catalog/current/policies-requirements/general-education.html) / Spring 2030: ECE 4700, ECE 4730, ECE 4750, ECE 4755, CE Elective l: (Select a course from CS (above CS 3060) or ECE 4810R or ECE 3250 or ECE 3350 or (ECE 3780 and ECE 3785)) / Fall 2030: CS 3060, ECE 4760, ECE 4765, ECE 4800, Biology (Choose from list), Social/Behavioral Science (COMM 2110 recommended) / Spring 2031: ECE 4850
+
+2025-2026/computer-science-computer-science-emphasis-bs (Computer Science - Computer Science Emphasis, B.S.): 131 -> 125 credits, graduates Spring 2031 (same)
+  gone: ECE 2700, ECE 3730   new: nothing
+  before: Spring 2027: CS 2420, CS 2810, ENGL 1010, MATH 1080, Choose 1 / Fall 2027: CS 2300, CS 2370, CS 2600, ENGL 2010, MATH 1210 / Spring 2028: CS 2450, CS 2550, CS 3100, CS 3520, ECE 2700 / Fall 2028: ECE 3710, ECE 3730, American Institutions, CS Elective, CS Elective / Spring 2029: CS 3060, CS 3240, CS 3250, CS 3310, Arts / Fall 2029: CS 3050G, CS 3450, CS 4380, CS 4450, CS 4470 / Spring 2030: Humanities, Life Sciences, Personal, Professional, and Civic Growth, Physical Sciences, Social & Behavioral Sciences / Fall 2030: Choose 1, Emphasis Elective Requirements, Emphasis Elective Requirements, Emphasis Elective Requirements, Emphasis Elective Requirements / Spring 2031: Emphasis Elective Requirements, Emphasis Elective Requirements, Senior Elective Requirements
+  after : Spring 2027: CS 2420, CS 2810, ENGL 1010, MATH 1080, Choose 1 / Fall 2027: CS 2300, CS 2370, CS 2600, ENGL 2010, MATH 1210 / Spring 2028: CS 2450, CS 2550, CS 3100, CS 3520, American Institutions / Fall 2028: ECE 3710, Arts, CS Elective, CS Elective, Humanities / Spring 2029: CS 3060, CS 3240, CS 3250, CS 3310, Life Sciences / Fall 2029: CS 3050G, CS 3450, CS 4380, CS 4450, CS 4470 / Spring 2030: Choose 1, Emphasis Elective Requirements, Personal, Professional, and Civic Growth, Physical Sciences, Social & Behavioral Sciences / Fall 2030: Emphasis Elective Requirements, Emphasis Elective Requirements, Emphasis Elective Requirements, Emphasis Elective Requirements, Emphasis Elective Requirements / Spring 2031: Senior Elective Requirements
+
+2025-2026/computer-science-full-stack-web-development-emphasis-bs (Computer Science - Full Stack Web Development Emphasis, B.S.): 131 -> 125 credits, graduates Spring 2031 (same)
+  gone: ECE 2700, ECE 3730   new: nothing
+  before: Spring 2027: CS 2420, CS 2810, ENGL 1010, MATH 1080, Choose 1 / Fall 2027: CS 2300, CS 2370, CS 2600, ENGL 2010, MATH 1210 / Spring 2028: CS 2450, CS 2550, ECE 3710, Complete one of the following:, Complete one of the following: / Fall 2028: CS 3250, CS 3380, CS 3410, CS 3520, ECE 2700 / Spring 2029: CS 3240, CS 3530, CS 3660, CS 3680, ECE 3730 / Fall 2029: CS 3050G, CS 3060, CS 4690, CS 4900, American Institutions / Spring 2030: CS 4880, Arts, Humanities, Life Sciences, Physical Sciences / Fall 2030: CS 3100, Choose 1, Complete 12 credits from CS 2690 , CS 2700 , ECE 4850 , or any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Personal, Professional, and Civic Growth, Social & Behavioral Sciences / Spring 2031: Complete 12 credits from CS 2690 , CS 2700 , ECE 4850 , or any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 12 credits from CS 2690 , CS 2700 , ECE 4850 , or any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 12 credits from CS 2690 , CS 2700 , ECE 4850 , or any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.)
+  after : Spring 2027: CS 2420, CS 2810, ENGL 1010, MATH 1080, Choose 1 / Fall 2027: CS 2300, CS 2370, CS 2600, ENGL 2010, MATH 1210 / Spring 2028: CS 2450, CS 2550, ECE 3710, Complete one of the following:, Complete one of the following: / Fall 2028: CS 3250, CS 3380, CS 3410, CS 3520, CS 3660 / Spring 2029: CS 3060, CS 3240, CS 3530, CS 3680, CS 4690 / Fall 2029: CS 3050G, CS 4900, American Institutions, Arts, Humanities / Spring 2030: CS 4880, Life Sciences, Personal, Professional, and Civic Growth, Physical Sciences, Social & Behavioral Sciences / Fall 2030: CS 3100, Choose 1, Complete 12 credits from CS 2690 , CS 2700 , ECE 4850 , or any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 12 credits from CS 2690 , CS 2700 , ECE 4850 , or any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 12 credits from CS 2690 , CS 2700 , ECE 4850 , or any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.) / Spring 2031: Complete 12 credits from CS 2690 , CS 2700 , ECE 4850 , or any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.)
+
+2025-2026/computer-science-secure-computing-emphasis-bs (Computer Science - Secure Computing Emphasis, B.S.): 131 -> 125 credits, graduates Spring 2031 (same)
+  gone: ECE 2700, ECE 3730   new: nothing
+  before: Spring 2027: CS 2420, CS 2810, ENGL 1010, MATH 1080, Choose 1 / Fall 2027: CS 2300, CS 2370, CS 2600, ENGL 2010, MATH 1210 / Spring 2028: CS 2450, CS 2550, CS 2690, Complete one of the following:, Complete one of the following: / Fall 2028: CS 3100, CS 3240, CS 3520, ECE 2700, IT 1510 / Spring 2029: CS 3110, CS 3250, ECE 3710, ECE 3730, IT 3510 / Fall 2029: CS 3050G, CS 3060, CS 3120, CS 3140, CS 4120 / Spring 2030: CS 4200, American Institutions, Arts, Humanities, Life Sciences / Fall 2030: Choose 1, Complete 12 credits from any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Personal, Professional, and Civic Growth, Physical Sciences, Social & Behavioral Sciences / Spring 2031: Complete 12 credits from any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 12 credits from any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 12 credits from any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.)
+  after : Spring 2027: CS 2420, CS 2810, ENGL 1010, MATH 1080, Choose 1 / Fall 2027: CS 2300, CS 2370, CS 2600, ENGL 2010, MATH 1210 / Spring 2028: CS 2450, CS 2550, CS 2690, Complete one of the following:, Complete one of the following: / Fall 2028: CS 3100, CS 3240, CS 3250, CS 3520, IT 1510 / Spring 2029: CS 3060, CS 3110, CS 3140, ECE 3710, IT 3510 / Fall 2029: CS 3050G, CS 3120, CS 4120, American Institutions, Arts / Spring 2030: CS 4200, Humanities, Life Sciences, Physical Sciences, Social & Behavioral Sciences / Fall 2030: Choose 1, Complete 12 credits from any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 12 credits from any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Complete 12 credits from any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.), Personal, Professional, and Civic Growth / Spring 2031: Complete 12 credits from any CS 3000 or 4000 level course not already required. (Minimum grade of C- required in these courses.)
+
+2025-2026/cybersecurity-bs (Cybersecurity, B.S.): 128 -> 125 credits, graduates Spring 2031 (same)
+  gone: IM 2800   new: nothing
+  before: Spring 2027: ENGL 1010, INFO 1120, IT 1510, MAT 1010, Social/Behavioral Science Distribution / Fall 2027: ENGL 2010, INFO 1200, IT 1600, MATH 1050, Fine Arts Distribution / Spring 2028: INFO 2200, INFO 2410, IT 2600, MGMT 2340, Personal, Professional, and Civic Growth / Fall 2028: CYBR 2700, CYBR 2800, ENGL 2100, INFO 3300, IT 2530 / Spring 2029: CS 2300, CYBR 3700, CYBR 4350, IM 2800, Biology Distribution / Fall 2029: CS 3110, Major Elective, Major Elective, Major Elective, Physical Science Distribution / Spring 2030: CYBR 4550, CYBR 4700, INFO 3430, American Institutions, Major Elective / Fall 2030: CYBR 4150, CYBR 4750, INFO 4050G, Choose 6 credits, Choose 6 credits / Spring 2031: Choose 6 credits, Choose 6 credits
+  after : Spring 2027: ENGL 1010, INFO 1120, IT 1510, MAT 1010, Social/Behavioral Science Distribution / Fall 2027: ENGL 2010, INFO 1200, IT 1600, MATH 1050, Fine Arts Distribution / Spring 2028: INFO 2200, INFO 2410, IT 2600, MGMT 2340, Personal, Professional, and Civic Growth / Fall 2028: CYBR 2700, CYBR 2800, ENGL 2100, INFO 3300, IT 2530 / Spring 2029: CS 2300, CYBR 3700, CYBR 4350, Biology Distribution, Physical Science Distribution / Fall 2029: CS 3110, Major Elective, Major Elective, Major Elective, Major Elective / Spring 2030: CYBR 4150, CYBR 4550, CYBR 4700, INFO 3430, American Institutions / Fall 2030: CYBR 4750, INFO 4050G, Choose 6 credits, Choose 6 credits, Choose 6 credits / Spring 2031: Choose 6 credits
+
+2025-2026/exercise-science-minor (Exercise Science, Minor): 45 -> 36 credits, graduates Fall 2028 (same)
+  gone: PETE 2700, REC 2200, ZOOL 1090   new: nothing
+  before: Spring 2027: BIOL 1610, CHEM 1110, MATH 1050, ZOOL 2320, ZOOL 2325 / Fall 2027: PETE 2700, REC 2200, ZOOL 1090, ZOOL 2420, ZOOL 2425, Complete one of the following: / Spring 2028: EXSC 2700G, EXSC 3270, EXSC 3500 / Fall 2028: EXSC 3700, EXSC 3705
+  after : Spring 2027: BIOL 1610, CHEM 1110, MATH 1050, ZOOL 2320, ZOOL 2325 / Fall 2027: ZOOL 2420, ZOOL 2425, Complete one of the following: / Spring 2028: EXSC 2700G, EXSC 3270, EXSC 3500 / Fall 2028: EXSC 3700, EXSC 3705
+
+2025-2026/exercise-science-outdoor-recreation-emphasis-bs (Exercise Science and Outdoor Recreation - Exercise Science Emphasis, B.S.): 128 -> 122 credits, graduates Spring 2031 -> Fall 2030
+  gone: ZOOL 1090, PETE 2700   new: nothing
+  before: Spring 2027: ENGL 1010, MAT 1010, Fine Arts, Humanities, Personal, Professional, and Civic Growth / Fall 2027: BIOL 1610, BIOL 1615, ENGL 2010, MATH 1050, EXSC Elective / Spring 2028: CHEM 1110, ZOOL 1090, ZOOL 2320, ZOOL 2325, American Institutions Dist. / Fall 2028: EXSC 3750, PETE 2700, ZOOL 2420, ZOOL 2425, Physical Science, Social/Behavioral Science / Spring 2029: EXSC 2500, EXSC 2700G, EXSC 3270, EXSC 3500, REC 4950 / Fall 2029: EXSC 3550, EXSC 3700, EXSC 3705, EXSC 3730, EXSC 4300, Any 1000-level course(s) or higher / Spring 2030: Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher / Fall 2030: Choose 22 credits, Choose 22 credits, Choose 22 credits, Choose 22 credits, Choose 22 credits / Spring 2031: Choose 22 credits, Choose 22 credits
+  after : Spring 2027: ENGL 1010, MAT 1010, Fine Arts, Humanities, Personal, Professional, and Civic Growth / Fall 2027: BIOL 1610, BIOL 1615, ENGL 2010, MATH 1050, EXSC Elective / Spring 2028: CHEM 1110, EXSC 3750, ZOOL 2320, ZOOL 2325, American Institutions Dist. / Fall 2028: ZOOL 2420, ZOOL 2425, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Physical Science, Social/Behavioral Science / Spring 2029: EXSC 2500, EXSC 2700G, EXSC 3270, EXSC 3500, REC 4950 / Fall 2029: EXSC 3550, EXSC 3700, EXSC 3705, EXSC 3730, EXSC 4300, Any 1000-level course(s) or higher / Spring 2030: Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Choose 22 credits, Choose 22 credits / Fall 2030: Choose 22 credits, Choose 22 credits, Choose 22 credits, Choose 22 credits, Choose 22 credits
+
+2025-2026/exercise-science-outdoor-recreation-management-emphasis-bs (Exercise Science and Outdoor Recreation - Outdoor Recreation Management Emphasis, B.S.): 138 -> 135 credits, graduates Spring 2031 (same)
+  gone: PETE 2700, EXSC 4950   new: REC 4950
+  before: Spring 2027: ENGL 1010, MAT 1010, REC 1527, REC 1535, REC 2200, ZOOL 2325, Social/Behavioral Science / Fall 2027: BIOL 1010, ENGL 2010, MATH 1050, REC 2400, REC Elective / Spring 2028: REC 2700, ZOOL 1090, ZOOL 2320, American Institutions Distribution, Personal, Professional, and Civic Growth, Physical Science / Fall 2028: PETE 2700, REC 2600, REC 3300, ZOOL 2420, Fine Arts, Humanities / Spring 2029: EXSC 2500, EXSC 3550, REC 1600, REC 3100, REC 4200R, ZOOL 2425, Complete one of the following: / Fall 2029: EXSC 3270, EXSC 3750, EXSC 4300, REC 1500, REC 3200, REC 3500 / Spring 2030: REC 1542, REC 3400, REC 4800, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher / Fall 2030: EXSC 4950, REC 4400, REC 4810R, Any 1000-level course(s) or higher / Spring 2031: Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Choose 6 credits, Choose 6 credits
+  after : Spring 2027: ENGL 1010, MAT 1010, REC 1527, REC 1535, REC 2200, Social/Behavioral Science / Fall 2027: BIOL 1010, ENGL 2010, MATH 1050, REC 2400, REC Elective / Spring 2028: REC 2700, REC 3100, ZOOL 1090, American Institutions Distribution, Personal, Professional, and Civic Growth, Physical Science / Fall 2028: EXSC 2500, REC 2600, REC 3300, Complete one of the following:, Fine Arts, Humanities / Spring 2029: EXSC 3550, EXSC 4300, REC 1600, REC 4800, ZOOL 2320, ZOOL 2325, ZOOL 2420, ZOOL 2425 / Fall 2029: EXSC 3270, EXSC 3750, REC 1500, REC 3200, REC 3500, REC 4200R / Spring 2030: REC 1542, REC 3400, REC 4810R, REC 4950 / Fall 2030: REC 4400, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher / Spring 2031: Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Choose 6 credits, Choose 6 credits
+
+2025-2026/horticulture-minor (Horticulture, Minor): 29 -> 23 credits, graduates Fall 2028 -> Fall 2027
+  gone: BOT 2100, BOT 2050   new: nothing
+  before: Spring 2027: BIOL 1610, BIOL 1615, BOT 1800, Choose 12 credits, Choose 12 credits / Summer 2027: BOT 2100 / Fall 2027: BOT 2050, Choose 12 credits, Choose 12 credits / Fall 2028: BOT 4650
+  after : Spring 2027: BIOL 1610, BIOL 1615, BOT 1800, Choose 12 credits, Choose 12 credits / Fall 2027: BOT 4650, Choose 12 credits, Choose 12 credits
+
+2025-2026/information-systems-application-development-emphasis-bs (Information Systems - Application Development Emphasis, B.S.): 130 -> 127 credits, graduates Spring 2031 (same)
+  gone: IM 2800   new: nothing
+  before: Spring 2027: ENGL 1010, INFO 1120, INFO 2410, MAT 1010, Elective / Fall 2027: INFO 1200, INFO 2420, MATH 1050, MKTG 2200G, Elective / Spring 2028: ACC 2110, ENGL 2010, IM 2600, INFO 2200, MGMT 2340 / Fall 2028: IM 2800, INFO 3130, INFO 3300, IT 1510, Any 3-credit 1000 or 2000 level course from ACC, ECON, FIN, MGMT, HR, MKTG / Spring 2029: INFO 3330, INFO 3360, INFO 3410, INFO 3430, IT 2600 / Fall 2029: CYBR 2700, INFO 4050G, INFO 4430, Fine Arts Distribution, Humanities Distribution / Spring 2030: CYBR 4350, INFO 4300, MGMT 3000, MKTG 3600, Personal, Professional, and Civic Growth / Fall 2030: INFO 4420, American Institutions, Biology Distribution, Physical Science Distribution, Social/Behavioral Science Distribution / Spring 2031: Choose 9 credits, Choose 9 credits, Choose 9 credits
+  after : Spring 2027: ENGL 1010, INFO 1120, INFO 2410, MAT 1010, Elective / Fall 2027: INFO 1200, INFO 2420, MATH 1050, MKTG 2200G, Elective / Spring 2028: ACC 2110, ENGL 2010, IM 2600, INFO 2200, MGMT 2340 / Fall 2028: INFO 3130, INFO 3300, INFO 3410, IT 1510, Any 3-credit 1000 or 2000 level course from ACC, ECON, FIN, MGMT, HR, MKTG / Spring 2029: INFO 3330, INFO 3360, INFO 3430, IT 2600, Fine Arts Distribution / Fall 2029: CYBR 2700, INFO 4050G, INFO 4430, MGMT 3000, Humanities Distribution / Spring 2030: CYBR 4350, INFO 4300, MKTG 3600, American Institutions, Personal, Professional, and Civic Growth / Fall 2030: INFO 4420, Biology Distribution, Choose 9 credits, Physical Science Distribution, Social/Behavioral Science Distribution / Spring 2031: Choose 9 credits, Choose 9 credits
+
+2025-2026/information-systems-business-intelligence-systems-emphasis-bs (Information Systems - Business Intelligence Systems Emphasis, B.S.): 130 -> 127 credits, graduates Spring 2031 (same)
+  gone: IM 2800   new: nothing
+  before: Spring 2027: ENGL 1010, INFO 1120, INFO 2410, MAT 1010, Elective / Fall 2027: INFO 1200, INFO 2420, MATH 1050, MKTG 2200G, Elective / Spring 2028: ACC 2110, ENGL 2010, IT 1510, IT 2600, MGMT 2340 / Fall 2028: CYBR 2700, IM 2600, INFO 2200, INFO 3130, Any 3-credit 1000 or 2000 level course from ACC, ECON, FIN, MGMT, HR, MKTG / Spring 2029: IM 2800, INFO 3300, INFO 3410, MGMT 3345, Biology Distribution / Fall 2029: CYBR 4150, INFO 3430, INFO 4120, INFO 4130, MKTG 3600 / Spring 2030: INFO 4050G, INFO 4430, MGMT 3000, American Institutions, Fine Arts Distribution / Fall 2030: Choose 12 credits, Humanities Distribution, Personal, Professional, and Civic Growth, Physical Science Distribution, Social/Behavioral Science Distribution / Spring 2031: Choose 12 credits, Choose 12 credits, Choose 12 credits
+  after : Spring 2027: ENGL 1010, INFO 1120, INFO 2410, MAT 1010, Elective / Fall 2027: INFO 1200, INFO 2420, MATH 1050, MKTG 2200G, Elective / Spring 2028: ACC 2110, ENGL 2010, IT 1510, IT 2600, MGMT 2340 / Fall 2028: CYBR 2700, IM 2600, INFO 2200, INFO 3130, Any 3-credit 1000 or 2000 level course from ACC, ECON, FIN, MGMT, HR, MKTG / Spring 2029: INFO 3300, INFO 3410, INFO 4120, MGMT 3345, Biology Distribution / Fall 2029: CYBR 4150, INFO 3430, INFO 4130, MKTG 3600, Fine Arts Distribution / Spring 2030: INFO 4050G, INFO 4430, MGMT 3000, American Institutions, Physical Science Distribution / Fall 2030: Choose 12 credits, Choose 12 credits, Humanities Distribution, Personal, Professional, and Civic Growth, Social/Behavioral Science Distribution / Spring 2031: Choose 12 credits, Choose 12 credits
+
+2025-2026/information-systems-information-security-management-emphasis-bs (Information Systems - Information Security Management Emphasis, B.S.): 130 -> 127 credits, graduates Spring 2031 (same)
+  gone: IM 2800   new: nothing
+  before: Spring 2027: ENGL 1010, INFO 1120, MAT 1010, Elective, Social/Behavioral Science Distribution / Fall 2027: IM 2600, INFO 1200, INFO 2420, MATH 1050, Elective / Spring 2028: ACC 2110, ENGL 2010, INFO 2410, IT 2600, Biology Distribution / Fall 2028: CYBR 2700, INFO 2200, MGMT 2340, MKTG 2200G, Fine Arts Distribution / Spring 2029: INFO 3130, INFO 3300, INFO 3410, American Institutions, Any 3-credit 1000 or 2000 level course from ACC, ECON, FIN, MGMT, HR, MKTG / Fall 2029: IM 2800, IT 1510, Humanities Distribution, Personal, Professional, and Civic Growth, Physical Science Distribution / Spring 2030: INFO 4410, MKTG 3600, Emphasis Elective, Emphasis Elective, Emphasis Elective / Fall 2030: CYBR 4150, CYBR 4350, CYBR 4700, INFO 3430, MGMT 3000 / Spring 2031: CYBR 4250, INFO 4050G, INFO 4430
+  after : Spring 2027: ENGL 1010, INFO 1120, MAT 1010, Elective, Social/Behavioral Science Distribution / Fall 2027: IM 2600, INFO 1200, INFO 2420, MATH 1050, Elective / Spring 2028: ACC 2110, ENGL 2010, INFO 2410, IT 2600, Biology Distribution / Fall 2028: CYBR 2700, INFO 2200, MGMT 2340, MKTG 2200G, Fine Arts Distribution / Spring 2029: INFO 3130, INFO 3300, INFO 3410, American Institutions, Any 3-credit 1000 or 2000 level course from ACC, ECON, FIN, MGMT, HR, MKTG / Fall 2029: IT 1510, MKTG 3600, Humanities Distribution, Personal, Professional, and Civic Growth, Physical Science Distribution / Spring 2030: INFO 3430, INFO 4410, Emphasis Elective, Emphasis Elective, Emphasis Elective / Fall 2030: CYBR 4150, CYBR 4700, INFO 4050G, INFO 4430, MGMT 3000 / Spring 2031: CYBR 4250, CYBR 4350
+
+2025-2026/information-technology-bs (Information Technology, B.S.): 127 -> 124 credits, graduates Spring 2031 (same)
+  gone: IM 2800   new: nothing
+  before: Spring 2027: ENGL 1010, INFO 1120, IT 1510, MAT 1010, Social/Behavioral Science Distribution / Fall 2027: ENGL 2010, INFO 1200, IT 1600, MATH 1050, Fine Arts Distribution / Spring 2028: INFO 2200, INFO 2410, IT 2600, MGMT 2340, Personal, Professional, and Civic Growth / Fall 2028: CYBR 2700, IT 2530, IT 3600, Lower Division Electives, Lower Division Electives / Spring 2029: ENGL 2100, INFO 3300, IT 3510, IT Application Domain Requirement, IT Application Domain Requirement / Fall 2029: CS 2300, IM 2800, IT 3200, IT 3530, Biology Distribution / Spring 2030: IT 4600, Physical Science Distribution, Select 12 Credits Hours from the following, Select 12 Credits Hours from the following, Select 12 Credits Hours from the following / Fall 2030: CYBR 4700, INFO 3430, American Institutions, Select 12 Credits Hours from the following / Spring 2031: INFO 4050G, IT 4300, IT 4750
+  after : Spring 2027: ENGL 1010, INFO 1120, IT 1510, MAT 1010, Social/Behavioral Science Distribution / Fall 2027: ENGL 2010, INFO 1200, IT 1600, MATH 1050, Fine Arts Distribution / Spring 2028: INFO 2200, INFO 2410, IT 2600, MGMT 2340, Personal, Professional, and Civic Growth / Fall 2028: CYBR 2700, IT 2530, IT 3600, Lower Division Electives, Lower Division Electives / Spring 2029: ENGL 2100, INFO 3300, IT 3510, IT Application Domain Requirement, IT Application Domain Requirement / Fall 2029: CS 2300, IT 3200, IT 3530, IT 4600, Biology Distribution / Spring 2030: Physical Science Distribution, Select 12 Credits Hours from the following, Select 12 Credits Hours from the following, Select 12 Credits Hours from the following, Select 12 Credits Hours from the following / Fall 2030: CYBR 4700, INFO 3430, American Institutions / Spring 2031: INFO 4050G, IT 4300, IT 4750
+
+2025-2026/master-social-work-advanced-standing-msw (Master of Social Work Advanced Standing, M.S.W.): 42 -> 38 credits, graduates Spring 2030 (same)
+  gone: SW 6820, SW 6400   new: nothing
+  before: Spring 2027: Elective requirements, Elective requirements / Summer 2027: SW 6490, SW 6630 / Spring 2028: SW 6820 / Summer 2028: SW 6491 / Fall 2028: SW 6030, SW 6500, SW 6830, SW 6930 / Spring 2029: SW 6040, SW 6400 / Fall 2029: SW 6050 / Spring 2030: SW 6840, SW 6940, SW 6950
+  after : Spring 2027: Elective requirements, Elective requirements / Summer 2027: SW 6490, SW 6630 / Summer 2028: SW 6491 / Fall 2028: SW 6030, SW 6500, SW 6830, SW 6930 / Spring 2029: SW 6040 / Fall 2029: SW 6050 / Spring 2030: SW 6840, SW 6940, SW 6950
+
+2025-2026/mechatronics-engineering-technology-bs (Mechatronics Engineering Technology, B.S.): 130 -> 124 credits, graduates Spring 2032 -> Spring 2031
+  gone: AET 2255, AET 2250   new: nothing
+  before: Spring 2027: ENGL 1010, MAT 1010, MECH 1010, MECH 1200, MECH 1205 / Fall 2027: AET 2255, EGDT 1071, MATH 1050, MECH 1300, MECH 1305, MECH 2200, MECH 2205 / Spring 2028: MECH 2300, MECH 2305, PHYS 2010, PHYS 2015, Physical Science (PHYS 1010 Recommended), Social/Behavioral Science / Fall 2028: AET 2250, MECH 2400, MECH 2500, MECH 2505, MECH 2510, MECH 2515 / Spring 2029: MECH 2550, MECH 2555, MECH 2600, MECH 2605, MECH 2700, MECH 2705, Elective Requirements, Humanities (ENGL 2100 Recommended) / Fall 2029: ENGL 2010, American Institutions, Biology (BIOL 1010 Recommended), Fine Arts, Personal, Professional, and Civic Growth / Spring 2030: MECH 3300, MECH 3305, MECH 3400, MECH 3405, Elective Requirements / Fall 2030: MECH 3220, MECH 3225, MECH 3500, MECH 3505 / Spring 2031: MECH 4400 / Fall 2031: MECH 3570, MECH 3700, MECH 3705, MECH 4300, MECH 4305 / Spring 2032: MECH 4500, MECH 4505, MECH 4800
+  after : Spring 2027: ENGL 1010, MAT 1010, MECH 1010, MECH 1200, MECH 1205 / Fall 2027: EGDT 1071, MATH 1050, MECH 1300, MECH 1305, MECH 2200, MECH 2205, Elective Requirements / Spring 2028: MECH 2300, MECH 2305, PHYS 2010, PHYS 2015, Physical Science (PHYS 1010 Recommended), Social/Behavioral Science / Fall 2028: MECH 2400, MECH 2500, MECH 2505, MECH 2510, MECH 2515, Humanities (ENGL 2100 Recommended) / Spring 2029: ENGL 2010, MECH 2550, MECH 2555, MECH 2600, MECH 2605, MECH 2700, MECH 2705 / Fall 2029: MECH 3220, MECH 3225, MECH 3500, MECH 3505, Biology (BIOL 1010 Recommended), Fine Arts, Personal, Professional, and Civic Growth / Spring 2030: MECH 3300, MECH 3305, MECH 3400, MECH 3405, American Institutions, Elective Requirements / Fall 2030: MECH 3570, MECH 3700, MECH 3705, MECH 4300, MECH 4305 / Spring 2031: MECH 4400, MECH 4500, MECH 4505, MECH 4800
+
+2025-2026/national-security-studies-certificate-proficiency (National Security Studies, Undergraduate Certificate): 33 -> 24 credits, graduates Spring 2028 -> Fall 2027
+  gone: CJ 1010, HIST 1700, HIST 2700   new: nothing
+  before: Spring 2027: CJ 1010, HIST 1700, HIST 2700, POLS 1100, POLS 2100 / Fall 2027: NSS 2010, NSS 3010R, NSS 4600, Elective, Elective / Spring 2028: POLS 4500
+  after : Spring 2027: NSS 2010, POLS 1100, POLS 2100, Elective, Elective / Fall 2027: NSS 3010R, NSS 4600, POLS 4500
+
+2025-2026/national-security-studies-minor (National Security Studies, Minor): 30 -> 24 credits, graduates Fall 2027 (same)
+  gone: HIST 1700, HIST 2700   new: nothing
+  before: Spring 2027: CJ 1010, HIST 1700, HIST 2700, NSS 2010, Choose 9 credits / Fall 2027: NSS 3010R, NSS 4600, NSS 4750R, Choose 9 credits, Choose 9 credits
+  after : Spring 2027: CJ 1010, NSS 2010, Choose 9 credits, Choose 9 credits, Choose 9 credits / Fall 2027: NSS 3010R, NSS 4600, NSS 4750R
+
+2025-2026/physical-education-teacher-bs (Physical Education Teacher Education, B.S.): 131 -> 124 credits, graduates Spring 2031 (same)
+  gone: ZOOL 2325, REC 2200, ZOOL 2320   new: nothing
+  before: Spring 2027: EDSC 1010, ENGL 1010, EXSC 1097, PETE 2140, Biology, Fine Arts / Fall 2027: ENGL 2010, NUTR 1020, PETE 2500, PETE 2700, ZOOL 2325, Humanities / Spring 2028: PETE 2120, REC 2200, ZOOL 1090, ZOOL 2320, Personal, Professional, and Civic Growth, Social/Behavioral Science / Fall 2028: EDSP 3400G, HLSC 1200, MAT 1010, PETE 2240, Physical Science / Spring 2029: PETE 2340, Additional 3 credits of any courses, American Institutions, Quantitative Literacy / Fall 2029: EXSC 3500, EXSC 3550, EXSC 3700, EXSC 3705, EXSC 3750, PETE 3100 / Spring 2030: EDSC 3000, EDSC 3250G, EDSC 4200, PETE 3450, PETE 4200, PETE 4400 / Fall 2030: EDSC 4440, EDSC 4450G, EDSC 4550G, PETE 4250 / Spring 2031: EDSC 4250, EDSC 4850, EDSC 4990, PETE 4900
+  after : Spring 2027: EDSC 1010, ENGL 1010, EXSC 1097, PETE 2140, Biology, Fine Arts / Fall 2027: ENGL 2010, NUTR 1020, PETE 2500, PETE 2700, Humanities / Spring 2028: HLSC 1200, PETE 2120, ZOOL 1090, Personal, Professional, and Civic Growth, Physical Science, Social/Behavioral Science / Fall 2028: EDSP 3400G, MAT 1010, PETE 2240, Additional 3 credits of any courses, American Institutions / Spring 2029: PETE 2340, Quantitative Literacy / Fall 2029: EXSC 3500, EXSC 3550, EXSC 3700, EXSC 3705, EXSC 3750, PETE 3100 / Spring 2030: EDSC 3000, EDSC 3250G, EDSC 4200, PETE 3450, PETE 4200, PETE 4400 / Fall 2030: EDSC 4440, EDSC 4450G, EDSC 4550G, PETE 4250 / Spring 2031: EDSC 4250, EDSC 4850, EDSC 4990, PETE 4900
+
+2025-2026/software-development-bas (Software Development, B.A.S.): 131 -> 125 credits, graduates Spring 2031 (same)
+  gone: ECE 2700, ECE 3730   new: nothing
+  before: Spring 2027: CS 2420, ENGL 1010, MAT 1010, Arts, Humanities / Fall 2027: CS 2370, ENGL 2010, MATH 1050, Life Sciences, Physical Sciences / Spring 2028: CS 2300, CS 2550, CS 2810, CS 3050G, Social & Behavioral Science / Fall 2028: CS 2450, CS 2600, ECE 2700, American Institutions, Personal, Professional, and Civic Growth / Spring 2029: CS 3520, ECE 3730, CS Electives (3000 or 4000-level CS Classes not already taken), Electives, Electives / Fall 2029: Courses in a single major other than Computer Science or Software Engineering, CS Electives (3000 or 4000-level CS Classes not already taken), CS Electives (3000 or 4000-level), CS Electives (3000 or 4000-level), One of / Spring 2030: CS 3060, CS 3250, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering / Fall 2030: CS 3450, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering / Spring 2031: Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering
+  after : Spring 2027: CS 2420, ENGL 1010, MAT 1010, Arts, Humanities / Fall 2027: CS 2370, ENGL 2010, MATH 1050, Life Sciences, Physical Sciences / Spring 2028: CS 2300, CS 2550, CS 2810, CS 3050G, Social & Behavioral Science / Fall 2028: CS 2450, CS 2600, American Institutions, Electives, Personal, Professional, and Civic Growth / Spring 2029: CS 3520, Courses in a single major other than Computer Science or Software Engineering, CS Electives (3000 or 4000-level CS Classes not already taken), CS Electives (3000 or 4000-level CS Classes not already taken), Electives / Fall 2029: Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, CS Electives (3000 or 4000-level), CS Electives (3000 or 4000-level), One of / Spring 2030: CS 3060, CS 3250, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering / Fall 2030: CS 3450, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering, Courses in a single major other than Computer Science or Software Engineering / Spring 2031: Courses in a single major other than Computer Science or Software Engineering
+
+2025-2026/software-engineering-bs (Software Engineering, B.S.): 131 -> 125 credits, graduates Spring 2031 (same)
+  gone: ECE 2700, ECE 3730   new: nothing
+  before: Spring 2027: CS 2420, CS 2810, ENGL 1010, MATH 1080, Choose 1 / Fall 2027: CS 2300, CS 2370, ENGL 2010, MATH 1210, Complete one of the following: / Spring 2028: CS 2450, CS 2600, ECE 3710, Complete one of the following:, Complete one of the following: / Fall 2028: CS 3100, CS 3240, CS 3410, CS 3520, ECE 2700 / Spring 2029: CS 3450, CS 4230, CS 4400, CS 4450, ECE 3730 / Fall 2029: CS 2700, CS 3050G, CS 3060, CS 3310, CS 4550 / Spring 2030: American Institutions, Arts, Humanities, Life Sciences, Physical Sciences / Fall 2030: Choose 1, Complete 15 credits from the following:, Complete 15 credits from the following:, Personal, Professional and Civic Growth, Social & Behavioral Sciences / Spring 2031: Complete 15 credits from the following:, Complete 15 credits from the following:, Complete 15 credits from the following:
+  after : Spring 2027: CS 2420, CS 2810, ENGL 1010, MATH 1080, Choose 1 / Fall 2027: CS 2300, CS 2370, ENGL 2010, MATH 1210, Complete one of the following: / Spring 2028: CS 2450, CS 2600, ECE 3710, Complete one of the following:, Complete one of the following: / Fall 2028: CS 3060, CS 3100, CS 3240, CS 3410, CS 3520 / Spring 2029: CS 3450, CS 4230, CS 4400, CS 4450, American Institutions / Fall 2029: CS 2700, CS 3050G, CS 3310, CS 4550, Arts / Spring 2030: Humanities, Life Sciences, Personal, Professional and Civic Growth, Physical Sciences, Social & Behavioral Sciences / Fall 2030: Choose 1, Complete 15 credits from the following:, Complete 15 credits from the following:, Complete 15 credits from the following:, Complete 15 credits from the following: / Spring 2031: Complete 15 credits from the following:
+
+2025-2026/technology-management-bs (Technology Management, B.S.): 120 -> 120 credits, graduates Fall 2030 (same)
+  gone: MAT 1030, MATH 1050   new: Complete 9 credits from any course numbered 1000 or higher, Complete 9 credits from any course numbered 1000 or higher
+  before: Spring 2027: ENGL 1010, STAT 1040, Discipline Elective Requirement, Discipline Elective Requirement, Personal, Professional, and Civic Growth / Fall 2027: complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, Discipline Elective Requirement, Discipline Elective Requirement / Spring 2028: complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits / Fall 2028: ENGL 2010, MAT 1030, MATH 1050, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits / Spring 2029: IM 2010, MAT 2030, TECH 2010, TECH 3010R, Humanities, Social/Behavioral Science (TECH 2000G recommended) / Fall 2029: TECH 2850, TECH 3000, American Institutions, Biology, Complete 9 credits from any course numbered 1000 or higher, Physical Science / Spring 2030: ACC 3000, TECH 3010, TECH 3400, TECH 3850, TECH 4050G / Fall 2030: HR 3430, TECH 4420, TECH 4910, Fine Arts
+  after : Spring 2027: ENGL 1010, STAT 1040, Discipline Elective Requirement, Discipline Elective Requirement, Personal, Professional, and Civic Growth / Fall 2027: complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, Discipline Elective Requirement, Discipline Elective Requirement / Spring 2028: complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits / Fall 2028: ENGL 2010, complete 30 credits of approved or articulated technical credits, complete 30 credits of approved or articulated technical credits, Humanities, Social/Behavioral Science (TECH 2000G recommended) / Spring 2029: IM 2010, MAT 2030, TECH 2010, TECH 3010R, American Institutions, Physical Science / Fall 2029: TECH 2850, TECH 3000, TECH 3010, TECH 3400, Biology / Spring 2030: ACC 3000, HR 3430, TECH 3850, TECH 4050G, Fine Arts / Fall 2030: TECH 4420, TECH 4910, Complete 9 credits from any course numbered 1000 or higher, Complete 9 credits from any course numbered 1000 or higher, Complete 9 credits from any course numbered 1000 or higher
+
+48 of 866 program files.
+
+4. Electrical Engineering and Computer Engineering: every class whose prerequisites change
+
+ee-bs
+  AIST 3580G: (ENGL 2010 & POLS 1000 & POLS 1100 & HIST 1700 & HIST 1740 & HIST 2700 & HIST 2710) -> (ENGL 2010 & (POLS 1000 | POLS 1100 | HIST 1700 | HIST 1740 | HIST 2700 | HIST 2710))
+  INFO 3430: (INFO 2410 & (INFO 2420 | CYBR 2700 | IM 2600) & IM 2800 & (MKTG 2200G | ENGL 2100)) -> (((INFO 2410 & (INFO 2420 | CYBR 2700)) | (IM 2600 & IM 2800)) & (MKTG 2200G | ENGL 2100))
+electrical-engineering-bs
+  AIST 3580G: (ENGL 2010 & POLS 1000 & POLS 1100 & HIST 1700 & HIST 1740 & HIST 2700 & HIST 2710) -> (ENGL 2010 & (POLS 1000 | POLS 1100 | HIST 1700 | HIST 1740 | HIST 2700 | HIST 2710))
+  INFO 3430: (INFO 2410 & (INFO 2420 | CYBR 2700 | IM 2600) & IM 2800 & (MKTG 2200G | ENGL 2100)) -> (((INFO 2410 & (INFO 2420 | CYBR 2700)) | (IM 2600 & IM 2800)) & (MKTG 2200G | ENGL 2100))
+2025-2026/electrical-engineering-bs
+  AIST 3580G: (ENGL 2010 & POLS 1000 & POLS 1100 & HIST 1700 & HIST 1740 & HIST 2700 & HIST 2710) -> (ENGL 2010 & (POLS 1000 | POLS 1100 | HIST 1700 | HIST 1740 | HIST 2700 | HIST 2710))
+  INFO 3430: (INFO 2410 & (INFO 2420 | CYBR 2700 | IM 2600) & IM 2800 & (MKTG 2200G | ENGL 2100)) -> (((INFO 2410 & (INFO 2420 | CYBR 2700)) | (IM 2600 & IM 2800)) & (MKTG 2200G | ENGL 2100))
+computer-engineering-bs
+  AIST 3580G: (ENGL 2010 & POLS 1000 & POLS 1100 & HIST 1700 & HIST 1740 & HIST 2700 & HIST 2710) -> (ENGL 2010 & (POLS 1000 | POLS 1100 | HIST 1700 | HIST 1740 | HIST 2700 | HIST 2710))
+  INFO 3430: (INFO 2410 & (INFO 2420 | CYBR 2700 | IM 2600) & IM 2800 & (MKTG 2200G | ENGL 2100)) -> (((INFO 2410 & (INFO 2420 | CYBR 2700)) | (IM 2600 & IM 2800)) & (MKTG 2200G | ENGL 2100))
+  CS 3060: (CS 2370 & CS 2420 & CS 2810 & ECE 2700 & ECE 3730) -> (CS 2370 & CS 2420 & ECE 2700 & ECE 3730)
+2025-2026/computer-engineering-bs
+  AIST 3580G: (ENGL 2010 & POLS 1000 & POLS 1100 & HIST 1700 & HIST 1740 & HIST 2700 & HIST 2710) -> (ENGL 2010 & (POLS 1000 | POLS 1100 | HIST 1700 | HIST 1740 | HIST 2700 | HIST 2710))
+  INFO 3430: (INFO 2410 & (INFO 2420 | CYBR 2700 | IM 2600) & IM 2800 & (MKTG 2200G | ENGL 2100)) -> (((INFO 2410 & (INFO 2420 | CYBR 2700)) | (IM 2600 & IM 2800)) & (MKTG 2200G | ENGL 2100))
+  CS 3060: (CS 2370 & CS 2420 & CS 2810 & ECE 2700 & ECE 3730) -> (CS 2370 & CS 2420 & ECE 2700 & ECE 3730)
+
+AIST 3580G and INFO 3430 are only outside entries there; no Electrical Engineering plan or credit total changes.
+
+5. Read against live catalog.uvu.edu on 2026-12-01, one page at a time through the fixed reader: sentence and reading equal to the stored ones
+
+2026-27 (46): CS 3060, ART 1410, ART 1420, EXSC 2500, EXSC 3500, EXSC 3550, EXSC 3700, EXSC 3730, EXSC 4300, CS 4720R, PSY 3200, SW 6950, AIST 3580G, NSS 3010R, NSS 4600, NSS 4750R, BOT 4650, INFO 3430, MECH 3500, MECH 3505, MECH 2300, MECH 2305, FSCI 3600, ZOOL 3600, GEOG 3100, MAT 2030, MICR 4500, STAT 4400, PSY 3430, PSY 3450, SURV 3210, ASL 3710, ART 2400, ART 2430, ART 2440, ART 3670R, ART 3680R, ART 4680R, EDEC 2700, EDEC 2720, SURV 2240, SURV 2310, SURV 3230, SURV 3250, EGDT 2600, CMGT 3030
+2025-26 archive (7): ART 1420, INFO 2100, MECH 2300, MECH 2305, SW 6830, ZOOL 3700, EDEC 2700
