@@ -175,3 +175,14 @@ test('Profile name and flowchart box labels sync both ways', () => {
   assert.equal(s.settings.name, 'Tim Hadfield');
   assert.equal(s.settings.labels, 'code');
 });
+﻿
+test('moved classes + locked semesters (settings.moves / locks) sync both ways, and a reset reaches the other device', () => {
+  const moves = { 'ee-bs': { 'ECE 2700': 'Spring 2028' } }, locks = { 'ee-bs': { 'Fall 2027': ['MATH 2210'] } };
+  const d = toDoc({ settings: { moves, locks }, done: {}, grades: {} }, 'ee-bs');
+  assert.deepEqual([d.settings.moves, d.settings.locks], [moves, locks]);
+  const s = { settings: { moves: {}, locks: {} }, done: {}, grades: {} };
+  applyDoc(s, d, 'ee-bs');
+  assert.deepEqual([s.settings.moves, s.settings.locks], [moves, locks]);
+  applyDoc(s, toDoc({ settings: { moves: {}, locks: {} }, done: {}, grades: {} }, 'ee-bs'), 'ee-bs');
+  assert.deepEqual([s.settings.moves, s.settings.locks], [{}, {}]);
+});
