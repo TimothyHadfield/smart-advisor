@@ -7,6 +7,7 @@
 // Real data/sections (Fall 2026 + Spring 2027); the page's clock is pinned to 2026-10-23. Never Tim's audit.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -16,6 +17,7 @@ const APP = process.env.APP_URL || 'http://localhost:8137/';
 const browser = await webkit.launch({ headless: true });
 after(() => browser.close());
 
+const SECTIONS = JSON.parse(readFileSync(new URL('../data/sections/202720.json', import.meta.url), 'utf8')).sections;
 const KEY = 'smart-advisor:v1';
 const EE = 'electrical-engineering-bs';
 const AUDIT = ['ENGL 1010', 'MATH 1210', 'MATH 1220', 'CHEM 1210', 'ECE 1000', 'PHYS 2210', 'MATH 2210', 'ECE 2250'];
@@ -78,7 +80,13 @@ test('week grid: short titles by default, Code / Both in the schedule controls, 
   assert.ok(!/^[A-Z]{2,5} \d{4}$/.test(row.big) && /^[A-Z]{2,5} \d{4}$/.test(row.small), JSON.stringify(row));
   assert.ok(row.lines >= 4 && row.lnSize >= 14 && row.border === '1px', JSON.stringify(row));
   const cl = await p.$eval('#scList', (el) => el.innerText);
-  assert.match(cl, /^[MTWRF]+ \d{1,2}(:\d\d)?–\d{1,2}(:\d\d)?$/m, 'days + full time');
+  // each class's exact days and time, from UVU's row for its CRN (the sections are refetched every week)
+  const rows = await p.$$eval('#scList .sc-row', (l) => l.map((e) => [e.querySelector('.crn').textContent.replace(/\D/g, ''), e.querySelector('.when').textContent]));
+  const clock = (t) => `${(+t.slice(0, 2) + 11) % 12 + 1}${t.slice(2) === '00' ? '' : `:${t.slice(2)}`}`;
+  const uvu = rows.map(([crn]) => SECTIONS.find((x) => x.crn === crn));
+  assert.ok(rows.length >= 4 && uvu.every((x) => x && x.days && x.start), JSON.stringify(rows));
+  assert.deepEqual(rows.map((x) => x[1]), uvu.map((x) => `${x.days} ${clock(x.start)}–${clock(x.end)}`));
+  assert.deepEqual(b.map((x) => x.time).sort(), uvu.flatMap((x) => [...x.days].map(() => `${clock(x.start)}–${clock(x.end)}`)).sort(), 'the grid: every class on every one of its days');
   assert.match(cl, /CRN \d{5}/);
   assert.match(cl, /\d+ cr/);
   // Code, then Both (the same setting as the flowchart's)
