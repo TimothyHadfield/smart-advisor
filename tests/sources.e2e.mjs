@@ -65,7 +65,7 @@ test('schedule: section list links each rating to Rate My Professors and names t
   await p.waitForSelector('.box[data-id="MATH 1210"]');
   await goTab(p, 'sched');
   await p.waitForSelector('#scList .sc-row[data-i]');
-  assert.match(await p.textContent('#scList .src:not(.sc-reg)'), /UVU class search .*checked [A-Z][a-z]{2} \d+/);
+  assert.match(await p.textContent('#scList li.src:not(.sc-reg)'), /UVU class search .*checked [A-Z][a-z]{2} \d+/);
   // open the classes until one has a rated professor
   const n = await p.$$eval('#scList .sc-row[data-i]', (b) => b.length);
   let rated = [];

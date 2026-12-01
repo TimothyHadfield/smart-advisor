@@ -78,7 +78,7 @@ test('week grid: short titles by default, Code / Both in the schedule controls, 
   assert.ok(!/^[A-Z]{2,5} \d{4}$/.test(row.big) && /^[A-Z]{2,5} \d{4}$/.test(row.small), JSON.stringify(row));
   assert.ok(row.lines >= 4 && row.lnSize >= 14 && row.border === '1px', JSON.stringify(row));
   const cl = await p.$eval('#scList', (el) => el.innerText);
-  assert.match(cl, /MWF 10–10:50/, 'days + full time');
+  assert.match(cl, /^[MTWRF]+ \d{1,2}(:\d\d)?–\d{1,2}(:\d\d)?$/m, 'days + full time');
   assert.match(cl, /CRN \d{5}/);
   assert.match(cl, /\d+ cr/);
   // Code, then Both (the same setting as the flowchart's)

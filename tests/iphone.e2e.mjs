@@ -67,6 +67,7 @@ function fits(p, { scrollY = true } = {}) {
       const own = (x, y) => { const h = document.elementFromPoint(x, y); return h && (h === el || el.contains(h) || (el.closest('label') && el.closest('label').contains(h))); };
       const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       if (!own(cx, cy)) continue; // covered
+      if (el.closest('#clsFacts') && r.bottom > document.querySelector('#clsDlg form > .row').getBoundingClientRect().top) continue; // half scrolled under the sheet's buttons
       let u = 0, d = 0, l = 0, rt = 0;
       while (u < 30 && own(cx, cy - u - 1)) u++; while (d < 30 && own(cx, cy + d + 1)) d++;
       while (l < 30 && own(cx - l - 1, cy)) l++; while (rt < 30 && own(cx + rt + 1, cy)) rt++;
