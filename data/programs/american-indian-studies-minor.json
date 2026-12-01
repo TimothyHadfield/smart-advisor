@@ -177,12 +177,16 @@
    "prereqs": {
     "and": [
      "ENGL 2010",
-     "POLS 1000",
-     "POLS 1100",
-     "HIST 1700",
-     "HIST 1740",
-     "HIST 2700",
-     "HIST 2710"
+     {
+      "or": [
+       "POLS 1000",
+       "POLS 1100",
+       "HIST 1700",
+       "HIST 1740",
+       "HIST 2700",
+       "HIST 2710"
+      ]
+     }
     ]
    },
    "prereqNonCourse": true,

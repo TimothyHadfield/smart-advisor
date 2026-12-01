@@ -681,9 +681,13 @@
    "credits": 3,
    "prereqText": "ART 1110 or ART 1210 , ART 1120 , ART 1400 , declared Entertainment Design (AAS), or formal acceptance to Associate of Applied Science in Graphic Design (AAS) Program by portfolio review, or department approval",
    "prereqs": {
-    "or": [
-     "ART 1110",
-     "ART 1210",
+    "and": [
+     {
+      "or": [
+       "ART 1110",
+       "ART 1210"
+      ]
+     },
      "ART 1120",
      "ART 1400"
     ]

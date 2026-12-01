@@ -20,7 +20,7 @@ const codesOf = (e) => (!e ? [] : typeof e === 'string' ? [e] : (e.and || e.or |
 export function outsideCodes(program) {
   const own = program.courses || {};
   const out = new Set();
-  for (const c of Object.values(own)) for (const k of [...codesOf(c.prereqs), ...codesOf(c.precoreqs)]) if (!own[k]) out.add(k);
+  for (const c of Object.values(own)) for (const k of [...codesOf(c.prereqs), ...codesOf(c.precoreqs), ...(c.byMajor || []).flatMap((m) => codesOf(m.read))]) if (!own[k]) out.add(k);
   return out;
 }
 
@@ -33,6 +33,8 @@ export function slice(catalog, codes) {
     if (c.creditsMax != null) out[k].creditsMax = c.creditsMax;
     out[k].prereqs = c.prereqs ?? null;
     if (c.prereqText) out[k].prereqText = c.prereqText;
+    const own = (c.byMajor || []).filter((m) => m.field === 'prereqs');
+    if (own.length) out[k].byMajor = own;
   }
   return out;
 }

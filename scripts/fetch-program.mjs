@@ -7,6 +7,7 @@ import { writeFile, readFile, mkdir, readdir } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { nameChoices, linkPlan, fillCredits, spliceCore, admissionInfo, splitPlanPairs, altCredits } from './lib/post.mjs';
+import { applyReadings } from './lib/readings.mjs';
 export { nameChoices, linkPlan, fillCredits, spliceCore, admissionInfo, splitPlanPairs, altCredits };
 
 const CATALOG = 'https://catalog.uvu.edu';
@@ -770,6 +771,9 @@ export function wordsIn(s) {
       && !/^(?:each )?with (?:a )?(?:minimum )?grade/i.test(p) && !/^(?:a )?(?:minimum )?grade of [A-F]/i.test(p) && !/^or (?:higher|better)$/i.test(p)))];
 }
 
+// The hand-entered readings on one course (also used offline on stored courses: scripts/apply-readings.mjs).
+export const readByHand = (code, c) => applyReadings(code, c, (f) => parseReqExpr(c[f === 'prereqs' ? 'prereqText' : 'precoreqText']).uncertain);
+
 export function parseCourseXml(xml, self = null) {
   const html = decode((xml.match(/<!\[CDATA\[([\s\S]*?)\]\]>/) || [, ''])[1]);
   if (!html.trim()) return null;
@@ -803,6 +807,8 @@ export function parseCourseXml(xml, self = null) {
   }
   // worded prerequisites, their grade minimum, and an admission / Advanced Standing gate
   if (out.prereqNonCourse) { const w = wordsIn(stripRecommended(out.prereqText)); if (w.length) out.prereqWords = w; }
+  // sentences read by hand (major conditions, any-of lists): scripts/lib/readings.mjs
+  readByHand(self, out);
   const g = gradeIn(out.prereqText);
   if (g) out.prereqMinGrade = g;
   const gate = gateOf(stripRecommended(out.prereqText)) || gateOf(stripRecommended(out.precoreqText));

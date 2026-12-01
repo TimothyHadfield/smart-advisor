@@ -389,11 +389,19 @@
     "and": [
      "EGDT 1400",
      "SURV 1220",
-     "MATH 1060",
-     "EGDT 1600"
+     {
+      "or": [
+       "MATH 1060",
+       {
+        "and": [
+         "EGDT 1600",
+         "EGDT 1610"
+        ]
+       }
+      ]
+     }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "appropriate math placement score",
@@ -410,15 +418,20 @@
    "prereqs": {
     "and": [
      "SURV 1030",
+     "SURV 2100",
      {
       "or": [
        "MATH 1060",
-       "EGDT 1600"
+       {
+        "and": [
+         "EGDT 1600",
+         "EGDT 1610"
+        ]
+       }
       ]
      }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "University Advanced Standing",

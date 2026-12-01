@@ -675,36 +675,62 @@
    "title": "Typography I",
    "credits": 3,
    "prereqText": "ART 1400 . For DGM majors: DGM 1110 , DWDD 1400 .",
-   "prereqs": {
-    "and": [
-     "ART 1400",
-     "DGM 1110",
-     "DWDD 1400"
-    ]
-   },
+   "prereqs": "ART 1400",
    "prereqNonCourse": true,
    "precoreqText": "ART 1120",
    "precoreqs": "ART 1120",
    "preco": [
     "ART 1120"
+   ],
+   "byMajor": [
+    {
+     "field": "prereqs",
+     "majors": [
+      "Animation and Game Development",
+      "Digital Audio",
+      "Digital Cinema Production",
+      "Digital Communication Technology",
+      "Web Design and Development"
+     ],
+     "read": {
+      "and": [
+       "ART 1400",
+       "DGM 1110",
+       "DWDD 1400"
+      ]
+     }
+    }
    ]
   },
   "ART 1420": {
    "title": "Graphic Design I",
    "credits": 3,
    "prereqText": "ART 1400 . For DGM majors: DGM 1110 and DWDD 1410 .",
-   "prereqs": {
-    "and": [
-     "ART 1400",
-     "DGM 1110",
-     "DWDD 1410"
-    ]
-   },
+   "prereqs": "ART 1400",
    "prereqNonCourse": true,
    "precoreqText": "ART 1120",
    "precoreqs": "ART 1120",
    "preco": [
     "ART 1120"
+   ],
+   "byMajor": [
+    {
+     "field": "prereqs",
+     "majors": [
+      "Animation and Game Development",
+      "Digital Audio",
+      "Digital Cinema Production",
+      "Digital Communication Technology",
+      "Web Design and Development"
+     ],
+     "read": {
+      "and": [
+       "ART 1400",
+       "DGM 1110",
+       "DWDD 1410"
+      ]
+     }
+    }
    ]
   },
   "ART 1750": {
@@ -745,7 +771,7 @@
    "credits": 3,
    "prereqText": "ART 1110 , ART 1120 , ART 1400 , ART 1410 , ART 1420 , formal acceptance to Associate of Applied Science in Graphic Design (AAS) Program by portfolio review, or department approval.",
    "prereqs": {
-    "or": [
+    "and": [
      "ART 1110",
      "ART 1120",
      "ART 1400",
@@ -766,7 +792,7 @@
    "credits": 3,
    "prereqText": "ART 1110 , ART 1120 , ART 1400 , ART 1410 , ART 1420 , formal acceptance to Associate of Applied Science in Graphic Design (AAS) Program by portfolio review, or department approval.",
    "prereqs": {
-    "or": [
+    "and": [
      "ART 1110",
      "ART 1120",
      "ART 1400",
@@ -787,9 +813,13 @@
    "credits": 3,
    "prereqText": "ART 1110 or ART 1210 , ART 1120 , ART 1400 , declared Entertainment Design (AAS), or formal acceptance to Associate of Applied Science in Graphic Design (AAS) Program by portfolio review, or department approval",
    "prereqs": {
-    "or": [
-     "ART 1110",
-     "ART 1210",
+    "and": [
+     {
+      "or": [
+       "ART 1110",
+       "ART 1210"
+      ]
+     },
      "ART 1120",
      "ART 1400"
     ]

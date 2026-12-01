@@ -485,7 +485,16 @@
    "prereqs": "SW 6400",
    "prereqNonCourse": true,
    "gate": "admission",
-   "gateText": "SW 6400 or admission into the Advanced Standing MSW Program"
+   "gateText": "SW 6400 or admission into the Advanced Standing MSW Program",
+   "byMajor": [
+    {
+     "field": "prereqs",
+     "majors": [
+      "Master of Social Work Advanced Standing"
+     ],
+     "read": null
+    }
+   ]
   }
  },
  "admission": true,

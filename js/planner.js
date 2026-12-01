@@ -23,10 +23,43 @@ const SUMMER_MAX = 9;
 //   gened         data/gened.json: an outside prereq on a Gen Ed list the program has a box for (MATH 1050 ->
 //                 Quantitative Literacy) is planned in that box instead of as an extra class
 //   seasons       data/seasons.json: which semesters each course is offered (the plan keeps to them)
+// Prerequisites that depend on the major ("If a computer engineering major, also ECE 2700"; scripts/lib/readings.mjs):
+// each course's byMajor cases resolved for this program. A case applies to a major whose name starts with one of
+// its names (the longest match wins); two majors need both their cases. No major named: what everyone needs stays.
+// Minors and certificates are not majors.
+export function forMajor(program) {
+  if (!Object.values(program?.courses || {}).some((c) => c?.byMajor)) return program;
+  const majors = (program.parts?.length ? program.parts : [program]).map((p) => p.name || '').filter((n) => !/\b(?:minor|certificate|endorsement|licens\w*)\b/i.test(n));
+  const pick = (cases, name) => {
+    let best = null, len = 0;
+    for (const k of cases) for (const m of k.majors) if (m.length > len && name.startsWith(m)) { best = k; len = m.length; }
+    return best;
+  };
+  const courses = {};
+  for (const [code, c] of Object.entries(program.courses)) {
+    courses[code] = c;
+    if (!c?.byMajor) continue;
+    const { byMajor, ...rest } = c;
+    for (const field of ['prereqs', 'precoreqs']) {
+      const cases = byMajor.filter((k) => k.field === field);
+      const hit = [...new Set(majors.map((n) => pick(cases, n)).filter(Boolean))];
+      if (!hit.length) continue;
+      rest[field] = andAll(hit.map((k) => k.read));
+      if (field === 'precoreqs') {
+        const e = rest.precoreqs, top = !e ? [] : typeof e === 'string' ? [e] : (e.and || []).filter((x) => typeof x === 'string');
+        if (top.length) rest.preco = top; else delete rest.preco;
+      }
+    }
+    courses[code] = rest;
+  }
+  return { ...program, courses };
+}
+
 export function buildModel(program, opts = {}) {
   const units = [];
   const byCode = {};
   if (opts.extraCourses) program = { ...program, courses: { ...opts.extraCourses, ...(program.courses || {}) } };
+  program = forMajor(program);
   const courses = program.courses || {};
   const planIndex = gradPlanIndex(program.gradPlan || []);
   const planNamed = new Set((program.gradPlan || []).flatMap((t) => t.items.map((x) => x.code).filter(Boolean)));

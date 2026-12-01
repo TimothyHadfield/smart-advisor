@@ -1237,14 +1237,21 @@
    "credits": 2,
    "prereqText": "AET 2250 and AET 2255 , or MECH 2550 and MECH 2555 , University Advanced Standing. It is also recommended that students in the AET program take AET 2270 and AET 2275",
    "prereqs": {
-    "and": [
-     "AET 2250",
-     "AET 2255",
-     "MECH 2550",
-     "MECH 2555"
+    "or": [
+     {
+      "and": [
+       "AET 2250",
+       "AET 2255"
+      ]
+     },
+     {
+      "and": [
+       "MECH 2550",
+       "MECH 2555"
+      ]
+     }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "coreqText": "MECH 3505",
    "coreqs": [
@@ -1261,14 +1268,21 @@
    "credits": 1,
    "prereqText": "AET 2250 and AET 2255 , or MECH 2550 and MECH 2555 , University Advanced Standing. It is also recommended that students in the AET program take AET 2270 and AET 2275",
    "prereqs": {
-    "and": [
-     "AET 2250",
-     "AET 2255",
-     "MECH 2550",
-     "MECH 2555"
+    "or": [
+     {
+      "and": [
+       "AET 2250",
+       "AET 2255"
+      ]
+     },
+     {
+      "and": [
+       "MECH 2550",
+       "MECH 2555"
+      ]
+     }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "coreqText": "MECH 3500",
    "coreqs": [

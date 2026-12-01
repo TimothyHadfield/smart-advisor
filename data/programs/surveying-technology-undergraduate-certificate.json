@@ -277,10 +277,14 @@
    "credits": 3,
    "prereqText": "EGDT 1400 , EGDT 1610 or MATH 1060 or equivalent.",
    "prereqs": {
-    "or": [
+    "and": [
      "EGDT 1400",
-     "EGDT 1610",
-     "MATH 1060"
+     {
+      "or": [
+       "EGDT 1610",
+       "MATH 1060"
+      ]
+     }
     ]
    },
    "prereqNonCourse": true
@@ -295,12 +299,16 @@
      {
       "or": [
        "MATH 1060",
-       "EGDT 1600"
+       {
+        "and": [
+         "EGDT 1600",
+         "EGDT 1610"
+        ]
+       }
       ]
      }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "Completed and Approved Matriculation into any Surveying and Mapping degree program"

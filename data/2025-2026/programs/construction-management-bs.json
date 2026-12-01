@@ -988,13 +988,11 @@
      {
       "or": [
        "MAT 1010",
-       "MAT 1020",
        "EGDT 1600"
       ]
      }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "University Advanced Standing"
@@ -1244,7 +1242,12 @@
     "or": [
      "MATH 1050",
      "MATH 1055",
-     "EGDT 1600"
+     {
+      "and": [
+       "EGDT 1600",
+       "EGDT 1610"
+      ]
+     }
     ]
    }
   },
@@ -1475,12 +1478,16 @@
      {
       "or": [
        "MATH 1060",
-       "EGDT 1600"
+       {
+        "and": [
+         "EGDT 1600",
+         "EGDT 1610"
+        ]
+       }
       ]
      }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "appropriate math placement score",

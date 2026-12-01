@@ -281,12 +281,16 @@
      {
       "or": [
        "MATH 1060",
-       "EGDT 1600"
+       {
+        "and": [
+         "EGDT 1600",
+         "EGDT 1610"
+        ]
+       }
       ]
      }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "Completed and Approved Matriculation into any Surveying and Mapping degree program"

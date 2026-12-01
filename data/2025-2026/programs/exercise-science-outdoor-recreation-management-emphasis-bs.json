@@ -987,8 +987,7 @@
        "MATH 1050",
        "MATH 1055"
       ]
-     },
-     "ZOOL 1090"
+     }
     ]
    },
    "prereqNonCourse": true,
@@ -1003,19 +1002,94 @@
        "MATH 1050",
        "MATH 1055"
       ]
-     },
-     "PETE 2700",
-     "REC 2200"
+     }
     ]
    },
    "preco": [
     "ZOOL 2420",
     "ZOOL 2425",
-    "EXSC 2700G",
-    "PETE 2700",
-    "REC 2200"
+    "EXSC 2700G"
    ],
-   "prereqMinGrade": "C-"
+   "prereqMinGrade": "C-",
+   "byMajor": [
+    {
+     "field": "prereqs",
+     "majors": [
+      "Exercise Science"
+     ],
+     "read": {
+      "and": [
+       "ZOOL 2320",
+       "ZOOL 2325",
+       {
+        "or": [
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "field": "prereqs",
+     "majors": [
+      "Physical Education"
+     ],
+     "read": "ZOOL 1090"
+    },
+    {
+     "field": "prereqs",
+     "majors": [
+      "Outdoor Recreation Management",
+      "Exercise Science and Outdoor Recreation - Outdoor Recreation Management"
+     ],
+     "read": "ZOOL 1090"
+    },
+    {
+     "field": "precoreqs",
+     "majors": [
+      "Exercise Science"
+     ],
+     "read": {
+      "and": [
+       "ZOOL 2420",
+       "ZOOL 2425",
+       "EXSC 2700G",
+       {
+        "or": [
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "field": "precoreqs",
+     "majors": [
+      "Physical Education"
+     ],
+     "read": {
+      "and": [
+       "PETE 2700",
+       {
+        "or": [
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "field": "precoreqs",
+     "majors": [
+      "Outdoor Recreation Management",
+      "Exercise Science and Outdoor Recreation - Outdoor Recreation Management"
+     ],
+     "read": "REC 2200"
+    }
+   ]
   },
   "EXSC 3270": {
    "title": "Exercise Testing and Prescription",
@@ -1068,17 +1142,6 @@
        "MATH 1050",
        "MATH 1055"
       ]
-     },
-     "ZOOL 1090",
-     "PETE 2700",
-     "REC 2200",
-     {
-      "or": [
-       "STAT 1040",
-       "STAT 1045",
-       "MATH 1050",
-       "MATH 1055"
-      ]
      }
     ]
    },
@@ -1101,7 +1164,66 @@
    ],
    "prereqMinGrade": "C-",
    "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
+   "gateText": "University Advanced Standing",
+   "byMajor": [
+    {
+     "field": "prereqs",
+     "majors": [
+      "Exercise Science"
+     ],
+     "read": {
+      "and": [
+       "ZOOL 2320",
+       "ZOOL 2325",
+       {
+        "or": [
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "field": "prereqs",
+     "majors": [
+      "Physical Education"
+     ],
+     "read": {
+      "and": [
+       "ZOOL 1090",
+       "PETE 2700",
+       {
+        "or": [
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "field": "prereqs",
+     "majors": [
+      "Outdoor Recreation Management",
+      "Exercise Science and Outdoor Recreation - Outdoor Recreation Management"
+     ],
+     "read": {
+      "and": [
+       "ZOOL 1090",
+       "REC 2200",
+       {
+        "or": [
+         "STAT 1040",
+         "STAT 1045",
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       }
+      ]
+     }
+    }
+   ]
   },
   "EXSC 3750": {
    "title": "Psychosocial Aspects of Human Performance",
@@ -1143,29 +1265,60 @@
      {
       "or": [
        "MATH 1050",
-       "MATH 1055",
-       "ZOOL 1090"
-      ]
-     },
-     "REC 2200",
-     {
-      "or": [
-       "STAT 1040",
-       "STAT 1045",
-       "MATH 1050",
        "MATH 1055"
       ]
      }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "All: University Advanced Standing"
    ],
    "prereqMinGrade": "C-",
    "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
+   "gateText": "University Advanced Standing",
+   "byMajor": [
+    {
+     "field": "prereqs",
+     "majors": [
+      "Exercise Science"
+     ],
+     "read": {
+      "and": [
+       "ZOOL 2320",
+       "ZOOL 2420",
+       "EXSC 2700G",
+       {
+        "or": [
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "field": "prereqs",
+     "majors": [
+      "Outdoor Recreation Management",
+      "Exercise Science and Outdoor Recreation - Outdoor Recreation Management"
+     ],
+     "read": {
+      "and": [
+       "ZOOL 1090",
+       "REC 2200",
+       {
+        "or": [
+         "STAT 1040",
+         "STAT 1045",
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       }
+      ]
+     }
+    }
+   ]
   },
   "EXSC 4950": {
    "title": "Senior Seminar",

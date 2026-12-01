@@ -1335,15 +1335,27 @@
    "prereqText": "[ INFO 2410 and ( INFO 2420 or CYBR 2700 )] or [ IM 2600 and IM 2800 ] each with a grade of C- or higher within the past seven years] and ( MKTG 2200G or ENGL 2100 ) and University Advanced Standing",
    "prereqs": {
     "and": [
-     "INFO 2410",
      {
       "or": [
-       "INFO 2420",
-       "CYBR 2700",
-       "IM 2600"
+       {
+        "and": [
+         "INFO 2410",
+         {
+          "or": [
+           "INFO 2420",
+           "CYBR 2700"
+          ]
+         }
+        ]
+       },
+       {
+        "and": [
+         "IM 2600",
+         "IM 2800"
+        ]
+       }
       ]
      },
-     "IM 2800",
      {
       "or": [
        "MKTG 2200G",
@@ -1352,7 +1364,6 @@
      }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "University Advanced Standing"

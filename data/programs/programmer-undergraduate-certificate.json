@@ -305,13 +305,9 @@
    "prereqs": {
     "and": [
      "CS 2370",
-     "CS 2420",
-     "CS 2810",
-     "ECE 2700",
-     "ECE 3730"
+     "CS 2420"
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "University Advanced Standing",
@@ -320,7 +316,37 @@
     "If a computer engineering major"
    ],
    "gate": "admission",
-   "gateText": "also CS 2810 and matriculation to computer science or software engineering"
+   "gateText": "also CS 2810 and matriculation to computer science or software engineering",
+   "byMajor": [
+    {
+     "field": "prereqs",
+     "majors": [
+      "Computer Science",
+      "Software Engineering"
+     ],
+     "read": {
+      "and": [
+       "CS 2370",
+       "CS 2420",
+       "CS 2810"
+      ]
+     }
+    },
+    {
+     "field": "prereqs",
+     "majors": [
+      "Computer Engineering"
+     ],
+     "read": {
+      "and": [
+       "CS 2370",
+       "CS 2420",
+       "ECE 2700",
+       "ECE 3730"
+      ]
+     }
+    }
+   ]
   },
   "CS 3250": {
    "title": "Java Software Development",

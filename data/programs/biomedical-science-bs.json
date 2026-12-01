@@ -1691,23 +1691,11 @@
      {
       "or": [
        "MATH 1050",
-       "MATH 1055",
-       "ZOOL 1090"
-      ]
-     },
-     "PETE 2700",
-     "REC 2200",
-     {
-      "or": [
-       "STAT 1040",
-       "STAT 1045",
-       "MATH 1050",
        "MATH 1055"
       ]
      }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "precoreqText": "ZOOL 2420 (or 2420H), ZOOL 2425 (or 2420L), and EXSC 2700G",
    "precoreqs": {
@@ -1727,7 +1715,66 @@
    ],
    "prereqMinGrade": "C-",
    "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
+   "gateText": "University Advanced Standing",
+   "byMajor": [
+    {
+     "field": "prereqs",
+     "majors": [
+      "Exercise Science"
+     ],
+     "read": {
+      "and": [
+       "ZOOL 2320",
+       "ZOOL 2325",
+       {
+        "or": [
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "field": "prereqs",
+     "majors": [
+      "Physical Education"
+     ],
+     "read": {
+      "and": [
+       "ZOOL 1090",
+       "PETE 2700",
+       {
+        "or": [
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "field": "prereqs",
+     "majors": [
+      "Outdoor Recreation Management",
+      "Exercise Science and Outdoor Recreation - Outdoor Recreation Management"
+     ],
+     "read": {
+      "and": [
+       "ZOOL 1090",
+       "REC 2200",
+       {
+        "or": [
+         "STAT 1040",
+         "STAT 1045",
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       }
+      ]
+     }
+    }
+   ]
   },
   "EXSC 3700": {
    "title": "Exercise Physiology",
@@ -1743,9 +1790,7 @@
        "MATH 1050",
        "MATH 1055"
       ]
-     },
-     "PETE 2700",
-     "ZOOL 1090"
+     }
     ]
    },
    "prereqNonCourse": true,
@@ -1765,7 +1810,46 @@
    ],
    "prereqMinGrade": "C-",
    "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
+   "gateText": "University Advanced Standing",
+   "byMajor": [
+    {
+     "field": "prereqs",
+     "majors": [
+      "Exercise Science"
+     ],
+     "read": {
+      "and": [
+       "ZOOL 2320",
+       "ZOOL 2325",
+       "EXSC 2700G",
+       {
+        "or": [
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "field": "prereqs",
+     "majors": [
+      "Physical Education"
+     ],
+     "read": {
+      "and": [
+       "PETE 2700",
+       "ZOOL 1090",
+       {
+        "or": [
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       }
+      ]
+     }
+    }
+   ]
   },
   "EXSC 4050": {
    "title": "Obesity Physiology and Physical Activity",
@@ -2079,18 +2163,13 @@
    "credits": 3,
    "prereqText": "BIOL 3400 , or BIOL 3550 or MICR 3450 or MICR 2060 and University Advanced Standing.",
    "prereqs": {
-    "and": [
+    "or": [
      "BIOL 3400",
-     {
-      "or": [
-       "BIOL 3550",
-       "MICR 3450",
-       "MICR 2060"
-      ]
-     }
+     "BIOL 3550",
+     "MICR 3450",
+     "MICR 2060"
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "University Advanced Standing"
@@ -2402,13 +2481,16 @@
    "credits": 3,
    "prereqText": "ZOOL 1090 , or ZOOL 2320 and ZOOL 2325 , Accepted into BS Forensic Science Program, University Advanced Standing",
    "prereqs": {
-    "and": [
+    "or": [
      "ZOOL 1090",
-     "ZOOL 2320",
-     "ZOOL 2325"
+     {
+      "and": [
+       "ZOOL 2320",
+       "ZOOL 2325"
+      ]
+     }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "Accepted into BS Forensic Science Program",

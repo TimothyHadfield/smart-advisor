@@ -239,10 +239,14 @@
      {
       "or": [
        "PSY 2710",
-       "ZOOL 2320"
+       {
+        "and": [
+         "ZOOL 2320",
+         "ZOOL 2420"
+        ]
+       }
       ]
      },
-     "ZOOL 2420",
      {
       "or": [
        "ENGL 2010",
@@ -251,7 +255,6 @@
      }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "University Advanced Standing"
@@ -269,10 +272,14 @@
      {
       "or": [
        "PSY 2710",
-       "ZOOL 2320"
+       {
+        "and": [
+         "ZOOL 2320",
+         "ZOOL 2420"
+        ]
+       }
       ]
      },
-     "ZOOL 2420",
      {
       "or": [
        "ENGL 2010",
@@ -281,7 +288,6 @@
      }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "University Advanced Standing"

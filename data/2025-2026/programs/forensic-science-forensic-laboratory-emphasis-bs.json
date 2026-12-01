@@ -1313,13 +1313,16 @@
    "credits": 3,
    "prereqText": "ZOOL 1090 , or ZOOL 2320 and ZOOL 2325 , Accepted into BS Forensic Science Program, University Advanced Standing",
    "prereqs": {
-    "and": [
+    "or": [
      "ZOOL 1090",
-     "ZOOL 2320",
-     "ZOOL 2325"
+     {
+      "and": [
+       "ZOOL 2320",
+       "ZOOL 2325"
+      ]
+     }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "Accepted into BS Forensic Science Program",

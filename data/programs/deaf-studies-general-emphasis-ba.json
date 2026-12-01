@@ -699,7 +699,13 @@
    "prereqs": {
     "and": [
      "ASL 3050",
-     "ASL 3510"
+     {
+      "or": [
+       "ASL 3510",
+       "ASL 3520",
+       "ASL 3530"
+      ]
+     }
     ]
    },
    "prereqNonCourse": true,

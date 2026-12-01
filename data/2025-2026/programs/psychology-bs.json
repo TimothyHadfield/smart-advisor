@@ -968,9 +968,7 @@
      {
       "or": [
        "PSY 1010",
-       "PSY 1100",
-       "HLTH 2800",
-       "HLTH 3260"
+       "PSY 1100"
       ]
      },
      {
@@ -981,14 +979,39 @@
      }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "University Advanced Standing"
    ],
    "prereqMinGrade": "C-",
    "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
+   "gateText": "University Advanced Standing",
+   "byMajor": [
+    {
+     "field": "prereqs",
+     "majors": [
+      "Community Health"
+     ],
+     "read": {
+      "and": [
+       {
+        "or": [
+         "PSY 1010",
+         "PSY 1100",
+         "HLTH 2800",
+         "HLTH 3260"
+        ]
+       },
+       {
+        "or": [
+         "ENGL 2010",
+         "PSY 2020"
+        ]
+       }
+      ]
+     }
+    }
+   ]
   },
   "PSY 3210": {
    "title": "Adolescent Development",
@@ -1100,10 +1123,14 @@
      {
       "or": [
        "PSY 2710",
-       "ZOOL 2320"
+       {
+        "and": [
+         "ZOOL 2320",
+         "ZOOL 2420"
+        ]
+       }
       ]
      },
-     "ZOOL 2420",
      {
       "or": [
        "ENGL 2010",
@@ -1112,7 +1139,6 @@
      }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "University Advanced Standing"
@@ -1130,10 +1156,14 @@
      {
       "or": [
        "PSY 2710",
-       "ZOOL 2320"
+       {
+        "and": [
+         "ZOOL 2320",
+         "ZOOL 2420"
+        ]
+       }
       ]
      },
-     "ZOOL 2420",
      {
       "or": [
        "ENGL 2010",
@@ -1142,7 +1172,6 @@
      }
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "University Advanced Standing"

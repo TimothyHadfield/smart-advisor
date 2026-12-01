@@ -1656,18 +1656,13 @@
    "credits": 3,
    "prereqText": "BIOL 3400 , or BIOL 3550 or MICR 3450 or MICR 2060 and University Advanced Standing.",
    "prereqs": {
-    "and": [
+    "or": [
      "BIOL 3400",
-     {
-      "or": [
-       "BIOL 3550",
-       "MICR 3450",
-       "MICR 2060"
-      ]
-     }
+     "BIOL 3550",
+     "MICR 3450",
+     "MICR 2060"
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "University Advanced Standing"

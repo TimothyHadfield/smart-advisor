@@ -1194,13 +1194,9 @@
    "prereqs": {
     "and": [
      "CS 2370",
-     "CS 2420",
-     "CS 2810",
-     "ECE 2700",
-     "ECE 3730"
+     "CS 2420"
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "University Advanced Standing",
@@ -1209,7 +1205,37 @@
     "If a computer engineering major"
    ],
    "gate": "admission",
-   "gateText": "also CS 2810 and matriculation to computer science or software engineering"
+   "gateText": "also CS 2810 and matriculation to computer science or software engineering",
+   "byMajor": [
+    {
+     "field": "prereqs",
+     "majors": [
+      "Computer Science",
+      "Software Engineering"
+     ],
+     "read": {
+      "and": [
+       "CS 2370",
+       "CS 2420",
+       "CS 2810"
+      ]
+     }
+    },
+    {
+     "field": "prereqs",
+     "majors": [
+      "Computer Engineering"
+     ],
+     "read": {
+      "and": [
+       "CS 2370",
+       "CS 2420",
+       "ECE 2700",
+       "ECE 3730"
+      ]
+     }
+    }
+   ]
   },
   "CS 3110": {
    "title": "Applied Cryptography",
@@ -1680,7 +1706,7 @@
    "title": "AI Business and Tech Solutions",
    "credits": 3,
    "prereqText": "University Advanced Standing, CS 2420 if a Computer Science, Software Engineering, Computational Data Science or BAS Software Development major.",
-   "prereqs": "CS 2420",
+   "prereqs": null,
    "prereqNonCourse": true,
    "prereqWords": [
     "University Advanced Standing",
@@ -1688,7 +1714,19 @@
     "Computational Data Science or BAS Software Development major"
    ],
    "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
+   "gateText": "University Advanced Standing",
+   "byMajor": [
+    {
+     "field": "prereqs",
+     "majors": [
+      "Computer Science",
+      "Software Engineering",
+      "Computational Data Science",
+      "Software Development"
+     ],
+     "read": "CS 2420"
+    }
+   ]
   },
   "CS 4730": {
    "title": "Natural Language Programming Foundations and Applications",

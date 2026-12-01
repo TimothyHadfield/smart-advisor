@@ -933,12 +933,16 @@
    "prereqText": "( MAT 1030 , MAT 1035 , STAT 1040 , STAT 1045 , MATH 1050 , MATH 1055 , or higher) and ( GEO 1010 or GEOG 1000 or GEOG 1300 or equivalent); and University Advanced Standing",
    "prereqs": {
     "and": [
-     "MAT 1030",
-     "MAT 1035",
-     "STAT 1040",
-     "STAT 1045",
-     "MATH 1050",
-     "MATH 1055",
+     {
+      "or": [
+       "MAT 1030",
+       "MAT 1035",
+       "STAT 1040",
+       "STAT 1045",
+       "MATH 1050",
+       "MATH 1055"
+      ]
+     },
      {
       "or": [
        "GEO 1010",

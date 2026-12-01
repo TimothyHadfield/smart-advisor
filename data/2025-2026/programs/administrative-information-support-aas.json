@@ -457,8 +457,12 @@
    "prereqText": "( ENGL 1010 , ENGH 1005 , or higher) and ( MAT 1030 or higher)",
    "prereqs": {
     "and": [
-     "ENGL 1010",
-     "ENGH 1005",
+     {
+      "or": [
+       "ENGL 1010",
+       "ENGH 1005"
+      ]
+     },
      "MAT 1030"
     ]
    }

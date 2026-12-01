@@ -11,7 +11,7 @@
 
 // every field the parser writes about what must come before / alongside a course
 export const PREREQ_FIELDS = ['prereqs', 'prereqText', 'prereqNonCourse', 'prereqWords', 'prereqMinGrade',
-  'precoreqs', 'precoreqText', 'preco', 'coreqs', 'coreqText', 'gate', 'gateText', 'uncertain'];
+  'precoreqs', 'precoreqText', 'preco', 'coreqs', 'coreqText', 'gate', 'gateText', 'uncertain', 'byMajor'];
 
 // one course entry with its prerequisite fields replaced by the current catalog's (cur = current entry);
 // `prereqsCurrent: true` marks it, so the class sheet links its prerequisites to the current catalog
@@ -47,6 +47,8 @@ export function neededEntry(c) {
   if (c.creditsMax != null) out.creditsMax = c.creditsMax;
   out.prereqs = c.prereqs ?? null;
   if (c.prereqText) out.prereqText = c.prereqText;
+  const own = (c.byMajor || []).filter((m) => m.field === 'prereqs');
+  if (own.length) out.byMajor = own;
   return out;
 }
 const codesIn = (e) => (!e ? [] : typeof e === 'string' ? [e] : (e.and || e.or || []).flatMap(codesIn));
@@ -60,7 +62,7 @@ export function mergePrereqCourses(program, oldYear, currentFile, current) {
   Object.assign(out, currentFile || {});
   const own = program?.courses || {};
   if (current) for (const c of Object.values(own)) {
-    for (const k of [...codesIn(c.prereqs), ...codesIn(c.precoreqs)]) if (!own[k] && !out[k] && current[k]) out[k] = neededEntry(current[k]);
+    for (const k of [...codesIn(c.prereqs), ...codesIn(c.precoreqs), ...(c.byMajor || []).flatMap((m) => codesIn(m.read))]) if (!own[k] && !out[k] && current[k]) out[k] = neededEntry(current[k]);
   }
   return out;
 }

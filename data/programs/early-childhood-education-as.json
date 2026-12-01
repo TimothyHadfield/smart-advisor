@@ -563,9 +563,13 @@
    "credits": 3,
    "prereqText": "ACT (or equivalent) composite score of 21+, or ( ENGL 1010 or ENGL 1005 or higher) with a minimum grade of C-, EDEC 2600 with a B- or higher",
    "prereqs": {
-    "or": [
-     "ENGL 1010",
-     "ENGL 1005",
+    "and": [
+     {
+      "or": [
+       "ENGL 1010",
+       "ENGL 1005"
+      ]
+     },
      "EDEC 2600"
     ]
    },
@@ -595,9 +599,13 @@
    "credits": 2,
    "prereqText": "ACT (or equivalent) composite score of 21+, or ( ENGL 1010 or ENGL 1005 or higher) with a minimum grade of C-, EDEC 2600 with a B- or higher",
    "prereqs": {
-    "or": [
-     "ENGL 1010",
-     "ENGL 1005",
+    "and": [
+     {
+      "or": [
+       "ENGL 1010",
+       "ENGL 1005"
+      ]
+     },
      "EDEC 2600"
     ]
    },

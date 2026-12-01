@@ -320,22 +320,21 @@
    "credits": 3,
    "prereqText": "[( STAT 2040 or STAT 2050 ) and MATH 2270 ] or STAT 3000 , both with a grade of C or higher, and University Advanced Standing",
    "prereqs": {
-    "and": [
+    "or": [
      {
-      "or": [
-       "STAT 2040",
-       "STAT 2050"
+      "and": [
+       {
+        "or": [
+         "STAT 2040",
+         "STAT 2050"
+        ]
+       },
+       "MATH 2270"
       ]
      },
-     {
-      "or": [
-       "MATH 2270",
-       "STAT 3000"
-      ]
-     }
+     "STAT 3000"
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "both with a grade of C or higher",

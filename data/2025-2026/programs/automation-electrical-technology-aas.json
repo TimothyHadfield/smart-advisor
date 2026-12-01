@@ -1025,22 +1025,21 @@
    ],
    "precoreqText": "MECH 2200 and MECH 2205 or AET 2110 and AET 2115",
    "precoreqs": {
-    "and": [
-     "MECH 2200",
+    "or": [
      {
-      "or": [
-       "MECH 2205",
-       "AET 2110"
+      "and": [
+       "MECH 2200",
+       "MECH 2205"
       ]
      },
-     "AET 2115"
+     {
+      "and": [
+       "AET 2110",
+       "AET 2115"
+      ]
+     }
     ]
-   },
-   "uncertain": true,
-   "preco": [
-    "MECH 2200",
-    "AET 2115"
-   ]
+   }
   },
   "MECH 2305": {
    "title": "Microcontroller Architecture and Programming Lab",
@@ -1053,22 +1052,21 @@
    ],
    "precoreqText": "MECH 2200 and MECH 2205 or AET 2110 and AET 2115",
    "precoreqs": {
-    "and": [
-     "MECH 2200",
+    "or": [
      {
-      "or": [
-       "MECH 2205",
-       "AET 2110"
+      "and": [
+       "MECH 2200",
+       "MECH 2205"
       ]
      },
-     "AET 2115"
+     {
+      "and": [
+       "AET 2110",
+       "AET 2115"
+      ]
+     }
     ]
-   },
-   "uncertain": true,
-   "preco": [
-    "MECH 2200",
-    "AET 2115"
-   ]
+   }
   }
  }
 }

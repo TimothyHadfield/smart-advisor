@@ -595,7 +595,16 @@
    "prereqs": "SW 6820",
    "prereqNonCourse": true,
    "gate": "admission",
-   "gateText": "SW 6820 or admission into the Advanced Standing MSW Program"
+   "gateText": "SW 6820 or admission into the Advanced Standing MSW Program",
+   "byMajor": [
+    {
+     "field": "prereqs",
+     "majors": [
+      "Master of Social Work Advanced Standing"
+     ],
+     "read": null
+    }
+   ]
   },
   "SW 6840": {
    "title": "Integrative Seminar IV",

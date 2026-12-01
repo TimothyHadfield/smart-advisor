@@ -406,18 +406,31 @@
    "title": "Graphic Design I",
    "credits": 3,
    "prereqText": "ART 1400 . For DGM majors: DGM 1110 and DWDD 1430 .",
-   "prereqs": {
-    "and": [
-     "ART 1400",
-     "DGM 1110",
-     "DWDD 1430"
-    ]
-   },
+   "prereqs": "ART 1400",
    "prereqNonCourse": true,
    "precoreqText": "ART 1120",
    "precoreqs": "ART 1120",
    "preco": [
     "ART 1120"
+   ],
+   "byMajor": [
+    {
+     "field": "prereqs",
+     "majors": [
+      "Animation and Game Development",
+      "Digital Audio",
+      "Digital Cinema Production",
+      "Digital Communication Technology",
+      "Web Design and Development"
+     ],
+     "read": {
+      "and": [
+       "ART 1400",
+       "DGM 1110",
+       "DWDD 1430"
+      ]
+     }
+    }
    ]
   },
   "ART 1750": {
