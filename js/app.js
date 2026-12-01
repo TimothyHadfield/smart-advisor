@@ -1,4 +1,4 @@
-import { buildModel, makePlan, flowNodes, flowEdges, unitDone, optionDone, earliestStart, planStart, nextTerm, termLabel, tapCheck, cascadeUntake, currentTerm, termIndex } from './planner.js';
+import { buildModel, makePlan, moveOptions, flowNodes, flowEdges, unitDone, optionDone, earliestStart, planStart, nextTerm, termLabel, tapCheck, cascadeUntake, currentTerm, termIndex } from './planner.js';
 import { edgeRoles, hintText, placeHint } from './hover.js';
 import { genEdList, filterList, pickedOf, withPick, pickKeysOf } from './gened.js';
 import { flowChart, foldLabs } from './layout.js';
@@ -258,6 +258,7 @@ async function boot() {
   wireGenEd();
   wireNav();
   wireClassSheet();
+  wireMove();
   wireApply();
   wireClasses();
   wireNoAudit();
@@ -967,8 +968,83 @@ function wireGenEd() {
 
 // the student's chosen tracks for this major ({ group id: track }); the planner uses them when it can
 const chosenTracks = () => state.settings.tracks?.[major()] || {};
-const planOpts = () => ({ maxCredits: state.settings.max, summers: state.settings.summers, start: startTerm(), track: chosenTracks(), tracks: chosenTracks(), grades: viewGrades() });
+// own: the student's moved classes and locked semesters count (never in Explore, which shows nothing personal)
 const parseTerm = (s) => { const [season, year] = String(s || '').split(' '); return year ? { season, year: +year } : null; };
+const planOpts = (own = !sandbox()) => ({ maxCredits: state.settings.max, summers: state.settings.summers, start: startTerm(), track: chosenTracks(), tracks: chosenTracks(), grades: viewGrades(),
+  moves: own ? movesNow() : {}, locks: own ? locksNow() : {} });
+// Tim picked (2026-10-22): "Move a class / lock a semester (the plan re-flows around it)".
+// settings.moves[major] = { plan item id: "Fall 2027" }, settings.locks[major] = { "Fall 2027": [plan item ids] };
+// both synced. Ones for a semester that has started are over.
+const ahead = (term) => { const t = parseTerm(term); return !!t && termIndex(t) >= termIndex(earliest()); };
+const movesNow = () => Object.fromEntries(Object.entries(state.settings.moves?.[major()] || {}).filter(([, t]) => ahead(t)));
+const locksNow = () => Object.fromEntries(Object.entries(state.settings.locks?.[major()] || {}).filter(([t]) => ahead(t)));
+const setFor = (key, v) => { state.settings[key] = { ...(state.settings[key] || {}), [major()]: v }; };
+function setMoves(m) { const was = state.settings.moves?.[major()] || {}; setFor('moves', m); save(); refresh(); return () => { setFor('moves', was); save(); refresh(); }; }
+function setLocks(l) { const was = state.settings.locks?.[major()] || {}; setFor('locks', l); save(); refresh(); return () => { setFor('locks', was); save(); refresh(); }; }
+// the plan item a class panel is about: the tapped plan row, else the box's first one
+function plannedItem(item, n, code) {
+  const all = (lastPlan?.semesters || []).flatMap((s) => s.items);
+  const ids = [n?.id, n?.labs?.[0]?.id].filter(Boolean);
+  return (item && all.find((x) => x.id === item.id)) || all.find((x) => ids.includes(x.unitId)) || (code && all.find((x) => x.code === code)) || null;
+}
+const semOfItem = (id) => lastPlan?.semesters.find((s) => s.items.some((x) => x.id === id));
+// the Move sheet: every semester, and for each one it can't go in, why
+let movingId = null, moveList = [];
+function openMove(id) {
+  if (!model || sandbox()) return;
+  const sem = semOfItem(id), it = sem?.items.find((x) => x.id === id);
+  moveList = it ? moveOptions(model, doneSet(), planOpts(), id, lastPlan) || [] : [];
+  if (!moveList.length) return;
+  movingId = id;
+  $('moveName').textContent = it.kind === 'course' ? it.label : reqLabel(it.label, unitOf(it.unitId));
+  $('moveList').innerHTML = moveList.map((o, i) => `<li><button type="button" data-i="${i}"${o.here ? ' class="on" aria-pressed="true"' : ''}${o.ok ? '' : ' disabled'}><b>${esc(o.term)}</b><span>${esc(o.here ? '' : !o.ok ? o.why.charAt(0).toUpperCase() + o.why.slice(1) : o.graduation !== lastPlan.graduation ? `Graduate ${o.graduation}` : '')}</span></button></li>`).join('');
+  $('moveReset').hidden = !movedKeys(id).length;
+  openDlg($('moveDlg'));
+  $('moveList').scrollTop = 0;
+}
+// the saved moves that hold this item (its own, or its lab's / lecture's)
+const movedKeys = (id) => { const m = movesNow(); return [id, ...(lastPlan?.links[id] || [])].filter((k) => m[k]); };
+function endMove(undo, text) {
+  const id = movingId;
+  $('moveDlg').close();
+  // the open class details show the new semester
+  if ($('clsDlg').open && lastCls) openClass(lastCls.item ? { ...lastCls, item: semOfItem(id)?.items.find((x) => x.id === id) || lastCls.item } : lastCls);
+  toast(text, undo);
+}
+function wireMove() {
+  $('moveList').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-i]'), o = b && moveList[+b.dataset.i];
+    if (!o?.ok) return;
+    if (o.here) { $('moveDlg').close(); return; }
+    const m = { ...movesNow() };
+    for (const k of movedKeys(movingId)) delete m[k];
+    const name = $('moveName').textContent;
+    endMove(setMoves({ ...m, [movingId]: o.term }), `${name} moved to ${o.term}`);
+  });
+  $('moveReset').addEventListener('click', () => {
+    const m = { ...movesNow() };
+    for (const k of movedKeys(movingId)) delete m[k];
+    endMove(setMoves(m), 'Move undone');
+  });
+  $('moveDlg').addEventListener('click', (e) => { if (e.target === $('moveDlg')) $('moveDlg').close(); });
+  $('clsFacts').addEventListener('click', (e) => { const b = e.target.closest('button[data-move]'); if (b) openMove(b.dataset.move); });
+  $('sum').addEventListener('click', (e) => { if (e.target.closest('#movesReset')) toast('Moves undone', setMoves({})); });
+  $('sems').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-lock]');
+    const sem = b && lastPlan?.semesters.find((s) => s.term === b.dataset.lock);
+    if (!sem || sandbox()) return;
+    const l = { ...locksNow() };
+    if (l[sem.term]) { delete l[sem.term]; toast(`${sem.term} unlocked`, setLocks(l)); return; }
+    const ids = sem.items.filter((it) => !milestone(it)).map((it) => it.id);
+    const undo = setLocks({ ...l, [sem.term]: ids });
+    // (a semester the plan had to force a class into can't be held as it is)
+    const now = lastPlan.semesters.find((s) => s.term === sem.term);
+    if (!now?.locked || ids.some((id) => !now.items.some((x) => x.id === id))) { undo(); toast(`${sem.term} can’t be locked`); return; }
+    toast(`${sem.term} locked`, undo);
+  });
+}
+const PADLOCK = (on) => `<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="${on ? 'M4.5 7V5a3.5 3.5 0 0 1 7 0v2' : 'M4.5 7V4.5a3.2 3.2 0 0 1 6.2-1'}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.4"/></svg>`;
+
 // first planned semester: the chosen Start, but never the semester in session (or one the imported audit
 // already shows classes in); a saved Start that has slipped into the past moves up on its own
 const earliest = () => earliestStart({ summers: state.settings.summers, lastTerm: parseTerm(state.settings.lastTerm) });
@@ -1010,16 +1086,17 @@ function renderPlan(plan) {
       const mine = chosenTracks()[g.id];
       const t = mine && tracksOf(g).includes(mine) ? mine : (P.pickTrack ? P.pickTrack(g, completed) : null) || tracksOf(g)[0];
       return `<button type="button" class="chip" data-track="${esc(g.id)}" title="${esc(g.label)}"><span>${esc(shortName(t, 34))}</span>${mine ? '' : '<em>Guessed — pick yours</em>'}</button>`;
-    }).join('');
+    }).join('')
+    + (!sandbox() && Object.keys(movesNow()).length ? '<button type="button" class="chip plain" id="movesReset">Reset moves</button>' : '');
   // admission programs: an "Apply" row before the program's semesters; an "Advanced Standing" row before the
   // first term the planner counts University Advanced Standing as reached (js/phases.js planPhases)
   const stones = planStones(plan);
   const STONE = { admission: 'Apply', 'advanced-standing': 'Advanced Standing' };
   const rowsAt = (i) => stones.filter((m) => m.at === i).map((m) => `<div class="apply" data-gate="${esc(m.gate)}"><span>${STONE[m.gate] || esc(m.gate)}</span>${m.gate === 'admission' ? advA(progParts[0]?.id) + aplA(progParts[0]?.id) : ''}</div>`).join('');
   $('sems').innerHTML = plan.semesters.map((s, i) => rowsAt(i) + `
-    <div class="sem${semCls(i)}"><h3><button type="button" class="sem-go" data-term="${esc(s.term)}" title="Open in Schedule">${s.term}</button><span>${s.credits}</span></h3><ul>${s.items.filter((it) => !milestone(it)).map((it) =>
-      `<li class="${it.kind === 'course' ? '' : 'ph'}" data-unit="${esc(it.unitId)}" data-sem="${i}" data-item="${esc(it.id)}" title="${esc([it.label, it.title, it.offered].filter(Boolean).join(' · '))}"><span>${esc(it.kind === 'course' ? it.label : reqLabel(it.label, unitOf(it.unitId) || it.unit))}</span><span>${it.credits}</span></li>`).join('')}</ul></div>`).join('')
-    + plan.warnings.map((w) => `<div class="warn">${esc(w)}</div>`).join('');
+    <div class="sem${semCls(i)}"><h3><button type="button" class="sem-go" data-term="${esc(s.term)}" title="Open in Schedule">${s.term}</button><span>${s.credits}</span>${sandbox() ? '' : `<button type="button" class="sem-lock${s.locked ? ' on' : ''}" data-lock="${esc(s.term)}" aria-pressed="${!!s.locked}" aria-label="Lock ${esc(s.term)}" title="${s.locked ? 'Unlock' : 'Lock'}">${PADLOCK(s.locked)}</button>`}</h3><ul>${s.items.filter((it) => !milestone(it)).map((it) =>
+      `<li class="${it.kind === 'course' ? '' : 'ph'}${it.moved ? ' moved' : ''}" data-unit="${esc(it.unitId)}" data-sem="${i}" data-item="${esc(it.id)}" title="${esc([it.label, it.title, it.offered].filter(Boolean).join(' · '))}"><span>${esc(it.kind === 'course' ? it.label : reqLabel(it.label, unitOf(it.unitId) || it.unit))}</span><span>${it.credits}</span></li>`).join('')}</ul></div>`).join('')
+    + [...plan.unmet.map((u) => `${reqLabel(u.label, null)} can’t ${u.lock ? 'stay' : 'go'} in ${u.term}: ${u.why}`), ...plan.warnings].map((w) => `<div class="warn">${esc(w)}</div>`).join('');
 }
 // the plan's milestone rows [{ at, gate }] (Apply, Advanced Standing): the plan screen draws them, Home
 // names the Apply one
@@ -1059,7 +1136,7 @@ function renderHome() {
   }
   const actual = actualSet();
   const grades = gradeMap();
-  const plan = exploring() ? makePlan(model, actual, { ...planOpts(), grades }) : lastPlan;
+  const plan = exploring() ? makePlan(model, actual, { ...planOpts(true), grades }) : lastPlan;
   const finished = new Set([...actual].filter((k) => statusOf(grades[k]) !== 'ip'));
   const ids = progParts.map((p) => p.id);
   const prog = programProgress(model, actual, finished, plan, ids);
@@ -1664,7 +1741,8 @@ function openClass({ node, item, peek = false }) {
   const grade = isDone && clsNode && !sandbox() ? boxGrade(clsNode, done, grades) : isDone && code ? grades[code] || '' : '';
   const planned = !isDone ? plannedTerm(clsNode?.id || u?.id || item?.unitId, code) : '';
   const st = statusText({ done: isDone, grade: state.settings.grades || /^IP$/i.test(grade) ? grade : '', planned });
-  rows.push(['Status', `<span class="${isDone ? 'st-done' : planned ? 'st-plan' : ''}">${esc(st)}</span>`]);
+  const mv = !isDone && !sandbox() ? plannedItem(item, clsNode, code) : null;
+  rows.push(['Status', `<span class="${isDone ? 'st-done' : planned ? 'st-plan' : ''}">${esc(st)}</span>${mv ? ` <button type="button" class="chip mv" data-move="${esc(mv.id)}"><span>Move</span></button>` : ''}`]);
   // 3. needs: the classes (chips; tap one to open it), a take-with partner, gates as one short phrase each
   if (code) {
     const parts = needTree(c.prereqs);

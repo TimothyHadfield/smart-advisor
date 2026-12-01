@@ -248,6 +248,13 @@
     <div class="row"><span></span><button value="ok" class="ok">Done</button></div>
   </form>
 </dialog>
+<dialog id="moveDlg" class="pick tracks move">
+  <form method="dialog">
+    <div class="sec-head"><b>Move</b><span id="moveName"></span></div>
+    <ul class="pick-list" id="moveList"></ul>
+    <div class="row"><button type="button" id="moveReset" class="ghost" hidden>Undo move</button><span></span><button value="ok" class="ok">Done</button></div>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status"><span id="toastText"></span><button type="button" id="toastUndo">Undo</button></div>
 <script type="module" src="js/fresh.js"></script>
 <script type="module" src="js/app.js"></script>

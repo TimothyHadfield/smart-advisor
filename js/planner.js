@@ -63,7 +63,7 @@ export function buildModel(program, opts = {}) {
       const u = {
         id: r.code, kind: 'course', code: r.code, codes, alts: r.alts || [],
         label: r.code, title: c.title || '', credits, area: r.area, order: i,
-        prereqs, precoreqs: stripCodes(c.precoreqs ?? null, codes), coreqs: (c.coreqs || []).filter((k) => !codes.includes(k)),
+        prereqs, coreqAny: cq.any, precoreqs: stripCodes(c.precoreqs ?? null, codes), coreqs: (c.coreqs || []).filter((k) => !codes.includes(k)),
         // the sample plan's own pick of "A or B" waits for its prereqs (ZOOL 2600 after NURS 2310)
         planPrereqs: planCode !== r.code && repeat === 1 ? stripCodes(courses[planCode]?.prereqs ?? null, codes)
           : known.length > 1 && repeat === 1 ? orAll(known.map((k) => stripCodes(altReq(k), codes))) : prereqs,
@@ -119,7 +119,7 @@ export function buildModel(program, opts = {}) {
         planPrereqs: o.alts?.length && o.alts.some((x) => courses[x]) ? orAll([reqOf(o.codes), reqOf(o.alts.filter((x) => courses[x]))]) : reqOf(o.codes),
         // used only by the semester plan (the flowchart keeps options free of coreq links)
         planPrecoreqs: andAll([...o.codes.map((x) => stripCodes(courses[x]?.precoreqs ?? null, own)), pcq.any]),
-        planCoreqs: pcq.all,
+        planCoreqs: pcq.all, coreqAny: pcq.any,
         section: o.section, repeat: o.codes.length === 1 ? repeatsOf(o, code, credits, courses) : 1,
         gates: Object.fromEntries(o.codes.map((x) => [x, gatesFor(x, o)])), gate: mainGate(gl),
         // inside a track: a pick-list choice (sub), advice only (recommended), or the tracks' shared list
@@ -651,9 +651,45 @@ export const termLabel = (t) => `${t.season} ${t.year}`;
 //   seasons    data/seasons.json (default: the model's): a class goes only in a semester of a season UVU
 //              ran it in (last 3 years); the plan waits for that season. Unknown / seen-once classes go anywhere.
 //   summerMax  credits in a summer semester (default min(maxCredits, 9))
+//   moves      {item id: "Fall 2027"} classes the student moved: placed in that semester and everything else flows
+//              around them. Never past a rule (prereqs, seasons, credits, gates, locks): a move that can't hold is
+//              dropped, the class flows as usual, and plan.unmet says why
+//   locks      {"Fall 2027": [item ids]} locked semesters: exactly those classes, nothing added
 // Order of placement: the catalog's sample-plan semester first, then the longest prereq chain.
 // Admission programs: "Before you apply" semesters -> Apply -> program semesters (plan.admission, planPhases).
+function makePinned(model, completed, opts) {
+  const plan = planOnce(model, completed, opts);
+  if (!plan.unmet.length) return plan;
+  // a class moved earlier than its prerequisites come: try again with those prerequisites planned first
+  const sooner = planOnce(model, completed, { ...opts, pull: true });
+  return sooner.unmet.length < plan.unmet.length && sooner.warnings.length <= plan.warnings.length ? sooner : plan;
+}
 export function makePlan(model, completed = new Set(), opts = {}) {
+  const plan = makePinned(model, completed, opts);
+  const moves = Object.entries(opts.moves || {}), locks = Object.entries(opts.locks || {});
+  if (!moves.length && !locks.length) return plan;
+  // Never past a rule: the moves together may force a class past one (a warning), pull a lab from its lecture or
+  // push something out of a locked semester. Then they are taken one at a time, and one that does is dropped (and
+  // said so in plan.unmet); locks come before moves.
+  const bad = (p) => p.warnings.length + p.apart.length || p.unmet.some((u) => u.lock);
+  if (!bad(plan)) return plan;
+  const lockBroke = (p, ref) => p.unmet.some((u) => u.lock && !ref.unmet.some((v) => v.lock && v.id === u.id && v.term === u.term));
+  const worse = (p, ref) => p.warnings.length > ref.warnings.length || p.apart.some((k) => !ref.apart.includes(k));
+  let best = planOnce(model, completed, { ...opts, moves: null, locks: null });
+  const keep = { moves: {}, locks: {} }, dropped = [];
+  const tryOne = (kind, key, val, why) => {
+    const next = { ...keep, [kind]: { ...keep[kind], [key]: val } };
+    const p = makePinned(model, completed, { ...opts, ...next });
+    if (worse(p, best) || (kind === 'moves' && lockBroke(p, best))) { dropped.push({ id: key, label: key, term: kind === 'locks' ? key : val, why, lock: kind === 'locks' }); return; }
+    Object.assign(keep, next); best = p;
+  };
+  for (const [term, ids] of locks) tryOne('locks', term, ids, 'the rest can’t be planned around it');
+  for (const [id, term] of moves) tryOne('moves', id, term, 'nothing else fits around it');
+  for (const d of dropped) d.label = best.semesters.flatMap((s) => s.items).find((x) => x.id === d.id)?.label || d.label;
+  best.unmet.push(...dropped);
+  return best;
+}
+function planOnce(model, completed, opts) {
   const maxCredits = opts.maxCredits ?? 16;
   const summers = opts.summers ?? false;
   let term = opts.start ?? defaultStartTerm();
@@ -800,20 +836,74 @@ export function makePlan(model, completed = new Set(), opts = {}) {
   };
   const summerOnly = (it) => !!seasons && (it.kind === 'course' || it.kind === 'option') && seasonOk(it, 'Summer') && !seasonOk(it, 'Fall') && !seasonOk(it, 'Spring');
   let forcedSummer = false, anySeason = false;
+  // ----- moved classes + locked semesters -----
+  const pinOf = new Map(); // item id -> { i: term index, term, lock, own }
+  const locked = new Map(); // term index -> Set of item ids
+  const unmet = [];
+  const miss = (it, pin, why) => { if (pin.own) unmet.push({ id: it.id, label: it.label, term: pin.term, why, lock: !!pin.lock }); };
+  const links = {}; // classes that move together (lecture + lab)
   // coreqs that never run in the same season (SPAN 4100 Spring only, its coreq LANG 4200 Fall only) can't
   // share a term: each goes in its own season instead
   const together = (it, c) => !seasons || ['Fall', 'Spring', 'Summer'].some((s) => seasonOk(it, s) && offeredIn(seasons, [c], s));
+  for (const x of todo) if (x.coreqs?.length) for (const y of todo) {
+    if (x === y || x.after || y.after || !(y.codes || []).some((c) => x.coreqs.includes(c) && together(x, c))) continue;
+    (links[x.id] ??= []).includes(y.id) || links[x.id].push(y.id);
+    (links[y.id] ??= []).includes(x.id) || links[y.id].push(x.id);
+  }
+  {
+    const startI = termIndex(term);
+    // an elective's pieces are renumbered when some of it is done: "ph:7#0" and "ph:7" are the same last piece
+    const find = (id) => todo.find((x) => x.id === id) || todo.find((x) => !pinOf.has(x.id) && (x.id === String(id).replace(/#\d+$/, '') || x.id === `${id}#0`));
+    const put = (id, label, lock) => {
+      const t = parseTerm(label), it = t && find(id);
+      if (!it || pinOf.has(it.id)) return;
+      const pin = { i: termIndex(t), term: label, lock, own: true };
+      if (pin.i < startI) { miss(it, pin, 'the plan starts later'); return; }
+      if (pin.i > startI + 60) { miss(it, pin, 'too far ahead'); return; }
+      pinOf.set(it.id, pin);
+    };
+    for (const [label, ids] of Object.entries(opts.locks || {})) {
+      const t = parseTerm(label);
+      if (!t || termIndex(t) < startI) continue; // a semester that has started: its lock is over
+      locked.set(termIndex(t), new Set(ids));
+      for (const id of ids || []) put(id, label, true);
+    }
+    for (const [id, label] of Object.entries(opts.moves || {})) {
+      const t = parseTerm(label), it = t && find(id);
+      if (it && !pinOf.has(it.id) && locked.has(termIndex(t))) { miss(it, { term: label, own: true }, 'that semester is locked'); continue; }
+      put(id, label, false);
+    }
+    // a lab goes where its lecture goes, and the other way round
+    for (const [id, pin] of pinOf) for (const k of links[id] || []) if (!pinOf.has(k) && !locked.has(pin.i)) pinOf.set(k, { ...pin, own: false });
+  }
+  // (opts.pull) what the moved classes need, planned ahead of the rest
+  const pull = new Set();
+  if (opts.pull) {
+    const grow = (it) => {
+      const need = new Set([...codesOf(it.prereqs), ...codesOf(it.precoreqs), ...(it.coreqs || [])]);
+      for (const x of todo) if (!pull.has(x.id) && x !== it && ((x.codes || []).some((c) => need.has(c)) || x.id === it.after
+        || (it.afterUnits || []).includes(x.unit.id) || (!gate.open && isAdm(it) && gate.applyUnits.has(x.unit.id)))) { pull.add(x.id); grow(x); }
+    };
+    for (const it of todo) if (pinOf.has(it.id)) grow(it);
+  }
+  const first = (it) => (pinOf.has(it.id) ? 0 : pull.has(it.id) ? 1 : 2);
   // the term after t: with summers off, a Summer only when a class left can be taken in no other season
+  // (or the student moved one there)
   const after = (t) => {
-    if (!summers && t.season === 'Spring' && todo.some(summerOnly)) { forcedSummer = true; return { season: 'Summer', year: t.year }; }
+    if (!summers && t.season === 'Spring' && todo.some((x) => summerOnly(x) || pinOf.get(x.id)?.i === t.year * 3 + 1)) { forcedSummer = true; return { season: 'Summer', year: t.year }; }
     forcedSummer = false;
     return nextTerm(t, summers);
   };
-  const sortKey = listedGate
+  const planKey = listedGate
     ? (a, b) => (rank(b) === 0) - (rank(a) === 0) || (a.planSem - b.planSem) || rank(a) - rank(b) || (height.get(b.id) - height.get(a.id)) || (a.order - b.order)
     : (a, b) => rank(a) - rank(b) || (a.planSem - b.planSem) || (height.get(b.id) - height.get(a.id)) || (a.order - b.order);
 
+  const sortKey = (a, b) => first(a) - first(b) || planKey(a, b);
+
   while (todo.length && semesters.length < 40) {
+    const nowI = termIndex(term);
+    const pinnedNow = (it) => pinOf.get(it.id)?.i === nowI;
+    const isLocked = locked.has(nowI);
     const before = new Set(done);
     const sem = { term: termLabel(term), items: [], credits: 0 };
     const leftUnits = new Set(todo.map((x) => x.unit.id));
@@ -826,12 +916,13 @@ export function makePlan(model, completed = new Set(), opts = {}) {
     const cohortNow = Math.min(Infinity, ...todo.filter((x) => x.cohort != null).map((x) => x.cohort));
     const cap = term.season === 'Summer' ? summerMax : maxCredits;
     const avail = (it) => {
+      if ((isLocked || pinOf.has(it.id)) && !pinnedNow(it)) return false;
       if (it.after && !placed.has(it.after)) return false;
       if (!anySeason && !seasonOk(it, term.season)) return false;
       // "A or B": one that runs this season must also have its own prereqs met (MUSC 3415 or 3416, 3416 needs 3415)
       if (!anySeason && seasons && it.kind === 'course' && it.codes.length > 1 && it.altPrereqs && !it.after && !(it.repeat > 1)
         && !it.codes.some((c) => offeredIn(seasons, [c], term.season) && evalReq(it.altPrereqs[c], before, inProgram))) return false;
-      if (early && it.cohort == null && it.planSem < 99 && it.planSem - planBase > semesters.length + EARLY_SLACK) return false;
+      if (early && first(it) === 2 && it.cohort == null && it.planSem < 99 && it.planSem - planBase > semesters.length + EARLY_SLACK) return false;
       if (isAdm(it) && !open) return false;
       if (isStd(it) && !hasStanding) return false;
       if (it.cohort != null && it.cohort !== cohortNow) return false;
@@ -876,7 +967,7 @@ export function makePlan(model, completed = new Set(), opts = {}) {
       while (added) {
         added = false;
         // (a Summer added only for Summer-only classes takes just those, plus their coreqs)
-        const cands = todo.filter((it) => !sem.items.includes(it) && avail(it) && (!forcedSummer || summerOnly(it))).sort(sortKey);
+        const cands = todo.filter((it) => !sem.items.includes(it) && avail(it) && (!forcedSummer || summerOnly(it) || pinnedNow(it))).sort(sortKey);
         for (const it of cands) {
           // a cohort block goes in whole when it fits
           const tries = [];
@@ -893,6 +984,32 @@ export function makePlan(model, completed = new Set(), opts = {}) {
     // that way takes anything that can go
     early = sequenced; fill();
     if (!sem.items.length && early) { early = false; fill(); }
+    // a moved / locked class that couldn't go here: say why, and let it flow
+    for (const it of todo) {
+      const pin = pinOf.get(it.id);
+      if (!pin || pin.i !== nowI || sem.items.includes(it)) continue;
+      const now = new Set(before);
+      for (const x of sem.items) (x.codes || []).forEach((c) => now.add(c));
+      const needs = (l) => `needs ${[...new Set(l)].slice(0, 3).join(', ')} first`;
+      const partner = (it.coreqs || []).filter((c) => inProgram(c) && !now.has(c) && together(it, c));
+      const pre = missingOf(it.prereqs, before, inProgram), pco = missingOf(it.precoreqs, now, inProgram);
+      const unitsLeft = (it.afterUnits || []).filter((id) => leftUnits.has(id)).map((id) => units.find((u) => u.id === id)?.label).filter(Boolean);
+      miss(it, pin, !seasonOk(it, term.season) ? `not offered in ${term.season}`
+        : isAdm(it) && !open ? 'apply to the program first'
+        : isStd(it) && !hasStanding ? 'needs Advanced Standing first'
+        : pre.length ? needs(pre)
+        : unitsLeft.length ? needs(unitsLeft)
+        : it.after && !placed.has(it.after) ? 'an earlier class comes first'
+        : it.cohort != null && it.cohort !== cohortNow ? 'earlier program classes come first'
+        : it.kind === 'choice' && !avail(it) ? 'needs its prerequisites first'
+        : sem.credits + it.credits > cap ? `over ${cap} credits`
+        : pco.length ? `goes with or after ${pco[0]}`
+        : partner.length ? `can’t go with ${partner.join(', ')} then`
+        : avail(it) ? `over ${cap} credits` : 'needs its prerequisites first');
+    }
+    for (const [id, pin] of [...pinOf]) if (pin.i === nowI && !sem.items.some((x) => x.id === id)) pinOf.delete(id);
+    // nothing here because the rest waits on moved classes, or the semester is locked: on to the next term
+    if (!sem.items.length && (isLocked || [...pinOf.values()].some((p) => p.i > nowI))) { term = after(term); continue; }
     // a summer with nothing to take (nothing offered then, or nothing left that can go) is skipped
     if (!sem.items.length && term.season === 'Summer') { term = after(term); continue; }
     // empty only because what is left doesn't run this season: wait for the next term (no semester)
@@ -936,12 +1053,19 @@ export function makePlan(model, completed = new Set(), opts = {}) {
   if (admission && admission.at == null) admission.at = semesters.length;
   if (standingOut && standingOut.at == null) standingOut.at = semesters.length;
   void startDone;
+  // classes whose coreq isn't in the same semester (a few where UVU's own data leaves no other way)
+  const apart = [];
+  for (const s of semesters) {
+    const here = new Set(s.items.flatMap((x) => x.codes || []));
+    for (const x of s.items) if (!x.after && ((x.coreqs || []).some((c) => inProgram(c) && !here.has(c) && together(x, c))
+      || !evalReq(x.coreqAny, here, inProgram))) apart.push(x.id);
+  }
   const totalLeft = semesters.reduce((s, x) => s + x.credits, 0);
   for (const x of low) warnings.push(`${x.code}: a ${x.grade} is below the ${x.min} this requirement needs, so the plan takes it again`);
   const totals = degreeTotals(model, completed, semesters);
   const itemCodes = (it) => (it.kind === 'option' ? it.codeList : it.kind === 'course' ? [it.code] : []) || [];
   return {
-    semesters: semesters.map((s) => ({ term: s.term, credits: s.credits, items: s.items.map((it) => {
+    semesters: semesters.map((s) => ({ term: s.term, credits: s.credits, ...(locked.has(termIndex(parseTerm(s.term))) ? { locked: true } : {}), items: s.items.map((it) => {
       const out = {
         id: it.id, unitId: it.unitId ?? it.unit.id, kind: it.kind, code: it.code || null,
         codes: it.kind === 'option' ? it.codeList : it.kind === 'course' ? [it.code] : undefined,
@@ -950,6 +1074,8 @@ export function makePlan(model, completed = new Set(), opts = {}) {
       };
       const off = itemCodes(it).length ? offeredLabel(seasons, itemCodes(it)) : null;
       if (off) out.offered = off;
+      const pin = pinOf.get(it.id);
+      if (pin && !pin.lock) out.moved = true;
       if (it.outside) out.neededFor = it.neededFor;
       if (it.kind === 'course' && lowOf.has(it.code)) out.retake = lowOf.get(it.code);
       if (it.kind === 'course' && sharedCodes.has(it.code)) out.shared = true;
@@ -957,12 +1083,49 @@ export function makePlan(model, completed = new Set(), opts = {}) {
     }) })),
     creditsLeft: totalLeft,
     graduation: semesters.length ? semesters[semesters.length - 1].term : null,
-    warnings,
+    warnings, unmet, links, apart,
     admission, standing: standingOut, tracks,
     totals, checks: totals.checks,
     // free elective credits filled by classes from outside the program (taken, or "Needed first" boxes)
     electiveCover: Object.fromEntries(cover),
   };
+}
+
+const parseTerm = (s) => { const m = /^(Spring|Summer|Fall) (\d{4})$/.exec(String(s || '')); return m ? { season: m[1], year: +m[2] } : null; };
+
+// Every semester a planned item could move to (the Move sheet): the plan is really made with the class there, and
+// the semester counts only when the class lands in it, no other move or lock breaks and no new warning appears.
+// -> [{ term, ok, why, here, graduation, plan }] (why: the reason it can't), or null when the item isn't planned
+export function moveOptions(model, completed, opts, id, plan = makePlan(model, completed, opts)) {
+  const here = plan.semesters.find((s) => s.items.some((it) => it.id === id));
+  if (!here || !plan.semesters.length) return null;
+  const moves = { ...(opts.moves || {}) };
+  for (const k of [id, ...(plan.links[id] || [])]) delete moves[k];
+  const own = (u) => u.id === id || (plan.links[id] || []).includes(u.id);
+  const item = here.items.find((it) => it.id === id);
+  const out = [];
+  const last = parseTerm(plan.semesters[plan.semesters.length - 1].term);
+  const end = termIndex(last) + 3;
+  for (let t = opts.start ?? defaultStartTerm(), n = 0; termIndex(t) <= end && n < 80; n++) {
+    const term = termLabel(t);
+    const o = { term, here: term === here.term, ok: true, why: '' };
+    if (o.here) { o.graduation = plan.graduation; o.plan = plan; }
+    else if (here.locked) { o.ok = false; o.why = `${here.term} is locked`; }
+    else {
+      const p = makePlan(model, completed, { ...opts, moves: { ...moves, [id]: term } });
+      const at = p.semesters.find((s) => s.term === term);
+      const broke = p.unmet.find(own) || p.unmet.find((u) => !plan.unmet.some((v) => v.id === u.id));
+      const warn = p.warnings.find((w) => !plan.warnings.includes(w));
+      o.ok = !!at?.items.some((it) => it.id === id) && !broke && !warn && p.unmet.length <= plan.unmet.length;
+      o.why = o.ok ? '' : broke ? (own(broke) ? broke.why : `${broke.label} ${broke.lock ? 'is locked' : 'was moved'} and ${broke.why}`) : warn ? 'breaks the plan' : 'doesn’t fit';
+      o.graduation = p.graduation; o.plan = p;
+    }
+    // (summers off: a Summer only for a class UVU runs then and in no other semester, or one already there)
+    out.push(o);
+    const nx = nextTerm(t, true);
+    t = nx.season === 'Summer' && !opts.summers && !(here.term.startsWith('Summer') && item) ? nextTerm(nx, false) : nx;
+  }
+  return out;
 }
 
 // A bachelor's degree needs 120 credits, 40 of them upper division (3000+). Counts what the student has

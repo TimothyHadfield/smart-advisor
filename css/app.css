@@ -933,3 +933,17 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 }
 @media (pointer: coarse) { .legend .lg-fit::after, .legend .lg-grades::after { transform: translate(-50%, calc(-50% + 3px)); } }
 @media (pointer: coarse) { .cpv { min-height: 40px; } }
+
+/* move a class (class details -> Move) and lock a semester (the padlock in its heading) */
+.chip.plain span::after, .chip.plain::after { content: none; }
+.chip.mv { min-height: 24px; padding: 1px 10px; margin-left: 6px; }
+.sem h3 { align-items: center; }
+.sem-lock { position: relative; flex: none; display: grid; place-items: center; width: 22px; height: 18px; margin-left: 4px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.sem-lock.on { color: var(--green); }
+.sem li.moved span:last-child::before { content: "⇄ "; color: var(--green); font-weight: 700; }
+.move .pick-list { flex: 1; }
+.move .pick-list b { flex: none; width: 96px; }
+.move .pick-list span { min-width: 0; color: var(--muted); font-size: 12px; }
+.move .pick-list button:disabled { cursor: default; }
+.move .pick-list button:disabled b { color: var(--muted); font-weight: 400; }
+@media (pointer: coarse) { .sem-lock::after, .chip.mv::after { content: ""; position: absolute; inset: -11px -9px; } .chip.mv { position: relative; } .move .pick-list button { min-height: 40px; } }
