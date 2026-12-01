@@ -322,6 +322,8 @@ main[data-tab="sched"] .sched { display: flex; }
 .sc-copy { flex: none; width: 86px; padding: 6px 0; border: 1px solid var(--green); border-radius: 8px; background: none; color: var(--green); font-size: 12px; font-weight: 600; cursor: pointer; }
 .sc-copy:active { background: var(--brand); color: #fff; }
 .sc-copy:disabled { opacity: .4; cursor: default; }
+.sc-cal { width: 72px; }
+.sc-list li.sc-reg { padding-bottom: 2px; color: var(--fg); }
 .sc-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .sc-week { flex: none; height: 48%; display: flex; flex-direction: column; padding: 0 10px 8px 2px; }
 .wk-head { flex: none; display: grid; grid-template-columns: 24px repeat(var(--n), 1fr); padding-bottom: 2px; font-size: 12px; font-weight: 600; color: var(--muted); text-align: center; }

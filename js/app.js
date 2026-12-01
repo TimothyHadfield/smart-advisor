@@ -11,6 +11,7 @@ import { initAccount } from './account.js';
 import { filterPrograms, programGroup, catalogInfo, programYears, programPath, yearFor, combinePrograms, auditPrograms, shortName } from './programs.js';
 import { termInfo, defaultTerm, currentTermCode, groupSections, buildSchedules, courseOptions, optionsConflict, meetingsOf, whenOf, fmtTime, rmpHue, DEFAULT_PREFS, splitTerms, classesInTerm, timeRange, whenFull, hourWindow, codeOfLabel } from './schedule.js';
 import * as P from './planner.js'; // optional planner extras (planPhases, requirementFor, pickTrack): used only when present
+import { registration, earnedCredits, weeklyEvents, buildICS } from './calendar.js';
 import { initMine } from './mineui.js';
 import { saveAudit, loadAudit, auditURL } from './auditfile.js';
 // every outside fact links to its source (Tim, 2026-10-22): build each link with sourceLink(), never by hand
@@ -2250,7 +2251,8 @@ const prefs = () => ({ ...DEFAULT_PREFS, ...(state.settings.sched?.prefs || {}) 
 const sched = { terms: [], term: null, groups: new Map(), rmp: {}, list: [], idx: 0, courses: [], ready: null };
 const DAY_NAME = { M: 'Mon', T: 'Tue', W: 'Wed', R: 'Thu', F: 'Fri', S: 'Sat', U: 'Sun' };
 function loadSchedIndex() {
-  sched.ready ??= Promise.all([getJSON(`${DATA}/sections/index.json`), getJSON(`${DATA}/rmp.json`)]).then(([idx, rmp]) => {
+  sched.ready ??= Promise.all([getJSON(`${DATA}/sections/index.json`), getJSON(`${DATA}/rmp.json`), getJSON(`${DATA}/uvu-dates.json`)]).then(([idx, rmp, dates]) => {
+    sched.dates = dates;
     sched.terms = (idx?.terms || []).map((t) => String(t.term)).sort();
     sched.info = Object.fromEntries((idx?.terms || []).map((t) => [String(t.term), t]));
     sched.rmpFile = rmp;
@@ -2326,6 +2328,7 @@ function drawSched() {
   $('scPrev').disabled = sched.idx <= 0;
   $('scNext').disabled = sched.idx >= sched.list.length - 1;
   $('scCopy').disabled = !crns.length;
+  calButton();
   drawWeek(s);
   drawList(s);
 }
@@ -2343,6 +2346,51 @@ function ratingBadge(instr, link) {
 function schedSrc(term) {
   const line = sourceLine([sourceLink('sections', { term: sched.info?.[term] }), sourceLink('ratings', { rmp: sched.rmpFile })]);
   return line ? `<li class="src">${line}</li>` : '';
+}
+// Tim picked (2026-10-22): "Registration + calendar (registration date, seat counts, Copy CRNs, export schedule to
+// iPhone/Google Calendar)". The day comes from UVU's page for the semester and the student's finished credits.
+const isoToday = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+function regLine(code) {
+  const d = sched.dates?.terms?.[code];
+  let earned = null;
+  if (d && model && hasAudit() && !sandbox()) {
+    const actual = actualSet(), grades = gradeMap();
+    earned = earnedCredits(classGroups({ model, completed: actual, actual, grades, src: state.settings.src?.[major()] || {}, catalog: courseCat.map }));
+    if (earned == null && !courseCat.ready) loadCourses().then(renderSchedIfOpen);
+  }
+  const r = registration(d, { earned: earned ?? 0, known: earned != null, today: isoToday() });
+  return r ? `<li class="src sc-reg">${esc(r.text)} · ${linkHTML(sourceLink('url', { url: d.url, label: 'UVU dates' }))}</li>` : '';
+}
+// the schedule on screen as calendar events; none when UVU's dates for the semester aren't known
+const schedSecs = () => (sched.list[sched.idx]?.picks || []).flatMap((o) => o?.secs || []);
+function calEvents() {
+  const d = sched.dates?.terms?.[sched.term];
+  return d ? { d, ...weeklyEvents(schedSecs(), d) } : null;
+}
+function calButton() {
+  const c = calEvents();
+  $('scCal').disabled = !c?.events.length;
+  $('scCal').title = !c ? 'UVU’s dates for this semester aren’t in yet' : c.events.length ? 'Save as a calendar file' : 'No class times to save';
+}
+async function saveCalendar() {
+  const c = calEvents();
+  if (!c?.events.length) return;
+  const t = termInfo(sched.term).label;
+  const ics = buildICS(schedSecs(), c.d, { name: (s) => schedName(codeLabel(s), s.title), room: roomOf, code: sched.term });
+  const file = new File([ics], `${t.replace(/ /g, '-')}-classes.ics`, { type: 'text/calendar' });
+  const skipped = [...new Set(c.untimed.map(codeLabel))];
+  const said = `${new Set(c.events.map((e) => e.sec)).size} classes saved${skipped.length ? ` · no set times: ${skipped.join(', ')}` : ''}`;
+  // opened from the Home Screen an iPhone has no downloads: the share sheet instead
+  if (navigator.standalone && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); toast(said); } catch (e) { if (e?.name !== 'AbortError') toast('Couldn’t share it'); }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast(said);
 }
 // a class's section sheet: its catalog entry + the class search the sections came from
 function secSrc(code) {
@@ -2463,7 +2511,7 @@ function drawList(s) {
   const t = termState(sched.term);
   // one block per class: the title first, then each fact on its own readable line, a line between classes
   // (Tim, 2026-10-23: "just put the class title and any relevant info below it and seperate the classes with lines")
-  $('scList').innerHTML = sched.courses.map((c, i) => {
+  $('scList').innerHTML = regLine(sched.term) + sched.courses.map((c, i) => {
     const o = s?.picks[i];
     const sw = `<span class="sw s${i % 10}"></span>`;
     const name = nameLine(c.code, schedName(c.code, c.sections[0]?.title));
@@ -2502,7 +2550,7 @@ function openCourse(i) {
 let mine = null;
 function wireSched() {
   mine = initMine({
-    $, esc, openDlg, save, toast, termState, termGroups, sched, drawWeek, ratingBadge, lastName, schedSrc, secSrc,
+    $, esc, openDlg, save, toast, termState, termGroups, sched, drawWeek, ratingBadge, lastName, schedSrc, secSrc, regLine, calButton,
     nameLine, schedName, schedCredits, crLine, whenFull, roomOf,
     render: () => renderSched(),
     lastTerm: () => state.settings.lastTerm || null,
@@ -2548,6 +2596,7 @@ function wireSched() {
   });
   $('scPrev').addEventListener('click', () => { if (sched.idx > 0) { sched.idx--; drawSched(); } });
   $('scNext').addEventListener('click', () => { if (sched.idx < sched.list.length - 1) { sched.idx++; drawSched(); } });
+  $('scCal').addEventListener('click', saveCalendar);
   $('scCopy').addEventListener('click', async () => {
     const text = (sched.list[sched.idx]?.crns || []).join(' ');
     if (!text) return;

@@ -46,10 +46,11 @@ export function initMine(ctx) {
     ctx.sched.list = [{ picks, crns, cost: 0, unplaced: [] }];
     ctx.sched.idx = 0;
     $('scCopy').disabled = !crns.length;
+    ctx.calButton?.();
     ctx.drawWeek({ picks });
     // one block per class: title first, then time / instructor / room / CRN + credits on their own lines
     const line = (x) => (x ? `<span class="sc-ln">${x}</span>` : '');
-    $('scList').innerHTML = (rows.length ? rows.map((r, i) => {
+    $('scList').innerHTML = (ctx.regLine?.(code) || '') + (rows.length ? rows.map((r, i) => {
       const sw = `<span class="sw s${i % 10}"></span>`;
       const g = groups.get(r.code) || [];
       const name = ctx.nameLine(r.code, ctx.schedName(r.code, g[0]?.title || ''));
