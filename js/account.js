@@ -34,6 +34,9 @@ let status = '';    // 'saving' | 'saved' | 'offline' | ''
 function owner() { try { return JSON.parse(localStorage.getItem(OWNER)); } catch { return null; } }
 function setOwner(o) { try { if (o) localStorage.setItem(OWNER, JSON.stringify(o)); else localStorage.removeItem(OWNER); } catch {} }
 
+// an older build saves the whole doc without the scores: put this device's back in the account
+function heal(remote) { if (remote?.settings && !('credit' in remote.settings) && hooks.local().settings?.credit) changed(); }
+
 export function initAccount(h) {
   hooks = h;
   wireSheet();
@@ -100,6 +103,7 @@ function listen() {
     const remote = snap.exists() ? snap.data() : null;
     if (remote && !sameDoc(remote, hooks.local())) hooks.apply(remote); // another device changed it
     setStatus('saved');
+    heal(remote);
   }, () => setStatus('offline'));
 }
 
@@ -115,6 +119,7 @@ function first(remote) {
   } else if (mode === 'pull' && remote) {
     if (!sameDoc(remote, hooks.local())) hooks.apply(remote);
     setStatus('saved');
+    heal(remote);
   } else {
     setOwner({ uid, dirty: true });
     flush();

@@ -17,6 +17,9 @@ Used by `js/credit.js`, `data/outside-credit.json` and the limits in the Outside
 - Listed twice with different credit: IB Geography SL. Titled "Elective" but given a class: IB Chemistry SL.
 - CLEP languages 59+: the table gives 1020 and 2010 but not 1010.
 
+- A higher score on an unclear row counts nothing even when the lower score's row is clear (AP Biology 4–5, AP Music Theory 5, CLEP French/German/Spanish 59+): UVU gives those scores their own row, so the lower row isn't assumed. Two rows for the same score: the clear one counts.
+- "Does not fill Global Intercultural graduation requirement": the catalog shows G/I only as a class the program requires (its code ends in G). A score never fills a degree's only one ("Doesn't fill Global/Intercultural"; box, plan, Classes and % stay open).
+
 ## UVU credits (residency)
 - https://catalog.uvu.edu/graduation/ : "Academic certificates require 25% of earned credit hours (rounded up)"; "Associate's degrees require 15 credit hours"; BAP and BAS "require 21 credit hours"; "Bachelor's of Arts (BA) and Bachelor's of Science (BS) degrees require 30 credit hours (10 credits of those 30 shall have been completed within the last 45 credit hours earned for the degree)". "These credits can be earned at a UVU campus or site, through any delivery method, and through high school concurrent enrollment."
 - Policy 522 (https://policy.uvu.edu/getDisplayFile/671a70c395d0b9024b195d9f) 4.2.3: BA/BS and professional bachelor's 30, BAP/BAS 21, associate 15, certificates 25%. 3.32: UVU credits are "Credits completed at UVU. Does not include transfer credit, credit for prior learning, and remedial credit."

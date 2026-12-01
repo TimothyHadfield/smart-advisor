@@ -43,29 +43,33 @@ export const ELECTIVE = /^credit:(\d+(?:\.\d+)?):(.+)$/; // a taken key that is 
  *      add: [keys], codes: [class codes added], hours: { code: credits }, credits }
  * how: 'class' | 'box' | 'elective' (counts as that) or 'have' | 'ask' | 'over' | 'none' (counts for nothing)
  */
-export function evaluate({ entries, data, real = new Set(), inProgram = () => false, boxes = [], boxOk = () => true, cap = null }) {
+export function evaluate({ entries, data, real = new Set(), inProgram = () => false, boxes = [], boxOk = () => true, cap = null, gi = null }) {
   const held = heldCodes(real), add = [], codes = [], hours = {}, rows = [];
   const filled = new Set([...real]);
   const byId = new Map((data?.exams || []).map((x) => [x.id, x]));
   let total = 0;
+  // the degree's only class left that can be its Global/Intercultural one isn't filled by a score
+  const giLast = (c) => !!gi?.some((u) => u.includes(c)) && !gi.some((u) => !u.includes(c) && !u.some((k) => codes.includes(k)));
   // "NO CREDIT AWARDED FOR CALCULUS AB SUBSCORE IF CALCULUS BC SCORE OF 3, 4 OR 5"
   const bc = entries.some((e) => e.id === 'AP Calculus BC' && e.s >= 3);
   for (const e of entries) {
     const x = byId.get(e.id);
     const row = { id: e.id, s: e.s, test: e.id.split(' ')[0], exam: x?.exam || e.id.replace(/^\S+ /, ''), gives: [], credits: 0 };
     rows.push(row);
-    const r = x?.rows.find((b) => b.low <= e.s && e.s <= b.high);
+    // a score in two rows: the clear one
+    const hits = (x?.rows || []).filter((b) => b.low <= e.s && e.s <= b.high), r = hits.find((b) => b.gives.some((g) => !g.ask)) || hits[0];
     if (!x) { row.gives.push({ how: 'ask', why: 'Not in UVU’s table now' }); continue; }
     if (!r) { row.low = 0; continue; } // below UVU's lowest score (or not accepted): nothing
     Object.assign(row, { low: r.low, high: r.high, url: r.url, read: r.read });
     const noAB = bc && e.id === 'AP Calculus AB/AB Subscore';
-    const dup = noAB || r.gives.some((g) => !g.elective && held.has(bare(g.code)));
+    const dup = noAB || r.gives.some((g) => !g.elective && !g.ask && held.has(bare(g.code)));
     const out = r.gives.map((g) => {
       const o = { code: g.code, title: g.title, credits: g.credits, ge: g.ge };
       if (g.ask) return { ...o, how: 'ask', why: g.ask };
       if (noAB) return { ...o, how: 'none', why: 'Calculus BC already gives credit' };
       if (g.elective) return dup || held.has(bare(g.code)) && real.has(g.code) ? { ...o, how: 'have' } : { ...o, how: 'elective', key: `credit:${g.credits}:${e.id}/${g.code}` };
       if (held.has(bare(g.code))) return { ...o, how: 'have' };
+      if (giLast(g.code)) return { ...o, how: 'ask', why: 'Doesn’t fill Global/Intercultural' };
       const box = inProgram(g.code) || !g.ge ? null : boxes.find((b) => !filled.has(b.id) && !/global|intercultural/i.test(b.label) && areasFor(b.label).includes(g.ge) && boxOk(b, g.code));
       if (box) { filled.add(box.id); return { ...o, how: 'box', box: box.id, label: box.label }; }
       return { ...o, how: inProgram(g.code) ? 'class' : 'elective', key: g.code };
@@ -85,6 +89,19 @@ export function evaluate({ entries, data, real = new Set(), inProgram = () => fa
     row.gives = out;
   }
   return { rows, add, codes, hours, credits: total };
+}
+/**
+ * The classes that can be a degree's Global/Intercultural one (code ends in G): [[codes of one requirement]].
+ * UVU's pages: an exam "Does not fill Global Intercultural graduation requirement". Degrees only (null otherwise).
+ */
+export function giUnits(model, lim) {
+  if (!lim?.uvu) return null;
+  const g = (c) => /\dG$/.test(c), out = [];
+  for (const u of model.units) {
+    if (u.kind === 'course' && u.codes.some(g)) out.push([...u.codes]);
+    else if (u.kind === 'choice' && u.options.length && u.options.every((o) => o.codes.some(g))) out.push(u.options.flatMap((o) => [...o.codes, ...(o.alts || [])]));
+  }
+  return out;
 }
 /** The real list with the outside credit laid over it (the same list when there is none). */
 export const over = (real, ev) => (ev?.add.length ? new Set([...real, ...ev.add]) : real);

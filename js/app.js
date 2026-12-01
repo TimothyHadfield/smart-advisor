@@ -26,7 +26,7 @@ import { needTree, gatePhrases, isAlternative, unlocksOf, statusText, offeredTex
 import { initGlossary } from './glossary.js';
 import { seasonTable, gradeMeets } from './rules.js';
 import { closeMinors, countedClasses, CLOSE } from './minors.js';
-import { normEntries, putEntry, dropEntry, evaluate, over, without, limitsFor, limitLines, scoreText, giveText } from './credit.js';
+import { normEntries, putEntry, dropEntry, evaluate, over, without, limitsFor, limitLines, scoreText, giveText, giUnits } from './credit.js';
 import { ZOOM, clamp, pinchStart, pinchStep, widthZoom, dragGuard, sheetDrag } from './touch.js';
 
 const $ = (id) => document.getElementById(id);
@@ -121,7 +121,7 @@ function creditNow(entries = creditList()) {
   if (!entries.length || !creditData || !model) return null;
   const aas = /-aas$/.test(major() || ''), lists = new Map(model.units.filter((u) => u.kind === 'placeholder').map((u) => [u, genEdList(u, gened, { aas, courses: {} })]));
   return evaluate({ entries, data: creditData, real: actualSet(), inProgram, boxes: [...lists.keys()].filter((u) => lists.get(u)),
-    boxOk: (u, code) => !aas || lists.get(u).groups.some((g) => g.courses.some((c) => c.code === code || (c.alts || []).includes(code))), cap: limitsFor(entry(major()))?.cap ?? null });
+    boxOk: (u, code) => !aas || lists.get(u).groups.some((g) => g.courses.some((c) => c.code === code || (c.alts || []).includes(code))), cap: limitsFor(entry(major()))?.cap ?? null, gi: giUnits(model, limitsFor(entry(major()))) });
 }
 // the student's real classes: actual + outside credit (the same as actual without any)
 function realSet() {
@@ -1208,6 +1208,8 @@ function renderPlan(plan) {
     + `<p class="src">${programSources(progParts)}</p>`
     // (its source = the catalog link on the line above, and the Matriculation sheet's ↗ links)
     + (gated ? `<p class="adm">Requires admission — apply after these classes. ${advA(progParts[0]?.id)}</p>` : '')
+    // (amber: the student's scores couldn't be read, so nothing they give is counted)
+    + (!sandbox() && creditList().length && !creditData ? '<p class="adm" id="crMissing">Outside credit didn’t load, so it isn’t counted.</p>' : '')
     // the bachelor's 120 / 40 totals and classes a major and minor share (back from Home, 2026-10-23)
     + (plan.checks || []).map((c) => `<p class="adm">${esc(c)}</p>`).join('')
     + (sharedCodes(plan).length ? `<p class="src">Counted once for both: ${esc(sharedCodes(plan).join(', '))}</p>` : '')

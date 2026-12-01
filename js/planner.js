@@ -481,6 +481,9 @@ export function outsideClasses(model, completed) {
     if (u.kind === 'course') { if (!u.outside) u.codes.forEach((c) => used.add(c)); }
     else if (u.kind === 'choice') for (const o of u.options) [...o.codes, ...o.alts].forEach((c) => used.add(c));
   }
+  // a class that fills a taken box ("ph:8=PSY 1010") is the box's credit, not a second one
+  const ids = new Set(model.units.map((u) => u.id));
+  for (const k of completed) if (typeof k === 'string' && k.includes('=')) { const b = k.slice(0, k.indexOf('=')); if (ids.has(b) && completed.has(b)) used.add(k.slice(b.length + 1)); }
   const courses = model.program.courses || {};
   const out = [];
   for (const k of completed) {

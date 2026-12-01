@@ -6,7 +6,8 @@ import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseTable, tableRows, decide, problems, pageOf, scoreOf, parseCourse, TESTS } from '../scripts/build-outside-credit.mjs';
-import { normEntries, putEntry, dropEntry, evaluate, over, without, limitsFor, limitLines, scoreText } from '../js/credit.js';
+import * as C from '../js/credit.js';
+import { limitsFor as limOf, normEntries, putEntry, dropEntry, evaluate, over, without, limitsFor, limitLines, scoreText } from '../js/credit.js';
 import { buildModel, makePlan, degreeTotals, unitDone, outsideClasses } from '../js/planner.js';
 import { genEdList } from '../js/gened.js';
 import { classGroups } from '../js/classes.js';
@@ -32,7 +33,8 @@ function student(id = EE, real = [], entries = [], opts = {}) {
   const inProgram = (c) => !!model.byCode[c] || model.units.some((u) => u.kind === 'choice' && u.options.some((o) => [...o.codes, ...(o.alts || [])].includes(c)));
   const set = new Set(real);
   const ev = evaluate({ entries: normEntries(entries.map(([x, s]) => ({ id: x, s }))), data: opts.data || FIX, real: set, inProgram,
-    boxes: model.units.filter((u) => u.kind === 'placeholder' && genEdList(u, ge)), cap: opts.cap ?? null });
+    boxes: model.units.filter((u) => u.kind === 'placeholder' && genEdList(u, ge)), cap: opts.cap ?? null,
+    gi: C.giUnits?.(model, limOf(json('../data/programs/index.json').programs.find((p) => p.id === id))) });
   model.hours = ev.hours;
   return { model, ev, real: set, all: over(set, ev) };
 }
@@ -163,6 +165,76 @@ test('Calculus AB gives nothing next to Calculus BC 3 or higher, in either order
     assert.deepEqual(student(EE, [], l).ev.add, ['MATH 1210', 'MATH 1220']);
   }
   assert.equal(student(EE, [], [['AP Calculus BC', 2], ['AP Calculus AB/AB Subscore', 4]]).ev.credits, 6);
+});
+test('AB next to BC 3, 4 or 5: every pair, both orders, nothing from AB', () => {
+  for (const ab of [3, 4, 5]) for (const bc of [3, 4, 5]) for (const flip of [false, true]) {
+    const l = [['AP Calculus AB/AB Subscore', ab], ['AP Calculus BC', bc]];
+    const { ev } = student(EE, [], flip ? l.reverse() : l);
+    const row = ev.rows.find((r) => /AB/.test(r.id));
+    assert.equal(row.credits, 0, `AB ${ab} BC ${bc}`);
+    assert.ok(row.gives.every((g) => ['none', 'ask'].includes(g.how)));
+    assert.deepEqual(ev.add, student(EE, [], [['AP Calculus BC', bc]]).ev.add);
+  }
+});
+// UVU's AP, CLEP and DSST pages: "(Does not fill Global Intercultural graduation requirement.)" The catalog shows G/I as a
+// class the program requires (its code ends in G). The only one isn't filled by a score: box, plan, Classes, % stay open.
+test('a score never fills a degree’s only Global/Intercultural class, in all 541 programs', () => {
+  let n = 0, seen = 0;
+  const gs = exams.flatMap((x) => x.rows.filter((r) => r.gives.some((g) => /G$/.test(g.code) && !g.ask)).map((r) => [x.id, r.low]));
+  assert.ok(gs.length >= 15);
+  for (const p of json('../data/programs/index.json').programs) {
+    if (!(limOf(p)?.uvu)) continue;
+    let pj; try { pj = prog(p.id); } catch { continue; }
+    const m = buildModel(pj, { gened: ge });
+    const G = m.units.filter((u) => (u.kind === 'course' && u.codes.some((c) => /\dG$/.test(c))) || (u.kind === 'choice' && u.options.length && u.options.every((o) => o.codes.some((c) => /\dG$/.test(c)))));
+    if (!G.length) continue;
+    n++;
+    if (!gs.some(([id]) => exams.find((x) => x.id === id).rows.some((r) => r.gives.some((g) => G.some((u) => (u.codes || u.options.flatMap((o) => o.codes)).includes(g.code)))))) continue;
+    seen++;
+    // every G score at once, then each alone
+    for (const l of [gs, ...gs.map((g) => [g])]) {
+      const s = student(p.id, [], l);
+      assert.ok(G.some((u) => !unitDone(s.model.units.find((x) => x.id === u.id), s.all)), `${p.id}: ${l.length > 1 ? 'all' : l[0]}`);
+    }
+  }
+  assert.ok(n > 100 && seen > 0, `${n} ${seen}`);
+  // plan, Classes and credits left say so too
+  const s = student('anthropology-bs', [], [['DSST General Anthropology', 400], ['DSST Introduction to Geography', 400]]);
+  const plan = makePlan(s.model, s.all, { start: { season: 'Spring', year: 2027 } });
+  const left = s.model.units.filter((u) => u.kind === 'course' && u.codes.some((c) => /\dG$/.test(c)) && !unitDone(u, s.all));
+  assert.ok(left.length);
+  assert.ok(left.every((u) => plan.semesters.some((x) => x.items.some((i) => i.unitId === u.id))));
+  const need = classGroups({ model: s.model, completed: s.all, actual: s.all, grades: {} }).find((g) => g.key === 'need').rows;
+  assert.ok(need.some((r) => left.some((u) => u.codes.includes(r.code) || r.unit === u.id || r.unit?.id === u.id || r.key === u.id)));
+});
+test('an Ask line or row never takes credit from a clear one of the same exam', () => {
+  // the unclear line's class is in the audit: the clear line still counts
+  const data = { exams: [{ id: 'AP X', test: 'AP', exam: 'X', rows: [{ low: 3, high: 5, gives: [{ code: 'THEA 1230', credits: 3, ask: 'not in the catalog' }, { code: 'THEA 1900', credits: 3, elective: true }] }] },
+    { id: 'AP Y', test: 'AP', exam: 'Y', rows: [{ low: 3, high: 5, gives: [{ code: 'HIST 1510', credits: 3, ask: 'a' }] }, { low: 3, high: 5, gives: [{ code: 'MATH 1210', credits: 4 }] }] }] };
+  assert.equal(student(EE, ['THEA 1230'], [['AP X', 4]], { data }).ev.credits, 3);
+  assert.equal(student(EE, [], [['AP Y', 4]], { data }).ev.credits, 4);
+  assert.deepEqual(student(EE, [], [['AP Calculus AB/AB Subscore', 3]]).ev.add, student(EE, ['MATH 1050'], [['AP Calculus AB/AB Subscore', 3]]).ev.add);
+});
+test('same class from two exams, one removed; in progress in the audit; then an audit that has it', () => {
+  const l = [['AP Calculus BC', 5], ['CLEP Calculus', 64]];
+  const t = (s) => degreeTotals(s.model, s.all, []).credits;
+  assert.equal(t(student(EE, [], l)), 8);
+  assert.equal(t(student(EE, [], l.toReversed())), 8);
+  assert.deepEqual(student(EE, [], [l[0]]).ev.add, ['MATH 1210', 'MATH 1220']);
+  assert.deepEqual(student(EE, [], [l[1]]).ev.add, ['MATH 1210']);
+  // in progress (the audit's list holds it) or finished: once, and still there when the score goes
+  const ip = student(EE, ['MATH 1210'], l);
+  assert.equal(t(ip), 8);
+  assert.ok(ip.all.has('MATH 1210') && !ip.ev.codes.includes('MATH 1210'));
+  assert.ok(student(EE, ['MATH 1210'], []).all.has('MATH 1210'));
+  // a Gen Ed box by score, then the audit has that class in that box
+  const a = student(CS, [], [['AP Psychology', 4]]), box = a.ev.rows[0].gives[0].box;
+  const b = student(CS, [box, `${box}=PSY 1010`, 'PSY 1010'], [['AP Psychology', 4]]);
+  assert.deepEqual([b.ev.credits, t(b)], [0, t(a)]);
+  // ...or the audit has another class there
+  const c = student(CS, [box, `${box}=SOC 1010G`, 'SOC 1010G'], [['AP Psychology', 4]]);
+  assert.equal(c.ev.rows[0].gives[0].how, 'elective');
+  assert.equal(t(c), t(student(CS, [box, `${box}=SOC 1010G`, 'SOC 1010G'], [])) + 3);
 });
 test('Gen Ed: the open box UVU’s table names, once, never a Global/Intercultural one', () => {
   const s = student(CS, [], [['AP Psychology', 4], ['AP Human Geography', 4]]);

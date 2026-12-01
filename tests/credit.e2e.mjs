@@ -146,6 +146,24 @@ test('Classes: a score’s class sits in AP/CE, opens Outside credit, and isn’
   await p.context().close();
 });
 
+test('file 10 s late on opening: nothing of a score is saved, then it counts', async () => {
+  const ctx = await browser.newContext({ ...devices['iPhone 15'], serviceWorkers: 'block' });
+  await ctx.route(/gstatic\.com\/firebasejs/, (r) => r.abort());
+  await ctx.route(/outside-credit\.json/, async (r) => { await new Promise((ok) => setTimeout(ok, 10000)); await r.continue(); });
+  await ctx.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ ...SEED, settings: { ...SEED.settings, credit: [{ id: 'AP Calculus BC', s: 4 }] } })]);
+  const p = await ctx.newPage();
+  await p.goto(APP);
+  for (let i = 0; i < 8; i++) {
+    await p.waitForTimeout(1000);
+    await p.evaluate(() => { for (const b of document.querySelectorAll('.box')) b.click(); document.querySelector('#exploreBtn')?.click(); });
+    const s = await stored(p);
+    assert.ok(!/MATH 12[12]0|credit:/.test(JSON.stringify([s.done, s.settings.hypo || {}])));
+  }
+  await p.waitForSelector('.box[data-id="MATH 1210"].done', { state: 'attached', timeout: 15000 });
+  assert.deepEqual((await stored(p)).done, SEED.done);
+  await ctx.close();
+});
+
 // pages are closed by after(); a school that can't be read is never shown as credit
 test('UVU’s tables can’t be read: says so, counts nothing', async () => {
   const ctx = await browser.newContext({ ...devices['iPhone 15'], serviceWorkers: 'block' });
@@ -157,5 +175,12 @@ test('UVU’s tables can’t be read: says so, counts nothing', async () => {
   await p.click('#profile');
   await p.click('#pfCredit');
   await p.waitForFunction(() => /Couldn/.test(document.querySelector('#crList').textContent));
+  await p.click('#crDlg .ok');
+  assert.ok(await p.evaluate(() => /Outside credit didn’t load, so it isn’t counted/.test(document.querySelector('#crMissing')?.textContent || '')));
+  if (await p.isVisible('#hmGo [data-go="flow"]')) await p.click('#hmGo [data-go="flow"]');
+  if (await p.isVisible('#fpSeg [data-v="plan"]')) await p.click('#fpSeg [data-v="plan"]');
+  assert.ok(await p.evaluate(() => { const r = document.querySelector('#crMissing').getBoundingClientRect(); return r.width > 100 && r.bottom < innerHeight; }));
+  const s = await stored(p);
+  assert.deepEqual([s.done, s.settings.credit], [SEED.done, [{ id: 'AP Calculus BC', s: 4 }]]);
   await ctx.close();
 });
