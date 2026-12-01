@@ -655,6 +655,8 @@ export const termLabel = (t) => `${t.season} ${t.year}`;
 //              around them. Never past a rule (prereqs, seasons, credits, gates, locks): a move that can't hold is
 //              dropped, the class flows as usual, and plan.unmet says why
 //   locks      {"Fall 2027": [item ids]} locked semesters: exactly those classes, nothing added
+//   hard       (item, partners) => true for a hard class (js/difficulty.js isHard): the plan spreads them over the
+//              semesters, but never graduates later, breaks a rule, or makes more part-time semesters for it
 // Order of placement: the catalog's sample-plan semester first, then the longest prereq chain.
 // Admission programs: "Before you apply" semesters -> Apply -> program semesters (plan.admission, planPhases).
 function makePinned(model, completed, opts) {
@@ -665,14 +667,43 @@ function makePinned(model, completed, opts) {
   return sooner.unmet.length < plan.unmet.length && sooner.warnings.length <= plan.warnings.length ? sooner : plan;
 }
 export function makePlan(model, completed = new Set(), opts = {}) {
+  const { plan, used } = rulesPlan(model, completed, opts);
+  return opts.hard ? spread(model, completed, used, plan) : plan;
+}
+// Spread the hard classes: the same plan made again with a limit on hard classes a semester (strict: a semester takes
+// no more even when there is room; lead: hard classes go ahead of easy ones up to the limit). The plan with the fewest
+// in its hardest semesters wins, and only if it is as good as the first one in every other way.
+function spread(model, completed, opts, plan) {
+  const perSem = (p) => p.semesters.map((s) => s.items.filter((it) => opts.hard(it, s.items.filter((x) => (p.links[it.id] || []).includes(x.id)))).length);
+  const score = (p) => { const n = perSem(p); return [Math.max(0, ...n), n.reduce((a, k) => a + k * k, 0)]; };
+  const light = (p) => p.semesters.slice(0, -1).filter((s) => s.credits < 12 && !s.term.startsWith('Summer')).length;
+  const at = (p) => termIndex(parseTerm(p.graduation));
+  let best = plan, bestScore = score(plan);
+  if (bestScore[0] < 2) return plan;
+  const locked = (p) => p.semesters.filter((s) => s.locked).map((s) => s.term).join();
+  for (let max = 1; max <= bestScore[0]; max++) for (const strict of [false, true]) for (const lead of [false, true]) {
+    const p = makePinned(model, completed, { ...opts, spread: { max, strict, lead } });
+    const sc = score(p);
+    if (sc[0] > bestScore[0] || (sc[0] === bestScore[0] && sc[1] >= bestScore[1])) continue;
+    if (at(p) > at(plan) || p.semesters.length > plan.semesters.length || light(p) > light(plan) || p.creditsLeft !== plan.creditsLeft) continue;
+    if (p.warnings.some((w) => !plan.warnings.includes(w)) || p.apart.some((x) => !plan.apart.includes(x)) || locked(p) !== locked(plan)) continue;
+    if (p.unmet.some((u) => !plan.unmet.some((v) => v.id === u.id && v.term === u.term))) continue;
+    if (p.checks.some((c) => !plan.checks.includes(c))) continue;
+    best = p; bestScore = sc;
+  }
+  if (best !== plan) best.unmet = plan.unmet;
+  return best;
+}
+// The plan with every rule kept -> { plan, used: the opts it was made with (pins that can't hold taken out) }
+function rulesPlan(model, completed, opts) {
   const plan = makePinned(model, completed, opts);
   const moves = Object.entries(opts.moves || {}), locks = Object.entries(opts.locks || {});
-  if (!moves.length && !locks.length) return plan;
+  if (!moves.length && !locks.length) return { plan, used: opts };
   // Never past a rule: the moves together may force a class past one (a warning), pull a lab from its lecture or
   // push something out of a locked semester. Then they are taken one at a time, and one that does is dropped (and
   // said so in plan.unmet); locks come before moves.
   const bad = (p) => p.warnings.length + p.apart.length || p.unmet.some((u) => u.lock);
-  if (!bad(plan)) return plan;
+  if (!bad(plan)) return { plan, used: opts };
   const lockBroke = (p, ref) => p.unmet.some((u) => u.lock && !ref.unmet.some((v) => v.lock && v.id === u.id && v.term === u.term));
   const worse = (p, ref) => p.warnings.length > ref.warnings.length || p.apart.some((k) => !ref.apart.includes(k));
   let best = planOnce(model, completed, { ...opts, moves: null, locks: null });
@@ -687,7 +718,7 @@ export function makePlan(model, completed = new Set(), opts = {}) {
   for (const [id, term] of moves) tryOne('moves', id, term, 'nothing else fits around it');
   for (const d of dropped) d.label = best.semesters.flatMap((s) => s.items).find((x) => x.id === d.id)?.label || d.label;
   best.unmet.push(...dropped);
-  return best;
+  return { plan: best, used: { ...opts, ...keep } };
 }
 function planOnce(model, completed, opts) {
   const maxCredits = opts.maxCredits ?? 16;
@@ -898,7 +929,12 @@ function planOnce(model, completed, opts) {
     ? (a, b) => (rank(b) === 0) - (rank(a) === 0) || (a.planSem - b.planSem) || rank(a) - rank(b) || (height.get(b.id) - height.get(a.id)) || (a.order - b.order)
     : (a, b) => rank(a) - rank(b) || (a.planSem - b.planSem) || (height.get(b.id) - height.get(a.id)) || (a.order - b.order);
 
-  const sortKey = (a, b) => first(a) - first(b) || planKey(a, b);
+  // (opts.spread) hard classes: a limit a semester
+  const sp = opts.hard ? opts.spread : null;
+  const hardId = new Set(sp ? todo.filter((it) => opts.hard(it, todo.filter((x) => (links[it.id] || []).includes(x.id)))).map((it) => it.id) : []);
+  const hardNow = (list) => list.filter((x) => hardId.has(x.id)).length;
+  let soft = false;
+  const sortKey = (a, b) => first(a) - first(b) || (sp?.lead && soft ? hardId.has(b.id) - hardId.has(a.id) : 0) || planKey(a, b);
 
   while (todo.length && semesters.length < 40) {
     const nowI = termIndex(term);
@@ -958,6 +994,7 @@ function planOnce(model, completed, opts) {
       if (!bundle.every(avail)) return false;
       const cr = bundle.reduce((s, x) => s + x.credits, 0);
       if (sem.credits + cr > cap) return false;
+      if (soft && hardNow(bundle) && sem.items.length && hardNow(sem.items) && hardNow(sem.items) + hardNow(bundle) > sp.max && !bundle.some((x) => pinOf.has(x.id))) return false;
       const now = new Set(before);
       for (const x of [...sem.items, ...bundle]) (x.codes || []).forEach((c) => now.add(c));
       return bundle.every((x) => coreqOk(x, now));
@@ -982,7 +1019,9 @@ function planOnce(model, completed, opts) {
     };
     // first: nothing more than EARLY_SLACK semesters ahead of the catalog's sample plan; a term left empty
     // that way takes anything that can go
-    early = sequenced; fill();
+    early = sequenced; soft = !!sp; fill();
+    if (sp && !sp.strict) { soft = false; fill(); }
+    soft = false;
     if (!sem.items.length && early) { early = false; fill(); }
     // a moved / locked class that couldn't go here: say why, and let it flow
     for (const it of todo) {
@@ -1096,7 +1135,9 @@ const parseTerm = (s) => { const m = /^(Spring|Summer|Fall) (\d{4})$/.exec(Strin
 // Every semester a planned item could move to (the Move sheet): the plan is really made with the class there, and
 // the semester counts only when the class lands in it, no other move or lock breaks and no new warning appears.
 // -> [{ term, ok, why, here, graduation, plan }] (why: the reason it can't), or null when the item isn't planned
+// (opts.hard is left out: the balanced plan is only ever as good as this one, never later or with a rule broken)
 export function moveOptions(model, completed, opts, id, plan = makePlan(model, completed, opts)) {
+  opts = { ...opts, hard: null };
   const here = plan.semesters.find((s) => s.items.some((it) => it.id === id));
   if (!here || !plan.semesters.length) return null;
   const moves = { ...(opts.moves || {}) };
