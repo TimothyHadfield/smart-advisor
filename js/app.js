@@ -4,6 +4,7 @@ import { genEdList, filterList, pickedOf, withPick, pickKeysOf } from './gened.j
 import { flowChart, foldLabs } from './layout.js';
 import { groupNodes, placeGroups, groupProgress, groupList, shortName as groupName } from './groups.js';
 import { boxName, reqName, optionCode, shortTitle } from './shortnames.js';
+import { isHard, hardIn, HEAVY } from './difficulty.js';
 import { parseAudit, matchAudit, gradeInfo } from './audit.js';
 import { toDoc, applyDoc } from './sync.js';
 import { initAccount } from './account.js';
@@ -197,6 +198,7 @@ let model, nodes, edges, graph, sections = [], lastPlan = null, gened = null, pr
 let seasonsData = null; // data/seasons.json as loaded (its build date goes on the class sheet's "Offered" link)
 let matric = null; // js/matric.js matricSides: the boxes right of the dotted matriculation line
 let grp = { chart: [], boxes: [], groups: [], grouped: new Set() }; // requirement groups (js/groups.js)
+let diffData = null; // data/difficulty.json: how hard each class tends to be (js/difficulty.js)
 let shortData = null; // data/short-titles.json: the short names boxes and plan rows show (js/shortnames.js)
 
 // ---------- the catalog's program list + program files (fetched once each, on demand) ----------
@@ -292,9 +294,10 @@ async function buildFor(ids, year) {
   // an older catalog year: its requirements, but every class's prerequisites from the current catalog
   // (what registration enforces; js/curprereqs.js) — needs the full current course list
   const anyOld = parts.some((p) => isOld(p.year));
-  const [currentPC, yearPC, ge, seasons, current] = await Promise.all([getJSON(`${DATA}/prereq-courses.json`),
+  const [currentPC, yearPC, ge, seasons, current, diff] = await Promise.all([getJSON(`${DATA}/prereq-courses.json`),
     isOld(y) ? getJSON(`${DATA}/${y}/prereq-courses.json`) : null, ofYear('gened.json'), getJSON(`${DATA}/seasons.json`),
-    anyOld ? getJSON(`${DATA}/courses.json`) : null]);
+    anyOld ? getJSON(`${DATA}/courses.json`) : null, diffData || getJSON(`${DATA}/difficulty.json`)]);
+  diffData = diff || null;
   seasonsData = seasons;
   if (current) parts = parts.map((p) => (isOld(p.year) ? { ...p, program: programWithCurrentPrereqs(p.program, current) } : p));
   const combined = combinePrograms(parts);
@@ -971,7 +974,19 @@ const chosenTracks = () => state.settings.tracks?.[major()] || {};
 // own: the student's moved classes and locked semesters count (never in Explore, which shows nothing personal)
 const parseTerm = (s) => { const [season, year] = String(s || '').split(' '); return year ? { season, year: +year } : null; };
 const planOpts = (own = !sandbox()) => ({ maxCredits: state.settings.max, summers: state.settings.summers, start: startTerm(), track: chosenTracks(), tracks: chosenTracks(), grades: viewGrades(),
-  moves: own ? movesNow() : {}, locks: own ? locksNow() : {} });
+  moves: own ? movesNow() : {}, locks: own ? locksNow() : {},
+  hard: diffData ? (it, partners) => isHard(it, diffData, partners) : null });
+// Tim picked (2026-10-22): "Difficulty balance (flag heavy semesters from RMP difficulty/labs/upper-level; auto plan
+// spreads hard classes)". A heavy semester's "Heavy" opens its hard classes, why each one counts, and Move.
+const heavyOf = (s, plan = lastPlan) => { const l = diffData ? hardIn(s, plan, diffData) : []; return l.length >= HEAVY ? l : null; };
+function openLoad(term) {
+  const s = lastPlan?.semesters.find((x) => x.term === term), l = s && heavyOf(s);
+  if (!l) return;
+  $('loadName').textContent = `${term} · ${l.length} hard classes`;
+  $('loadList').innerHTML = l.map(({ it, why }) => `<li><button type="button" data-id="${esc(it.id)}"${sandbox() ? ' disabled' : ''}><b>${esc(it.label)}</b><span>${esc(schedName(it.code || it.codes?.[0], it.title))}<br>${esc(why.join(' · '))}</span>${sandbox() ? '' : '<em>Move ▾</em>'}</button></li>`).join('');
+  $('loadSrc').innerHTML = `Rated = how hard its professors are out of 5 · ${sourceLine([sourceLink('ratings', { rmp: diffData })])}`;
+  openDlg($('loadDlg'));
+}
 // Tim picked (2026-10-22): "Move a class / lock a semester (the plan re-flows around it)".
 // settings.moves[major] = { plan item id: "Fall 2027" }, settings.locks[major] = { "Fall 2027": [plan item ids] };
 // both synced. Ones for a semester that has started are over.
@@ -1026,6 +1041,9 @@ function wireMove() {
     for (const k of movedKeys(movingId)) delete m[k];
     endMove(setMoves(m), 'Move undone');
   });
+  $('loadDlg').addEventListener('click', (e) => { if (e.target === $('loadDlg')) $('loadDlg').close(); });
+  $('loadList').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (b) { $('loadDlg').close(); openMove(b.dataset.id); } });
+  $('sems').addEventListener('click', (e) => { const b = e.target.closest('button[data-heavy]'); if (b) openLoad(b.dataset.heavy); });
   $('moveDlg').addEventListener('click', (e) => { if (e.target === $('moveDlg')) $('moveDlg').close(); });
   $('clsFacts').addEventListener('click', (e) => { const b = e.target.closest('button[data-move]'); if (b) openMove(b.dataset.move); });
   $('sum').addEventListener('click', (e) => { if (e.target.closest('#movesReset')) toast('Moves undone', setMoves({})); });
@@ -1094,7 +1112,7 @@ function renderPlan(plan) {
   const STONE = { admission: 'Apply', 'advanced-standing': 'Advanced Standing' };
   const rowsAt = (i) => stones.filter((m) => m.at === i).map((m) => `<div class="apply" data-gate="${esc(m.gate)}"><span>${STONE[m.gate] || esc(m.gate)}</span>${m.gate === 'admission' ? advA(progParts[0]?.id) + aplA(progParts[0]?.id) : ''}</div>`).join('');
   $('sems').innerHTML = plan.semesters.map((s, i) => rowsAt(i) + `
-    <div class="sem${semCls(i)}"><h3><button type="button" class="sem-go" data-term="${esc(s.term)}" title="Open in Schedule">${s.term}</button><span>${s.credits}</span>${sandbox() ? '' : `<button type="button" class="sem-lock${s.locked ? ' on' : ''}" data-lock="${esc(s.term)}" aria-pressed="${!!s.locked}" aria-label="Lock ${esc(s.term)}" title="${s.locked ? 'Unlock' : 'Lock'}">${PADLOCK(s.locked)}</button>`}</h3><ul>${s.items.filter((it) => !milestone(it)).map((it) =>
+    <div class="sem${semCls(i)}"><h3><button type="button" class="sem-go" data-term="${esc(s.term)}" title="Open in Schedule">${s.term}</button>${heavyOf(s, plan) ? `<button type="button" class="sem-heavy" data-heavy="${esc(s.term)}" title="${heavyOf(s, plan).length} hard classes">Heavy</button>` : ''}<span>${s.credits}</span>${sandbox() ? '' : `<button type="button" class="sem-lock${s.locked ? ' on' : ''}" data-lock="${esc(s.term)}" aria-pressed="${!!s.locked}" aria-label="Lock ${esc(s.term)}" title="${s.locked ? 'Unlock' : 'Lock'}">${PADLOCK(s.locked)}</button>`}</h3><ul>${s.items.filter((it) => !milestone(it)).map((it) =>
       `<li class="${it.kind === 'course' ? '' : 'ph'}${it.moved ? ' moved' : ''}" data-unit="${esc(it.unitId)}" data-sem="${i}" data-item="${esc(it.id)}" title="${esc([it.label, it.title, it.offered].filter(Boolean).join(' · '))}"><span>${esc(it.kind === 'course' ? it.label : reqLabel(it.label, unitOf(it.unitId) || it.unit))}</span><span>${it.credits}</span></li>`).join('')}</ul></div>`).join('')
     + [...plan.unmet.map((u) => `${reqLabel(u.label, null)} can’t ${u.lock ? 'stay' : 'go'} in ${u.term}: ${u.why}`), ...plan.warnings].map((w) => `<div class="warn">${esc(w)}</div>`).join('');
 }

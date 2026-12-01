@@ -135,6 +135,9 @@ export const DATA_SOURCES = [
   // each program's application page and what kind of form it uses (scripts/build-applications.mjs)
   { match: /^applications\.json$/, url: (d) => d.source, date: (d) => d.checked,
     records: (d) => Object.entries(d.programs || {}), link: (a) => sourceLink('url', { url: a.url, label: a.title || 'Application' }) },
+  // how hard each class tends to be: RMP's professor ratings over UVU's sections (scripts/build-difficulty.mjs)
+  { match: /^difficulty\.json$/, url: () => RMP_SCHOOL, date: (d) => d.fetched,
+    records: (d) => Object.keys(d.courses || {}).slice(0, 50).map((k) => [k, k]), link: (code) => sourceLink('course', { code }) },
   // short class names / requirement labels (scripts/build-short-titles.mjs), made from the catalog's own titles
   { match: /^short-titles\.json$/, url: () => `${CATALOG}/search/`, date: (d) => d.generated },
 ];

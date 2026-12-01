@@ -947,3 +947,7 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .move .pick-list button:disabled { cursor: default; }
 .move .pick-list button:disabled b { color: var(--muted); font-weight: 400; }
 @media (pointer: coarse) { .sem-lock::after, .chip.mv::after { content: ""; position: absolute; inset: -11px -9px; } .chip.mv { position: relative; } .move .pick-list button { min-height: 40px; } }
+.sem-heavy { position: relative; flex: none; margin-left: 6px; padding: 0; border: 0; background: none; color: var(--warn); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
+.load .pick-list em { flex: none; margin-left: auto; color: var(--green); font-style: normal; font-size: 12px; font-weight: 600; }
+.load .src { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+@media (pointer: coarse) { .sem-heavy::after { content: ""; position: absolute; inset: -12px -6px; } }
