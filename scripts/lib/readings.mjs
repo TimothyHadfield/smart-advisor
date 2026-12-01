@@ -62,6 +62,10 @@ const MS = '(STAT 1040 | STAT 1045 | MATH 1050 | MATH 1055)';
 // what everyone else keeps. It is named for EXSC too, so an EXSC + PETE double major needs both.
 const threeWay = (exsc, pete, rec) => ({ read: exsc, byMajor: [when(EXSC, exsc), ...(pete ? [when(PETE, pete)] : []), ...(rec ? [when(REC, rec)] : [])] });
 
+// A first part with no label ("ZOOL 2320 ... PETE Majors: ... REC Majors: ...") is everyone's: the labeled parts come
+// on top of it.
+const onTop = (all, pete, rec) => ({ read: all, byMajor: [when(PETE, `${all} & ${pete}`), when(REC, `${all} & ${rec}`)] });
+
 const EX3700 = 'EXSC Majors: ZOOL 2320 (or 2320H), ZOOL 2325 (or 2320L), and EXSC 2700G all with a C- or higher and ( MATH 1050 or MATH 1055 ). PETE Majors: PETE 2700 and ZOOL 1090 with a C- or higher and ( MATH 1050 or MATH 1055 ). All: University Advanced Standing';
 const ART_AAS = 'ART 1110 , ART 1120 , ART 1400 , ART 1410 , ART 1420 , formal acceptance to Associate of Applied Science in Graphic Design (AAS) Program by portfolio review, or department approval.';
 const MECH_PAIRS = 'AET 2250 and AET 2255 , or MECH 2550 and MECH 2555 , University Advanced Standing. It is also recommended that students in the AET program take AET 2270 and AET 2275';
@@ -84,10 +88,10 @@ export const READINGS = [
     ...threeWay(`${ZOOL} & ${M}`, 'ZOOL 1090', 'ZOOL 1090') },
   { course: 'EXSC 2500', field: 'precoreqs',
     text: 'ZOOL 2420 (or 2420H), ZOOL 2425 (or 2420L), EXSC 2700G all with a C- or higher and ( MATH 1050 or MATH 1055 ). PETE Majors: PETE 2700 with a C- or higher and ( MATH 1050 or MATH 1055 ). REC Majors: REC 2200 .',
-    ...threeWay(`ZOOL 2420 & ZOOL 2425 & EXSC 2700G & ${M}`, `PETE 2700 & ${M}`, 'REC 2200') },
+    ...onTop(`ZOOL 2420 & ZOOL 2425 & EXSC 2700G & ${M}`, 'PETE 2700', 'REC 2200') },
   { course: 'EXSC 3500', field: 'prereqs',
     text: 'ZOOL 2320 (or 2320H), ZOOL 2325 (or 2320L), all with a C- or higher and MATH 1050 or MATH 1055 . PETE Majors: ZOOL 1090 and PETE 2700 both with a C- or higher and MATH 1050 or MATH 1055 . REC Majors: ZOOL 1090 and REC 2200 both with a C- or higher and STAT 1040 or STAT 1045 or MATH 1050 or MATH 1055 . All: University Advanced Standing',
-    ...threeWay(`${ZOOL} & ${M}`, `ZOOL 1090 & PETE 2700 & ${M}`, `ZOOL 1090 & REC 2200 & ${MS}`) },
+    ...onTop(`${ZOOL} & ${M}`, 'ZOOL 1090 & PETE 2700', `ZOOL 1090 & REC 2200 & ${MS}`) },
   { course: 'EXSC 3550', field: 'prereqs',
     text: 'EXSC Majors: ZOOL 2320 (or 2320H), ZOOL 2325 (or 2320L), all with a C- or higher and ( MATH 1050 or MATH 1055 ). PETE Majors: ZOOL 1090 and PETE 2700 both with a C- or higher and ( MATH 1050 or MATH 1055 ). REC Majors: ZOOL 1090 and REC 2200 both with a C- or higher and ( STAT 1040 or STAT 1045 or MATH 1050 or MATH 1055 ). All: University Advanced Standing',
     ...threeWay(`${ZOOL} & ${M}`, `ZOOL 1090 & PETE 2700 & ${M}`, `ZOOL 1090 & REC 2200 & ${MS}`) },

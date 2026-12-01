@@ -81,9 +81,12 @@ const MAJORS = [
   ['EXSC 2500', 'prereqs', 'Exercise Science, B.S.', exsc],
   ['EXSC 2500', 'prereqs', 'Outdoor Recreation Management, B.S.', 'ZOOL 1090'],
   ['EXSC 2500', 'precoreqs', 'Exercise Science, B.S.', 'ZOOL 2420 & ZOOL 2425 & EXSC 2700G & (MATH 1050 | MATH 1055)'],
-  ['EXSC 2500', 'precoreqs', 'Exercise Science and Outdoor Recreation - Outdoor Recreation Management Emphasis, B.S.', 'REC 2200'],
+  // a sentence's unlabeled part is everyone's: the PETE and REC parts come on top of it
+  ['EXSC 2500', 'precoreqs', 'Exercise Science and Outdoor Recreation - Outdoor Recreation Management Emphasis, B.S.', 'ZOOL 2420 & ZOOL 2425 & EXSC 2700G & (MATH 1050 | MATH 1055) & REC 2200'],
+  ['EXSC 2500', 'precoreqs', 'Physical Education Teacher Education, B.S.', 'ZOOL 2420 & ZOOL 2425 & EXSC 2700G & (MATH 1050 | MATH 1055) & PETE 2700'],
   ['EXSC 3500', 'prereqs', 'Biomedical Science, B.S.', exsc],
-  ['EXSC 3500', 'prereqs', 'Physical Education Teacher Education, B.S.', 'ZOOL 1090 & PETE 2700 & (MATH 1050 | MATH 1055)'],
+  ['EXSC 3500', 'prereqs', 'Physical Education Teacher Education, B.S.', `${exsc} & ZOOL 1090 & PETE 2700`],
+  ['EXSC 3500', 'prereqs', 'Outdoor Recreation Management, B.S.', `${exsc} & ZOOL 1090 & REC 2200 & (STAT 1040 | STAT 1045 | MATH 1050 | MATH 1055)`],
   ['EXSC 3550', 'prereqs', 'Exercise Science and Outdoor Recreation - Exercise Science Emphasis, B.S.', exsc],
   ['EXSC 3700', 'prereqs', 'Exercise Science, Minor', 'ZOOL 2320 & ZOOL 2325 & EXSC 2700G & (MATH 1050 | MATH 1055)'],
   ['EXSC 3730', 'prereqs', 'Exercise Science, B.S.', exsc],
@@ -166,6 +169,17 @@ test('each major case reaches at least one real program, except the retired Comm
   const names = [...new Set(J('programs/index.json').programs.map((p) => p.name))];
   const none = [...new Set(READINGS.flatMap((r) => (r.byMajor || []).flatMap((m) => m.majors)))].filter((m) => !names.some((n) => n.startsWith(m)));
   assert.deepEqual(none, ['Community Health']);
+});
+
+// A part before the first "X Majors:" label names no major: every case holds it (EXSC 3500 once gave it to EXSC only).
+test('an unlabeled first part is in every case of a labeled sentence', () => {
+  let n = 0;
+  for (const r of READINGS) {
+    if (!r.byMajor || !/majors?\s*:/i.test(r.text)) continue;
+    const before = r.text.split(/(?:\b(?:For )?[A-Z]{2,4}(?: and [A-Z]{2,4})? majors?\s*:)/i)[0];
+    for (const [, code] of before.matchAll(/\b([A-Z]{2,5} \d{4}[A-Z]?)\b/g)) for (const s of [r.read, ...r.byMajor.map((m) => m.read)]) { n++; assert.ok(s.includes(code), `${r.course} ${r.field}: ${code} not in "${s}"`); }
+  }
+  assert.ok(n > 10, `${n}`);
 });
 
 // ----- whole programs -----

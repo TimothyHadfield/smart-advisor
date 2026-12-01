@@ -1603,7 +1603,7 @@
     {
      "field": "prereqs",
      "majors": [
-      "Exercise Science"
+      "Physical Education"
      ],
      "read": {
       "and": [
@@ -1614,25 +1614,9 @@
          "MATH 1050",
          "MATH 1055"
         ]
-       }
-      ]
-     }
-    },
-    {
-     "field": "prereqs",
-     "majors": [
-      "Physical Education"
-     ],
-     "read": {
-      "and": [
+       },
        "ZOOL 1090",
-       "PETE 2700",
-       {
-        "or": [
-         "MATH 1050",
-         "MATH 1055"
-        ]
-       }
+       "PETE 2700"
       ]
      }
     },
@@ -1644,6 +1628,14 @@
      ],
      "read": {
       "and": [
+       "ZOOL 2320",
+       "ZOOL 2325",
+       {
+        "or": [
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       },
        "ZOOL 1090",
        "REC 2200",
        {

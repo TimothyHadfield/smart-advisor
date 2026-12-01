@@ -809,7 +809,7 @@
     {
      "field": "precoreqs",
      "majors": [
-      "Exercise Science"
+      "Physical Education"
      ],
      "read": {
       "and": [
@@ -821,24 +821,8 @@
          "MATH 1050",
          "MATH 1055"
         ]
-       }
-      ]
-     }
-    },
-    {
-     "field": "precoreqs",
-     "majors": [
-      "Physical Education"
-     ],
-     "read": {
-      "and": [
-       "PETE 2700",
-       {
-        "or": [
-         "MATH 1050",
-         "MATH 1055"
-        ]
-       }
+       },
+       "PETE 2700"
       ]
      }
     },
@@ -848,7 +832,20 @@
       "Outdoor Recreation Management",
       "Exercise Science and Outdoor Recreation - Outdoor Recreation Management"
      ],
-     "read": "REC 2200"
+     "read": {
+      "and": [
+       "ZOOL 2420",
+       "ZOOL 2425",
+       "EXSC 2700G",
+       {
+        "or": [
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       },
+       "REC 2200"
+      ]
+     }
     }
    ]
   },
@@ -963,7 +960,7 @@
     {
      "field": "prereqs",
      "majors": [
-      "Exercise Science"
+      "Physical Education"
      ],
      "read": {
       "and": [
@@ -974,25 +971,9 @@
          "MATH 1050",
          "MATH 1055"
         ]
-       }
-      ]
-     }
-    },
-    {
-     "field": "prereqs",
-     "majors": [
-      "Physical Education"
-     ],
-     "read": {
-      "and": [
+       },
        "ZOOL 1090",
-       "PETE 2700",
-       {
-        "or": [
-         "MATH 1050",
-         "MATH 1055"
-        ]
-       }
+       "PETE 2700"
       ]
      }
     },
@@ -1004,6 +985,14 @@
      ],
      "read": {
       "and": [
+       "ZOOL 2320",
+       "ZOOL 2325",
+       {
+        "or": [
+         "MATH 1050",
+         "MATH 1055"
+        ]
+       },
        "ZOOL 1090",
        "REC 2200",
        {

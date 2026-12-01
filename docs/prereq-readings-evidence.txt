@@ -50,20 +50,18 @@ EXSC 2500 (prerequisite or concurrent) [2026-27, 2025-26]
   sentence: ZOOL 2420 (or 2420H), ZOOL 2425 (or 2420L), EXSC 2700G all with a C- or higher and ( MATH 1050 or MATH 1055 ). PETE Majors: PETE 2700 with a C- or higher and ( MATH 1050 or MATH 1055 ). REC Majors: REC 2200 .
   stored:   (ZOOL 2420 & ZOOL 2425 & EXSC 2700G & (MATH 1050 | MATH 1055) & PETE 2700 & REC 2200)
   right:    (ZOOL 2420 & ZOOL 2425 & EXSC 2700G & (MATH 1050 | MATH 1055))  (everyone else)
-            (ZOOL 2420 & ZOOL 2425 & EXSC 2700G & (MATH 1050 | MATH 1055))  for: Exercise Science
-            (PETE 2700 & (MATH 1050 | MATH 1055))  for: Physical Education
-            REC 2200  for: Outdoor Recreation Management, Exercise Science and Outdoor Recreation - Outdoor Recreation Management
-  the stored reading was: too strict for everyone else; too strict for Exercise Science; too strict for Physical Education; too strict for Outdoor Recreation Management
+            (ZOOL 2420 & ZOOL 2425 & EXSC 2700G & (MATH 1050 | MATH 1055) & PETE 2700)  for: Physical Education
+            (ZOOL 2420 & ZOOL 2425 & EXSC 2700G & (MATH 1050 | MATH 1055) & REC 2200)  for: Outdoor Recreation Management, Exercise Science and Outdoor Recreation - Outdoor Recreation Management
+  the stored reading was: too strict for everyone else; too strict for Physical Education; too strict for Outdoor Recreation Management
   programs: exercise-science-as, exercise-science-bs, 25:exercise-science-outdoor-recreation-as, 25:exercise-science-outdoor-recreation-emphasis-bs, 25:exercise-science-outdoor-recreation-management-emphasis-bs
 
 EXSC 3500 [2026-27, 2025-26]
   sentence: ZOOL 2320 (or 2320H), ZOOL 2325 (or 2320L), all with a C- or higher and MATH 1050 or MATH 1055 . PETE Majors: ZOOL 1090 and PETE 2700 both with a C- or higher and MATH 1050 or MATH 1055 . REC Majors: ZOOL 1090 and REC 2200 both with a C- or higher and STAT 1040 or STAT 1045 or MATH 1050 or MATH 1055 . All: University Advanced Standing
   stored:   (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055 | ZOOL 1090) & PETE 2700 & REC 2200 & (STAT 1040 | STAT 1045 | MATH 1050 | MATH 1055))
   right:    (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055))  (everyone else)
-            (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055))  for: Exercise Science
-            (ZOOL 1090 & PETE 2700 & (MATH 1050 | MATH 1055))  for: Physical Education
-            (ZOOL 1090 & REC 2200 & (STAT 1040 | STAT 1045 | MATH 1050 | MATH 1055))  for: Outdoor Recreation Management, Exercise Science and Outdoor Recreation - Outdoor Recreation Management
-  the stored reading was: both too strict and too loose for everyone else; both too strict and too loose for Exercise Science; both too strict and too loose for Physical Education; both too strict and too loose for Outdoor Recreation Management
+            (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055) & ZOOL 1090 & PETE 2700)  for: Physical Education
+            (ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055) & ZOOL 1090 & REC 2200 & (STAT 1040 | STAT 1045 | MATH 1050 | MATH 1055))  for: Outdoor Recreation Management, Exercise Science and Outdoor Recreation - Outdoor Recreation Management
+  the stored reading was: both too strict and too loose for everyone else; both too strict and too loose for Physical Education; both too strict and too loose for Outdoor Recreation Management
   programs: biomedical-science-bs, exercise-science-bs, exercise-science-minor, physical-education-teacher-bs, 25:biomedical-science-bs, 25:exercise-science-minor, 25:exercise-science-outdoor-recreation-emphasis-bs, 25:physical-education-teacher-bs
 
 EXSC 3550 [2026-27, 2025-26]
@@ -488,6 +486,60 @@ Also left (a gate, not a class): "X majors only" (FIN, MUSC 1110, THEA) and "for
 
 3. Programs whose default plan changes (Spring 2027 start, 16 credits, no summers)
 
+3a. Short table (required = the program file's total)
+
+program | required | credits before -> after | graduation before -> after
+art-design-aas-graphic-design-emphasis | 62 | 72 -> 62 | Spring 2029 -> Fall 2028
+art-design-bfa-graphic-design-emphasis | 120 | 130 -> 120 | Spring 2031 -> Fall 2030
+computer-engineering-bs | 120 | 128 -> 125 | Spring 2031 (same)
+computer-science-bs | 120 | 131 -> 125 | Spring 2031 (same)
+cybersecurity-bs | 120 | 123 -> 120 | Spring 2031 -> Fall 2030
+exercise-science-as | 60 | 63 -> 60 | Spring 2029 (same)
+exercise-science-bs | 120 | 120 -> 120 | Fall 2030 (same)
+exercise-science-minor | 24 | 45 -> 36 | Fall 2028 (same)
+horticulture-minor | 23 | 29 -> 23 | Fall 2028 -> Fall 2027
+information-systems-application-development-emphasis-bs | 120 | 120 -> 120 | Spring 2031 (same)
+information-systems-applied-artificial-intelligence-emphasis-bs | 120 | 123 -> 120 | Spring 2031 -> Fall 2030
+information-systems-data-analytics-emphasis-bs | 120 | 120 -> 120 | Fall 2030 (same)
+information-systems-information-security-management-emphasis-bs | 120 | 120 -> 120 | Spring 2031 (same)
+information-technology-bs | 120 | 127 -> 124 | Spring 2031 (same)
+master-social-work-advanced-standing-msw | 41 | 44 -> 41 | Spring 2030 -> Fall 2029
+national-security-studies-minor | 24 | 30 -> 24 | Fall 2027 (same)
+national-security-studies-undergraduate-certificate | 18 | 33 -> 24 | Spring 2028 -> Fall 2027
+outdoor-recreation-management-bs | 120 | 122 -> 120 | Spring 2031 -> Fall 2030
+physical-education-teacher-bs | 120 | 131 -> 128 | Spring 2031 (same)
+software-development-bas | 121 | 131 -> 125 | Spring 2031 (same)
+software-engineering-bs | 120 | 131 -> 125 | Spring 2031 (same)
+surveying-technology-aas | 60 | 64 -> 64 | Spring 2029 (same)
+technology-management-bs | 120 | 120 -> 120 | Fall 2030 (same)
+2025-2026/art-design-aas-graphic-design-emphasis | 62 | 72 -> 62 | Spring 2029 -> Fall 2028
+2025-2026/art-design-bfa-graphic-design-emphasis | 120 | 133 -> 123 | Spring 2031 (same)
+2025-2026/computer-engineering-bs | 120 | 128 -> 125 | Spring 2031 (same)
+2025-2026/computer-science-computer-science-emphasis-bs | 120 | 131 -> 125 | Spring 2031 (same)
+2025-2026/computer-science-full-stack-web-development-emphasis-bs | 120 | 131 -> 125 | Spring 2031 (same)
+2025-2026/computer-science-secure-computing-emphasis-bs | 120 | 131 -> 125 | Spring 2031 (same)
+2025-2026/cybersecurity-bs | 121 | 128 -> 125 | Spring 2031 (same)
+2025-2026/exercise-science-minor | 24 | 45 -> 36 | Fall 2028 (same)
+2025-2026/exercise-science-outdoor-recreation-emphasis-bs | 120 | 128 -> 122 | Spring 2031 -> Fall 2030
+2025-2026/exercise-science-outdoor-recreation-management-emphasis-bs | 120 | 138 -> 135 | Spring 2031 (same)
+2025-2026/horticulture-minor | 23 | 29 -> 23 | Fall 2028 -> Fall 2027
+2025-2026/information-systems-application-development-emphasis-bs | 123 | 130 -> 127 | Spring 2031 (same)
+2025-2026/information-systems-business-intelligence-systems-emphasis-bs | 123 | 130 -> 127 | Spring 2031 (same)
+2025-2026/information-systems-information-security-management-emphasis-bs | 123 | 130 -> 127 | Spring 2031 (same)
+2025-2026/information-technology-bs | 120 | 127 -> 124 | Spring 2031 (same)
+2025-2026/master-social-work-advanced-standing-msw | 38 | 42 -> 38 | Spring 2030 (same)
+2025-2026/mechatronics-engineering-technology-bs | 120 | 130 -> 124 | Spring 2032 -> Spring 2031
+2025-2026/national-security-studies-certificate-proficiency | 18 | 33 -> 24 | Spring 2028 -> Fall 2027
+2025-2026/national-security-studies-minor | 24 | 30 -> 24 | Fall 2027 (same)
+2025-2026/physical-education-teacher-bs | 120 | 131 -> 128 | Spring 2031 (same)
+2025-2026/software-development-bas | 121 | 131 -> 125 | Spring 2031 (same)
+2025-2026/software-engineering-bs | 120 | 131 -> 125 | Spring 2031 (same)
+2025-2026/technology-management-bs | 120 | 120 -> 120 | Fall 2030 (same)
+
+No changed plan has fewer credits than its program requires. Below the requirement in both (unchanged): 2025-2026/bioinformatics-bs 118 -> 118 of 120.
+
+3b. Plans term by term
+
 art-design-aas-graphic-design-emphasis (Art and Design - Graphic Design Emphasis, A.A.S.): 72 -> 62 credits, graduates Spring 2029 -> Fall 2028
   gone: DGM 1110, DWDD 1400, DWDD 1410   new: nothing
   before: Spring 2027: ART 1120, ARTH 2710, DGM 1110, DWDD 1400, ENGL 1010 / Fall 2027: ART 1130, ART 1410, ART 2000R, DWDD 1410, ART/ARTH Elective, Biology or Physical Science / Spring 2028: ART 1420, ART 2000R, DWDD 1600, ART/ARTH Elective, ART/ARTH Elective, Social or Behavioral Science / Fall 2028: ART 2280, ART 2400, ART 2430, ART 2440, Quantitative Literacy / Spring 2029: Complete 9 credits from any ART/ARTH courses not previously used., Complete 9 credits from any ART/ARTH courses not previously used., Complete 9 credits from any ART/ARTH courses not previously used.
@@ -578,10 +630,10 @@ outdoor-recreation-management-bs (Outdoor Recreation Management, B.S.): 122 -> 1
   before: Spring 2027: ENGL 1010, MAT 1010, REC 1527, REC 1535, REC 2200, American Institutions / Fall 2027: ENGL 2010, REC 1500, REC 2400, STAT 1040, Biology, Social/Behavioral Science / Spring 2028: REC 3300, Directed Elective, Directed Elective, Directed Elective, Directed Elective, Directed Elective / Fall 2028: REC 2600, REC 4800, ZOOL 2320, Directed Elective, Personal, Professional and Civic Growth, Physical Science / Spring 2029: REC 1600, REC 2700, REC 3100, ZOOL 2420, Complete one of the following:, Fine Arts, Humanities / Fall 2029: EXSC 2700G, EXSC 3750, REC 1542, REC 3200, REC 4200R, REC 4400 / Spring 2030: EXSC 4300, REC 3400, REC 3850G, REC 4810R / Fall 2030: REC 3500, Choose 6 credits, Choose 6 credits / Spring 2031: REC 4950
   after : Spring 2027: ENGL 1010, MAT 1010, REC 1527, REC 1535, REC 2200, American Institutions / Fall 2027: ENGL 2010, REC 1500, REC 2400, STAT 1040, Biology, Social/Behavioral Science / Spring 2028: REC 3300, Directed Elective, Directed Elective, Directed Elective, Directed Elective, Directed Elective / Fall 2028: REC 2600, REC 4800, ZOOL 1090, Directed Elective, Personal, Professional and Civic Growth, Physical Science / Spring 2029: EXSC 4300, REC 1600, REC 2700, REC 3100, Complete one of the following:, Fine Arts, Humanities / Fall 2029: EXSC 3750, REC 1542, REC 3200, REC 3500, REC 4200R, REC 4400 / Spring 2030: REC 3400, REC 3850G, REC 4810R, REC 4950 / Fall 2030: Choose 6 credits, Choose 6 credits, Electives
 
-physical-education-teacher-bs (Physical Education Teacher Education, B.S.): 131 -> 124 credits, graduates Spring 2031 (same)
-  gone: ZOOL 2325, REC 2200, ZOOL 2320   new: nothing
+physical-education-teacher-bs (Physical Education Teacher Education, B.S.): 131 -> 128 credits, graduates Spring 2031 (same)
+  gone: REC 2200   new: nothing
   before: Spring 2027: EDSC 1010, ENGL 1010, EXSC 1097, PETE 2140, Biology, Fine Arts / Fall 2027: ENGL 2010, NUTR 1020, PETE 2500, PETE 2700, ZOOL 2325, Humanities / Spring 2028: PETE 2120, REC 2200, ZOOL 1090, ZOOL 2320, Personal, Professional, and Civic Growth, Social/Behavioral Science / Fall 2028: EDSP 3400G, HLSC 1200, MAT 1010, PETE 2240, Physical Science / Spring 2029: PETE 2340, Additional 3 credits of any courses, American Institutions, Quantitative Literacy / Fall 2029: EXSC 3500, EXSC 3550, EXSC 3700, EXSC 3705, EXSC 3750, PETE 3100 / Spring 2030: EDSC 3000, EDSC 3250G, EDSC 4200, PETE 3450, PETE 4200, PETE 4400 / Fall 2030: EDSC 4440, EDSC 4450G, EDSC 4550G, PETE 4250 / Spring 2031: EDSC 4250, EDSC 4850, EDSC 4990, PETE 4900
-  after : Spring 2027: EDSC 1010, ENGL 1010, EXSC 1097, PETE 2140, Biology, Fine Arts / Fall 2027: ENGL 2010, NUTR 1020, PETE 2500, PETE 2700, Humanities / Spring 2028: HLSC 1200, PETE 2120, ZOOL 1090, Personal, Professional, and Civic Growth, Physical Science, Social/Behavioral Science / Fall 2028: EDSP 3400G, MAT 1010, PETE 2240, Additional 3 credits of any courses, American Institutions / Spring 2029: PETE 2340, Quantitative Literacy / Fall 2029: EXSC 3500, EXSC 3550, EXSC 3700, EXSC 3705, EXSC 3750, PETE 3100 / Spring 2030: EDSC 3000, EDSC 3250G, EDSC 4200, PETE 3450, PETE 4200, PETE 4400 / Fall 2030: EDSC 4440, EDSC 4450G, EDSC 4550G, PETE 4250 / Spring 2031: EDSC 4250, EDSC 4850, EDSC 4990, PETE 4900
+  after : Spring 2027: EDSC 1010, ENGL 1010, EXSC 1097, PETE 2140, Biology, Fine Arts / Fall 2027: ENGL 2010, NUTR 1020, PETE 2500, PETE 2700, ZOOL 2325, Humanities / Spring 2028: PETE 2120, ZOOL 1090, ZOOL 2320, Personal, Professional, and Civic Growth, Physical Science, Social/Behavioral Science / Fall 2028: EDSP 3400G, HLSC 1200, MAT 1010, PETE 2240, American Institutions / Spring 2029: PETE 2340, Additional 3 credits of any courses, Quantitative Literacy / Fall 2029: EXSC 3500, EXSC 3550, EXSC 3700, EXSC 3705, EXSC 3750, PETE 3100 / Spring 2030: EDSC 3000, EDSC 3250G, EDSC 4200, PETE 3450, PETE 4200, PETE 4400 / Fall 2030: EDSC 4440, EDSC 4450G, EDSC 4550G, PETE 4250 / Spring 2031: EDSC 4250, EDSC 4850, EDSC 4990, PETE 4900
 
 software-development-bas (Software Development, B.A.S.): 131 -> 125 credits, graduates Spring 2031 (same)
   gone: ECE 2700, ECE 3730   new: nothing
@@ -651,7 +703,7 @@ technology-management-bs (Technology Management, B.S.): 120 -> 120 credits, grad
 2025-2026/exercise-science-outdoor-recreation-management-emphasis-bs (Exercise Science and Outdoor Recreation - Outdoor Recreation Management Emphasis, B.S.): 138 -> 135 credits, graduates Spring 2031 (same)
   gone: PETE 2700, EXSC 4950   new: REC 4950
   before: Spring 2027: ENGL 1010, MAT 1010, REC 1527, REC 1535, REC 2200, ZOOL 2325, Social/Behavioral Science / Fall 2027: BIOL 1010, ENGL 2010, MATH 1050, REC 2400, REC Elective / Spring 2028: REC 2700, ZOOL 1090, ZOOL 2320, American Institutions Distribution, Personal, Professional, and Civic Growth, Physical Science / Fall 2028: PETE 2700, REC 2600, REC 3300, ZOOL 2420, Fine Arts, Humanities / Spring 2029: EXSC 2500, EXSC 3550, REC 1600, REC 3100, REC 4200R, ZOOL 2425, Complete one of the following: / Fall 2029: EXSC 3270, EXSC 3750, EXSC 4300, REC 1500, REC 3200, REC 3500 / Spring 2030: REC 1542, REC 3400, REC 4800, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher / Fall 2030: EXSC 4950, REC 4400, REC 4810R, Any 1000-level course(s) or higher / Spring 2031: Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Choose 6 credits, Choose 6 credits
-  after : Spring 2027: ENGL 1010, MAT 1010, REC 1527, REC 1535, REC 2200, Social/Behavioral Science / Fall 2027: BIOL 1010, ENGL 2010, MATH 1050, REC 2400, REC Elective / Spring 2028: REC 2700, REC 3100, ZOOL 1090, American Institutions Distribution, Personal, Professional, and Civic Growth, Physical Science / Fall 2028: EXSC 2500, REC 2600, REC 3300, Complete one of the following:, Fine Arts, Humanities / Spring 2029: EXSC 3550, EXSC 4300, REC 1600, REC 4800, ZOOL 2320, ZOOL 2325, ZOOL 2420, ZOOL 2425 / Fall 2029: EXSC 3270, EXSC 3750, REC 1500, REC 3200, REC 3500, REC 4200R / Spring 2030: REC 1542, REC 3400, REC 4810R, REC 4950 / Fall 2030: REC 4400, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher / Spring 2031: Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Choose 6 credits, Choose 6 credits
+  after : Spring 2027: ENGL 1010, MAT 1010, REC 1527, REC 1535, REC 2200, Social/Behavioral Science / Fall 2027: BIOL 1010, ENGL 2010, MATH 1050, REC 2400, REC Elective / Spring 2028: REC 2700, REC 3100, ZOOL 1090, American Institutions Distribution, Personal, Professional, and Civic Growth, Physical Science / Fall 2028: REC 2600, REC 3300, ZOOL 2320, Complete one of the following:, Fine Arts, Humanities / Spring 2029: EXSC 2500, EXSC 3550, EXSC 4300, REC 1600, REC 4800, ZOOL 2325, ZOOL 2420, ZOOL 2425 / Fall 2029: EXSC 3270, EXSC 3750, REC 1500, REC 3200, REC 3500, REC 4200R / Spring 2030: REC 1542, REC 3400, REC 4810R, REC 4950 / Fall 2030: REC 4400, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Any 1000-level course(s) or higher / Spring 2031: Any 1000-level course(s) or higher, Any 1000-level course(s) or higher, Choose 6 credits, Choose 6 credits
 
 2025-2026/horticulture-minor (Horticulture, Minor): 29 -> 23 credits, graduates Fall 2028 -> Fall 2027
   gone: BOT 2100, BOT 2050   new: nothing
@@ -698,10 +750,10 @@ technology-management-bs (Technology Management, B.S.): 120 -> 120 credits, grad
   before: Spring 2027: CJ 1010, HIST 1700, HIST 2700, NSS 2010, Choose 9 credits / Fall 2027: NSS 3010R, NSS 4600, NSS 4750R, Choose 9 credits, Choose 9 credits
   after : Spring 2027: CJ 1010, NSS 2010, Choose 9 credits, Choose 9 credits, Choose 9 credits / Fall 2027: NSS 3010R, NSS 4600, NSS 4750R
 
-2025-2026/physical-education-teacher-bs (Physical Education Teacher Education, B.S.): 131 -> 124 credits, graduates Spring 2031 (same)
-  gone: ZOOL 2325, REC 2200, ZOOL 2320   new: nothing
+2025-2026/physical-education-teacher-bs (Physical Education Teacher Education, B.S.): 131 -> 128 credits, graduates Spring 2031 (same)
+  gone: REC 2200   new: nothing
   before: Spring 2027: EDSC 1010, ENGL 1010, EXSC 1097, PETE 2140, Biology, Fine Arts / Fall 2027: ENGL 2010, NUTR 1020, PETE 2500, PETE 2700, ZOOL 2325, Humanities / Spring 2028: PETE 2120, REC 2200, ZOOL 1090, ZOOL 2320, Personal, Professional, and Civic Growth, Social/Behavioral Science / Fall 2028: EDSP 3400G, HLSC 1200, MAT 1010, PETE 2240, Physical Science / Spring 2029: PETE 2340, Additional 3 credits of any courses, American Institutions, Quantitative Literacy / Fall 2029: EXSC 3500, EXSC 3550, EXSC 3700, EXSC 3705, EXSC 3750, PETE 3100 / Spring 2030: EDSC 3000, EDSC 3250G, EDSC 4200, PETE 3450, PETE 4200, PETE 4400 / Fall 2030: EDSC 4440, EDSC 4450G, EDSC 4550G, PETE 4250 / Spring 2031: EDSC 4250, EDSC 4850, EDSC 4990, PETE 4900
-  after : Spring 2027: EDSC 1010, ENGL 1010, EXSC 1097, PETE 2140, Biology, Fine Arts / Fall 2027: ENGL 2010, NUTR 1020, PETE 2500, PETE 2700, Humanities / Spring 2028: HLSC 1200, PETE 2120, ZOOL 1090, Personal, Professional, and Civic Growth, Physical Science, Social/Behavioral Science / Fall 2028: EDSP 3400G, MAT 1010, PETE 2240, Additional 3 credits of any courses, American Institutions / Spring 2029: PETE 2340, Quantitative Literacy / Fall 2029: EXSC 3500, EXSC 3550, EXSC 3700, EXSC 3705, EXSC 3750, PETE 3100 / Spring 2030: EDSC 3000, EDSC 3250G, EDSC 4200, PETE 3450, PETE 4200, PETE 4400 / Fall 2030: EDSC 4440, EDSC 4450G, EDSC 4550G, PETE 4250 / Spring 2031: EDSC 4250, EDSC 4850, EDSC 4990, PETE 4900
+  after : Spring 2027: EDSC 1010, ENGL 1010, EXSC 1097, PETE 2140, Biology, Fine Arts / Fall 2027: ENGL 2010, NUTR 1020, PETE 2500, PETE 2700, ZOOL 2325, Humanities / Spring 2028: PETE 2120, ZOOL 1090, ZOOL 2320, Personal, Professional, and Civic Growth, Physical Science, Social/Behavioral Science / Fall 2028: EDSP 3400G, HLSC 1200, MAT 1010, PETE 2240, American Institutions / Spring 2029: PETE 2340, Additional 3 credits of any courses, Quantitative Literacy / Fall 2029: EXSC 3500, EXSC 3550, EXSC 3700, EXSC 3705, EXSC 3750, PETE 3100 / Spring 2030: EDSC 3000, EDSC 3250G, EDSC 4200, PETE 3450, PETE 4200, PETE 4400 / Fall 2030: EDSC 4440, EDSC 4450G, EDSC 4550G, PETE 4250 / Spring 2031: EDSC 4250, EDSC 4850, EDSC 4990, PETE 4900
 
 2025-2026/software-development-bas (Software Development, B.A.S.): 131 -> 125 credits, graduates Spring 2031 (same)
   gone: ECE 2700, ECE 3730   new: nothing
@@ -753,7 +805,6 @@ precoreq-ORDER 9 -> 3, prereq-ORDER 3 -> 3, prereq-outside-assumed 471 -> 433, p
 325 rows are new and about 470 are gone. The random parts (which minor is added, which class is moved) are drawn from the plan, so a changed plan draws others. Non-random new rows, all in programs of section 3 or with a changed reading:
 - Graphic design: ART 1110/1400/1420 readings now name classes that sit in an "ART/ARTH Elective" choice box; the old reading asked for DWDD/DGM classes instead and hid it. The planner does not order classes by what is inside a choice box (existing limit).
 - Surveying, EGDT 2600, EXSC 2500, CS 1410, MGMT 2340, MATH 1050: the class is in a choice or an A-or-B box that the planner may put later or leave to the student (existing limit, same kind of row as before in the same programs).
-- Physical education, EXSC 3750: "ZOOL 1090 or ZOOL 2320 and ZOOL 2325" (prerequisite or concurrent) is unclear and left; ZOOL 2320/2325 used to be in the plan only because EXSC 3500 was misread as needing them.
 - "Needed first not needed" 41 -> 41.
 - The one new ORDER row: Exercise Science and Outdoor Recreation, Outdoor Recreation Management 25-26, with a random minor under a lowered credit cap with locks: a different random minor than before.
 Minors: needed-first listed too many 38518 -> 34487. Too few 10213 -> about 10260: per minor it moves by 1-16 as the majors' plans change, and Exercise Science minor 14 -> 39 and 15 -> 36 because CHEM 1110 (missing before too) was masked by a wrong extra class in a count comparison. "Adding it costs more" 2 pairs: the old code gives the same numbers (12 and 15 credits); the random sample did not hold them before.
