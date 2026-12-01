@@ -20,22 +20,21 @@ export function earnedCredits(groups) {
   if (rows.some((r) => !(Number(r.credits) >= 0) || r.credits == null)) return null;
   return Math.round(rows.reduce((a, r) => a + Number(r.credits), 0) * 2) / 2;
 }
-// What the Schedule says about registering, or null when UVU has posted no dates for the term.
-//   earned: credits finished (classes in progress not counted: UVU says "credit hours earned")
-//   known:  whether the student's credits are known (an audit was read); without, the days' whole range is said
+// What the Schedule says about registering, or null when UVU's days for the term aren't known.
+//   earned: the app's count of finished credits · known: whether there is one (an audit was read)
 //   today:  "2026-12-01"
-// -> { text, until } (until = the last day to add a class without permission)
+// The count can be short (a class the app wasn't told about) and a day read too late costs seats, so it is never said
+// as the student's day: "With 64 credits: …", with every earlier day beside it, until anyone may register.
 export function registration(term, { earned = 0, known = false, today }) {
-  if (!term?.priority?.length) return null;
+  if (!term?.priority?.length || !term.openEnds) return null;
   const bands = term.priority, first = bands[0].date, last = bands[bands.length - 1].date;
   const until = term.openEnds;
   if (today > until) return { text: `Registration closed ${dayLabel(until)}`, until };
-  const mine = known ? registerDay(term, earned) : null;
-  // (7 a.m.: on the day itself it says the time, the day after it is simply open)
-  const from = mine ? mine.date : last;
-  if (today > from) return { text: `Registration open until ${dayLabel(until)}`, until };
-  if (mine) return { text: `Register from ${dayLabel(mine.date)}, 7 am (${mine.min ? `${mine.min}+ credits earned` : 'under 15 credits earned'}; you have ${earned})`, until };
-  return { text: `Registration opens ${dayLabel(first)} – ${dayLabel(last)}, by credits earned`, until };
+  if (today > last) return { text: `Registration open until ${dayLabel(until)}`, until };
+  const i = known ? bands.indexOf(registerDay(term, earned)) : -1;
+  if (i < 0) return { text: `Registration opens ${dayLabel(first)} – ${dayLabel(last)}, by credits earned`, until };
+  const earlier = bands.slice(0, i).reverse().map((b) => `${b.min}+ ${dayLabel(b.date).slice(4)}`);
+  return { text: [`With ${earned} credits: ${dayLabel(bands[i].date)}, 7 am`, ...earlier].join(' · '), until };
 }
 
 // ---------- calendar file ----------

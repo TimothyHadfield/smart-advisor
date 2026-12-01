@@ -2437,7 +2437,9 @@ function regLine(code) {
     if (earned == null && !courseCat.ready) loadCourses().then(renderSchedIfOpen);
   }
   const r = registration(d, { earned: earned ?? 0, known: earned != null, today: isoToday() });
-  return r ? `<li class="src sc-reg">${esc(r.text)} · ${linkHTML(sourceLink('url', { url: d.url, label: 'UVU dates' }))}</li>` : '';
+  // no days for this semester: only the link
+  if (!r) return `<li class="src sc-reg">${linkHTML(sourceLink('dates', { term: d }))}</li>`;
+  return `<li class="src sc-reg">${esc(r.text)} · ${linkHTML(sourceLink('dates', { term: d }), 'Confirm')}</li>`;
 }
 // the schedule on screen as calendar events; none when UVU's dates for the semester aren't known
 const schedSecs = () => (sched.list[sched.idx]?.picks || []).flatMap((o) => o?.secs || []);

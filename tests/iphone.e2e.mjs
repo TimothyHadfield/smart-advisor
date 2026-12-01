@@ -65,12 +65,17 @@ function fits(p, { scrollY = true } = {}) {
       if (!vis(el) || el.closest('#boxes')) continue; // flowchart boxes scale with the zoom
       if (el.matches('.gt, a.src, a.adv, .src a, .uvuchart a, .noaud button, .sum a, a.rt, #gloss a')) continue;
       const own = (x, y) => { const h = document.elementFromPoint(x, y); return h && (h === el || el.contains(h) || (el.closest('label') && el.closest('label').contains(h))); };
+      // half scrolled under the class sheet's buttons: measured scrolled clear of them, then put back
+      const bar = el.closest('#clsFacts') && document.querySelector('#clsDlg form > .row').getBoundingClientRect().top;
+      const under = bar && el.getBoundingClientRect().bottom > bar, box = under && el.closest('#clsFacts'), at = [];
+      if (under) { for (let e = box; e; e = e.parentElement) at.push([e, e.scrollTop]); el.scrollIntoView({ block: 'center' }); }
+      const back = () => { for (const [e, t] of at) e.scrollTop = t; };
       const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      if (!own(cx, cy)) continue; // covered
-      if (el.closest('#clsFacts') && r.bottom > document.querySelector('#clsDlg form > .row').getBoundingClientRect().top) continue; // half scrolled under the sheet's buttons
+      if (!own(cx, cy)) { back(); continue; } // covered
       let u = 0, d = 0, l = 0, rt = 0;
       while (u < 30 && own(cx, cy - u - 1)) u++; while (d < 30 && own(cx, cy + d + 1)) d++;
       while (l < 30 && own(cx - l - 1, cy)) l++; while (rt < 30 && own(cx + rt + 1, cy)) rt++;
+      back();
       if (u + d + 1 < 39 || l + rt + 1 < 39) small.push(`${el.id || el.className || el.tagName} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 14)}" ${l + rt + 1}x${u + d + 1}`);
       if (el.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]), select') && parseFloat(getComputedStyle(el).fontSize) < 16) inp.push(el.id || el.className);
     }

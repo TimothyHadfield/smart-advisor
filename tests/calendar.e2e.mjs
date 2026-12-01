@@ -49,6 +49,7 @@ async function openSched(p) {
 const SHOTS = process.env.SHOTS;
 const shot = (p, n) => (SHOTS ? p.screenshot({ path: `${SHOTS}/${n}.png` }) : null);
 const reg = (p) => p.$eval('#scList li.sc-reg', (e) => e.innerText);
+const lines = (p) => p.$eval('#scList li.sc-reg', (e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight) - .2));
 const save = async (p) => { const [d] = await Promise.all([p.waitForEvent('download'), p.click('#scCal')]); return { name: d.suggestedFilename(), text: readFileSync(await d.path(), 'utf8') }; };
 const bar = (p) => p.$eval('.sc-bar', (b) => [...b.children].filter((c) => c.offsetWidth).map((c) => { const r = c.getBoundingClientRect(); return [r.left, r.right]; }));
 
@@ -58,7 +59,9 @@ for (const desktop of [false, true]) test(`${desktop ? 'laptop' : 'phone'}: regi
   await p.click('#scTerms button[data-term="202720"]');
   await p.waitForSelector('#scWeek .wk-b');
   // 4 + 4 + 3 + 4 + 4 + ECE 1000 finished; MATH 2210 and ECE 2250 in progress don't count
-  assert.match(await reg(p), /^Register from Mon Oct 26, 7 am \(15\+ credits earned; you have 2\d(\.5)?\)/);
+  // (never one day as fact: every earlier day is there for a student with more credits than the app counted)
+  assert.match((await reg(p)).replace(/\s+/g, ' '), /^With 2\d(\.5)? credits: Mon Oct 26, 7 am · 30\+ Oct 23 · 60\+ Oct 22 · 80\+ Oct 21 · 100\+ Oct 20 · 110\+ Oct 19 · Confirm ↗$/);
+  assert.ok(await lines(p) <= 2, 'one line or two');
   assert.equal(await p.$eval('#scList li.sc-reg a', (a) => a.href), 'https://www.uvu.edu/schedule/spring/');
   const r = await p.$eval('#scList li.sc-reg', (e) => { const b = e.getBoundingClientRect(); return [b.top, b.bottom, innerHeight]; });
   assert.ok(r[1] <= r[2], 'seen without scrolling');
@@ -92,6 +95,18 @@ for (const desktop of [false, true]) test(`${desktop ? 'laptop' : 'phone'}: regi
   assert.deepEqual(p.errors, []);
   await p.context().close();
 });
+test('the fewest credits, so the most days, on a phone: still two lines', async () => {
+  const s = structuredClone(SAVED);
+  s.done[EE] = ['ENGL 1010', 'MATH 2210', 'ECE 2250'];
+  const p = await page(s);
+  await openSched(p);
+  await p.click('#scTerms button[data-term="202720"]');
+  await p.waitForSelector('#scWeek .wk-b');
+  assert.match(await reg(p), /^With [34] credits: Tue Oct 27, 7 am · 15\+ Oct 26 .*110\+ Oct 19/);
+  await shot(p, 'cal-few-phone');
+  assert.ok(await lines(p) <= 2, String(await lines(p)));
+  await p.context().close();
+});
 test('no audit: the whole range of days, nobody\'s credits; in Explore too', async () => {
   const p = await page(NO_AUDIT);
   await openSched(p);
@@ -106,17 +121,18 @@ test('no audit: the whole range of days, nobody\'s credits; in Explore too', asy
   await openSched(q);
   await q.click('#scTerms button[data-term="202720"]');
   await q.waitForSelector('#scList li.sc-reg');
-  assert.doesNotMatch(await reg(q), /you have/);
+  assert.match(await reg(q), /^Registration opens Mon Oct 19 – Tue Oct 27, by credits earned/);
   await q.context().close();
 });
-test('UVU\'s dates missing: no line, no file', async () => {
+test('UVU\'s dates missing: only the link, no file', async () => {
   const p = await page(SAVED);
   await p.route(/uvu-dates\.json/, (r) => r.abort());
   await p.reload();
   await openSched(p);
   await p.click('#scTerms button[data-term="202720"]');
   await p.waitForSelector('#scWeek .wk-b');
-  assert.equal(await p.$('#scList li.sc-reg'), null);
+  assert.equal((await reg(p)).trim(), 'UVU dates ↗');
+  assert.equal(await p.$eval('#scList li.sc-reg a', (a) => a.href), 'https://www.uvu.edu/schedule/');
   assert.equal(await p.$eval('#scCal', (b) => b.disabled), true);
   await p.context().close();
 });

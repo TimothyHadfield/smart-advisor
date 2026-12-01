@@ -93,12 +93,17 @@ test('registration day: UVU\'s credit bands, each edge', () => {
   assert.deepEqual([0, 14.5, 15, 29.5, 30, 60, 80, 100, 109.5, 110, 150].map(day),
     ['2027-02-17', '2027-02-17', '2027-02-16', '2027-02-16', '2027-02-12', '2027-02-11', '2027-02-10', '2027-02-09', '2027-02-09', '2027-02-08', '2027-02-08']);
   const say = (o) => registration(SUMMER, o).text;
-  assert.equal(say({ earned: 64, known: true, today: '2026-12-01' }), 'Register from Thu Feb 11, 7 am (60+ credits earned; you have 64)');
-  assert.equal(say({ earned: 3, known: true, today: '2026-12-01' }), 'Register from Wed Feb 17, 7 am (under 15 credits earned; you have 3)');
+  // the app's count can be short (classes it wasn't told about): the count's day is only ever "with N credits", with every
+  // earlier day beside it, and never "open" before everyone may register
+  const at64 = 'With 64 credits: Thu Feb 11, 7 am · 80+ Feb 10 · 100+ Feb 9 · 110+ Feb 8';
+  for (const today of ['2026-12-01', '2027-02-11', '2027-02-12', '2027-02-17']) assert.equal(say({ earned: 64, known: true, today }), at64, today);
+  assert.equal(say({ earned: 3, known: true, today: '2026-12-01' }), 'With 3 credits: Wed Feb 17, 7 am · 15+ Feb 16 · 30+ Feb 12 · 60+ Feb 11 · 80+ Feb 10 · 100+ Feb 9 · 110+ Feb 8');
+  assert.equal(say({ earned: 120, known: true, today: '2026-12-01' }), 'With 120 credits: Mon Feb 8, 7 am');
   assert.equal(say({ today: '2026-12-01' }), 'Registration opens Mon Feb 8 – Wed Feb 17, by credits earned');
-  assert.equal(say({ earned: 64, known: true, today: '2027-02-11' }), 'Register from Thu Feb 11, 7 am (60+ credits earned; you have 64)');
-  assert.equal(say({ earned: 64, known: true, today: '2027-02-12' }), 'Registration open until Mon May 17');
+  for (const known of [true, false]) assert.equal(say({ earned: 64, known, today: '2027-02-18' }), 'Registration open until Mon May 17');
   assert.equal(say({ today: '2027-05-18' }), 'Registration closed Mon May 17');
+  // an entry without its days says nothing
+  assert.equal(registration({ url: 'x', priority: [{ min: 0, date: '2027-02-17' }] }, { today: '2026-12-01' }), null);
   assert.equal(registration(undefined, { today: '2026-12-01' }), null);
   for (const t of Object.values(DATES)) {
     assert.ok(t.priority.every((b, i, l) => !i || (b.min < l[i - 1].min && b.date > l[i - 1].date)));
