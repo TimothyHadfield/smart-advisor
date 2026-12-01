@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import * as F from '../scripts/fetch-program.mjs';
-import { READINGS, LEFT, expr, readingFor } from '../scripts/lib/readings.mjs';
+import { READINGS, LEFT, expr, stored, readingFor } from '../scripts/lib/readings.mjs';
 import { slice, outsideCodes } from '../scripts/build-prereq-courses.mjs';
 import * as P from '../js/planner.js';
 import { combinePrograms } from '../js/programs.js';
@@ -50,6 +50,21 @@ for (const [shape, code, enough, short] of SHAPES) test(`read by hand: ${shape} 
   assert.equal(met(c.prereqs, W(short)), false, 'short');
 });
 
+// The planner counts classes outside the program as met: a pair it doesn't have must not free the one it has.
+for (const [code, inside, missing] of [['INFO 3430', 'INFO 2410, INFO 2420, IM 2600, MKTG 2200G', 'IM 2600, MKTG 2200G'], ['FSCI 3600', 'ZOOL 1090', ''],
+  ['MECH 3500', 'MECH 2550, MECH 2555', 'MECH 2550'], ['SURV 3210', 'EGDT 1400, SURV 1220, MATH 1060', 'EGDT 1400, SURV 1220'], ['PSY 3430', 'PSY 2710, ENGL 2010', 'ENGL 2010']])
+  test(`a pair outside the program doesn't free ${code}`, () => {
+    const e = parse(code).prereqs;
+    assert.equal(P.evalReq(e, new Set(W(missing)), (c) => W(inside).includes(c)), false);
+    assert.equal(P.evalReq(e, new Set(W(inside)), (c) => W(inside).includes(c)), true);
+  });
+test('the stored form means the same as the reading, for every set of classes', () => {
+  for (const s of READINGS.flatMap((r) => [r.read, ...(r.byMajor || []).map((m) => m.read)])) {
+    const e = expr(s), f = stored(s), k = [...new Set(P.codesOf(e))];
+    for (let m = 0; m < 2 ** k.length; m++) { const h = k.filter((_, i) => m >> i & 1); assert.equal(met(e, h), met(f, h), s); }
+  }
+});
+
 // ----- sentences with a major condition: [course, field, program name, exact reading] -----
 const exsc = 'ZOOL 2320 & ZOOL 2325 & (MATH 1050 | MATH 1055)';
 const MAJORS = [
@@ -81,7 +96,7 @@ const MAJORS = [
 ];
 for (const [code, field, name, want] of MAJORS) test(`major condition: ${code} ${field} for ${name}`, () => {
   const c = courseFor(code, name);
-  assert.deepEqual(c[field] ?? null, expr(want));
+  assert.deepEqual(c[field] ?? null, stored(want));
   assert.equal(c.byMajor, undefined);
 });
 
@@ -111,8 +126,8 @@ for (const r of READINGS) test(`the catalog still says what the reading of ${r.c
   const hits = [cur[r.course], old[r.course]].filter((c) => c?.[t] === r.text);
   assert.ok(hits.length, `sentence changed: now "${cur[r.course]?.[t]}" / "${old[r.course]?.[t]}". Read it again in scripts/lib/readings.mjs`);
   for (const c of hits) {
-    assert.deepEqual(c[r.field] ?? null, expr(r.read));
-    assert.deepEqual((c.byMajor || []).filter((m) => m.field === r.field), (r.byMajor || []).map((m) => ({ field: r.field, majors: m.majors, read: expr(m.read) })));
+    assert.deepEqual(c[r.field] ?? null, stored(r.read));
+    assert.deepEqual((c.byMajor || []).filter((m) => m.field === r.field), (r.byMajor || []).map((m) => ({ field: r.field, majors: m.majors, read: stored(m.read) })));
   }
   // nothing invented: every class of the reading is in the sentence (a bare "1610" follows its subject)
   for (const k of [r.read, ...(r.byMajor || []).map((m) => m.read)].flatMap((s) => P.codesOf(expr(s)))) assert.ok(r.text.includes(k.split(' ')[1]), k);
@@ -130,7 +145,7 @@ test('every program file carries the readings', () => {
       const r = c && readingFor(code, field, c);
       if (!r) continue;
       n++;
-      assert.deepEqual(c[field] ?? null, expr(r.read), `${d}${f} ${code}`);
+      assert.deepEqual(c[field] ?? null, stored(r.read), `${d}${f} ${code}`);
       assert.equal((c.byMajor || []).filter((m) => m.field === field).length, (r.byMajor || []).length, `${d}${f} ${code}`);
     }
   }

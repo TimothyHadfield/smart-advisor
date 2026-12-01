@@ -1196,12 +1196,18 @@
    "credits": 3,
    "prereqText": "MATH 1050 or MATH 1055 or ( EGDT 1600 and 1610 )",
    "prereqs": {
-    "or": [
-     "MATH 1050",
-     "MATH 1055",
+    "and": [
      {
-      "and": [
-       "EGDT 1600",
+      "or": [
+       "MATH 1050",
+       "MATH 1055",
+       "EGDT 1600"
+      ]
+     },
+     {
+      "or": [
+       "MATH 1050",
+       "MATH 1055",
        "EGDT 1610"
       ]
      }
@@ -1436,12 +1442,13 @@
      {
       "or": [
        "MATH 1060",
-       {
-        "and": [
-         "EGDT 1600",
-         "EGDT 1610"
-        ]
-       }
+       "EGDT 1600"
+      ]
+     },
+     {
+      "or": [
+       "MATH 1060",
+       "EGDT 1610"
       ]
      }
     ]

@@ -925,16 +925,28 @@
    ],
    "precoreqText": "MECH 2200 and MECH 2205 or AET 2110 and AET 2115",
    "precoreqs": {
-    "or": [
+    "and": [
      {
-      "and": [
+      "or": [
        "MECH 2200",
-       "MECH 2205"
+       "AET 2110"
       ]
      },
      {
-      "and": [
-       "AET 2110",
+      "or": [
+       "MECH 2200",
+       "AET 2115"
+      ]
+     },
+     {
+      "or": [
+       "MECH 2205",
+       "AET 2110"
+      ]
+     },
+     {
+      "or": [
+       "MECH 2205",
        "AET 2115"
       ]
      }
@@ -952,16 +964,28 @@
    ],
    "precoreqText": "MECH 2200 and MECH 2205 or AET 2110 and AET 2115",
    "precoreqs": {
-    "or": [
+    "and": [
      {
-      "and": [
+      "or": [
        "MECH 2200",
-       "MECH 2205"
+       "AET 2110"
       ]
      },
      {
-      "and": [
-       "AET 2110",
+      "or": [
+       "MECH 2200",
+       "AET 2115"
+      ]
+     },
+     {
+      "or": [
+       "MECH 2205",
+       "AET 2110"
+      ]
+     },
+     {
+      "or": [
+       "MECH 2205",
        "AET 2115"
       ]
      }
@@ -1240,16 +1264,28 @@
    "credits": 2,
    "prereqText": "AET 2250 and AET 2255 , or MECH 2550 and MECH 2555 , University Advanced Standing. It is also recommended that students in the AET program take AET 2270 and AET 2275",
    "prereqs": {
-    "or": [
+    "and": [
      {
-      "and": [
+      "or": [
        "AET 2250",
-       "AET 2255"
+       "MECH 2550"
       ]
      },
      {
-      "and": [
-       "MECH 2550",
+      "or": [
+       "AET 2250",
+       "MECH 2555"
+      ]
+     },
+     {
+      "or": [
+       "AET 2255",
+       "MECH 2550"
+      ]
+     },
+     {
+      "or": [
+       "AET 2255",
        "MECH 2555"
       ]
      }
@@ -1271,16 +1307,28 @@
    "credits": 1,
    "prereqText": "AET 2250 and AET 2255 , or MECH 2550 and MECH 2555 , University Advanced Standing. It is also recommended that students in the AET program take AET 2270 and AET 2275",
    "prereqs": {
-    "or": [
+    "and": [
      {
-      "and": [
+      "or": [
        "AET 2250",
-       "AET 2255"
+       "MECH 2550"
       ]
      },
      {
-      "and": [
-       "MECH 2550",
+      "or": [
+       "AET 2250",
+       "MECH 2555"
+      ]
+     },
+     {
+      "or": [
+       "AET 2255",
+       "MECH 2550"
+      ]
+     },
+     {
+      "or": [
+       "AET 2255",
        "MECH 2555"
       ]
      }

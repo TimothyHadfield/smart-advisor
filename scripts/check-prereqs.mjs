@@ -66,7 +66,8 @@ export function checkAll({ raw = false } = {}) {
       // (b) prereq text names a course, nothing parsed
       for (const [k, c] of Object.entries(program.courses)) {
         const named = codesInText(adviceFree(c.prereqText)).filter((x) => x !== k);
-        const parsed = [...codesOf(c.prereqs), ...codesOf(c.precoreqs)];
+        // a reading for some majors only (byMajor) is a reading too
+        const parsed = [...codesOf(c.prereqs), ...codesOf(c.precoreqs), ...(c.byMajor || []).flatMap((m) => codesOf(m.read))];
         if (named.length && !parsed.length && !out.b.has(k)) out.b.set(k, `${k}: ${c.prereqText}`);
       }
       // (c) a box with no line into it whose prereq text names a class of the same chart

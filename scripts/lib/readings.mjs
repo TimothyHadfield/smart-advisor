@@ -30,6 +30,23 @@ export function expr(s) {
   return t.length ? list() : null;
 }
 
+// The same requirement with every "or" holding single classes: (A & B) | C -> (A | C) & (B | C). The planner counts a
+// class outside the program as met, so a pair the program doesn't have ("IM 2600 and IM 2800") would meet the "or"
+// by itself and free the class of the pair the program does have. One class an alternative, it can't.
+export function flat(e) {
+  if (!e || typeof e === 'string') return e;
+  const clauses = (x) => (typeof x === 'string' ? [[x]] : x.and ? x.and.flatMap(clauses)
+    : x.or.map(clauses).reduce((a, b) => a.flatMap((p) => b.map((q) => [...new Set([...p, ...q])]))));
+  if (!e.or ? !e.and.some((x) => x.or?.some((y) => y.and)) : !e.or.some((x) => x.and)) return e;
+  const all = clauses(e);
+  // a clause that holds another one whole says nothing new
+  const kept = all.filter((c, i) => !all.some((d, j) => j !== i && d.every((k) => c.includes(k)) && (d.length < c.length || j < i)));
+  const out = kept.map((c) => (c.length === 1 ? c[0] : { or: c }));
+  return out.length === 1 ? out[0] : { and: out };
+}
+// a reading as it is stored
+export const stored = (s) => flat(expr(s));
+
 // the majors as their program names start
 const CS = ['Computer Science'], SE = ['Software Engineering'], CE = ['Computer Engineering'];
 const DGM = ['Animation and Game Development', 'Digital Audio', 'Digital Cinema Production', 'Digital Communication Technology', 'Web Design and Development'];
@@ -179,9 +196,9 @@ export function applyReadings(code, c, uncertainOf) {
     const r = readingFor(code, field, c);
     if (!r) continue;
     used.add(field);
-    c[field] = expr(r.read);
+    c[field] = stored(r.read);
     if (field === 'precoreqs') { const top = topLevel(c.precoreqs); if (top.length) c.preco = top; else delete c.preco; }
-    for (const m of r.byMajor || []) cases.push({ field, majors: m.majors, read: expr(m.read) });
+    for (const m of r.byMajor || []) cases.push({ field, majors: m.majors, read: stored(m.read) });
   }
   if (!used.size) return false;
   if (cases.length) c.byMajor = cases; else delete c.byMajor;

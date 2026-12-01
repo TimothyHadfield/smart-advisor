@@ -1025,16 +1025,28 @@
    ],
    "precoreqText": "MECH 2200 and MECH 2205 or AET 2110 and AET 2115",
    "precoreqs": {
-    "or": [
+    "and": [
      {
-      "and": [
+      "or": [
        "MECH 2200",
-       "MECH 2205"
+       "AET 2110"
       ]
      },
      {
-      "and": [
-       "AET 2110",
+      "or": [
+       "MECH 2200",
+       "AET 2115"
+      ]
+     },
+     {
+      "or": [
+       "MECH 2205",
+       "AET 2110"
+      ]
+     },
+     {
+      "or": [
+       "MECH 2205",
        "AET 2115"
       ]
      }
@@ -1052,16 +1064,28 @@
    ],
    "precoreqText": "MECH 2200 and MECH 2205 or AET 2110 and AET 2115",
    "precoreqs": {
-    "or": [
+    "and": [
      {
-      "and": [
+      "or": [
        "MECH 2200",
-       "MECH 2205"
+       "AET 2110"
       ]
      },
      {
-      "and": [
-       "AET 2110",
+      "or": [
+       "MECH 2200",
+       "AET 2115"
+      ]
+     },
+     {
+      "or": [
+       "MECH 2205",
+       "AET 2110"
+      ]
+     },
+     {
+      "or": [
+       "MECH 2205",
        "AET 2115"
       ]
      }
