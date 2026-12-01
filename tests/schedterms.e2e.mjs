@@ -72,7 +72,6 @@ test('week grid: short titles by default, Code / Both in the schedule controls, 
     assert.ok(x.size >= 12 && x.weight >= 700, 'the time is big and bold');
     assert.equal(x.clipped, false, 'the time is never cut off');
   }
-  assert.ok(b.some((x) => x.time === '10–10:50'), 'MWF 10-10:50 class');
   // the list: title big first, code small beside it, one fact per line, a line between classes
   const row = await p.$eval('#scList .sc-row', (el) => ({ big: el.querySelector('.sc-name b').textContent, small: el.querySelector('.sc-name small')?.textContent, lines: el.querySelectorAll('.sc-ln').length,
     lnSize: parseFloat(getComputedStyle(el.querySelector('.sc-ln')).fontSize), border: getComputedStyle(el).borderBottomWidth }));

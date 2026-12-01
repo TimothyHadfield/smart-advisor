@@ -937,7 +937,7 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 @media (pointer: coarse) { .cpv { min-height: 40px; } }
 
 /* move a class (class details -> Move) and lock a semester (the padlock in its heading) */
-.chip.plain span::after, .chip.plain::after { content: none; }
+.chip.plain span::after { content: none; }
 .chip.mv { min-height: 24px; padding: 1px 10px; margin-left: 6px; }
 .sem h3 { align-items: center; }
 .sem-lock { position: relative; flex: none; display: grid; place-items: center; width: 22px; height: 18px; margin-left: 4px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
@@ -948,7 +948,7 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .move .pick-list span { min-width: 0; color: var(--muted); font-size: 12px; }
 .move .pick-list button:disabled { cursor: default; }
 .move .pick-list button:disabled b { color: var(--muted); font-weight: 400; }
-@media (pointer: coarse) { .sem-lock::after, .chip.mv::after { content: ""; position: absolute; inset: -11px -9px; } .chip.mv { position: relative; } .move .pick-list button { min-height: 40px; } }
+@media (pointer: coarse) { .sem-lock::after { content: ""; position: absolute; top: 50%; left: -13px; right: -7px; height: 41px; transform: translateY(-50%); } .sem-go::after { top: 50%; bottom: auto; height: 41px; transform: translateY(-50%); } .cls-facts dd:has(.chip.mv) { min-height: 40px; } .move .pick-list button { min-height: 40px; } }
 .sem-heavy { position: relative; flex: none; margin-left: 6px; padding: 0; border: 0; background: none; color: var(--warn); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
 .minors .pick-list em { flex: none; margin-left: auto; color: var(--green); font-style: normal; font-size: 12px; font-weight: 600; }
 .minors .pick-list button b { width: auto; min-width: 0; flex: 1; }
@@ -957,4 +957,4 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .minors #minFx:empty { display: none; }
 .load .pick-list em { flex: none; margin-left: auto; color: var(--green); font-style: normal; font-size: 12px; font-weight: 600; }
 .load .src { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
-@media (pointer: coarse) { .sem-heavy::after { content: ""; position: absolute; inset: -12px -6px; } }
+@media (pointer: coarse) { .sem-heavy::after { content: ""; position: absolute; top: 50%; left: -3px; right: -5px; height: 41px; transform: translateY(-50%); } }

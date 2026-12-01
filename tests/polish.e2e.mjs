@@ -89,7 +89,7 @@ test('class panel: big text, short rows in order (credits, status, needs as chip
   const order = ['Credits', 'Status', 'Needs', 'Unlocks', 'Offered', 'Counts for', 'Sections'];
   assert.deepEqual(dts.filter((k) => order.includes(k)), order, JSON.stringify(dts));
   const row = async (k) => p.$$eval('#clsFacts dt', (ds, k) => ds.find((d) => d.textContent === k)?.nextElementSibling.textContent || '', k);
-  assert.match(await row('Status'), /^Planned (Spring|Summer|Fall) 20\d\d$/);
+  assert.match(await row('Status'), /^Planned (Spring|Summer|Fall) 20\d\d( Move)?$/);
   assert.match(await row('Needs'), /ECE 2250/);
   assert.match(await row('Needs'), /Program acceptance/);
   assert.match(await row('Offered'), /^(Fall|Spring|Summer)( only| \/ )/);

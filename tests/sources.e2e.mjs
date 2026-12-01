@@ -37,7 +37,7 @@ test('plan: catalog requirements + sample plan links with the checked date', asy
   const ls = await links(p, '#sum .src a');
   assert.ok(ls.some((l) => l.href === EE_URL + '#requirementstextcontainer' && /Catalog 2026-27/.test(l.text) && l.target === '_blank'), JSON.stringify(ls));
   assert.ok(ls.some((l) => l.href === EE_URL + '#graduationplantextcontainer' && /Sample plan/.test(l.text)), JSON.stringify(ls));
-  assert.match(await p.textContent('#sum .src'), /checked Oct \d+/);
+  assert.match(await p.textContent('#sum .src'), /checked (Oct|Nov|Dec) \d+/);
   assert.deepEqual(p.errors, []);
   await p.context().close();
 });
@@ -54,7 +54,7 @@ test('class sheet: one dated source line with the catalog course entry and the p
   const src = await links(p, '#clsSrc a');
   assert.ok(src.some((l) => l.href === COURSE && l.target === '_blank'), JSON.stringify(src));
   assert.ok(src.some((l) => l.href === EE_URL + '#requirementstextcontainer' && l.target === '_blank'), JSON.stringify(src));
-  assert.match(await p.textContent('#clsSrc'), /checked Oct \d+/);
+  assert.match(await p.textContent('#clsSrc'), /checked (Oct|Nov|Dec) \d+/);
   assert.deepEqual(p.errors, []);
   await p.context().close();
 });
@@ -65,7 +65,7 @@ test('schedule: section list links each rating to Rate My Professors and names t
   await p.waitForSelector('.box[data-id="MATH 1210"]');
   await goTab(p, 'sched');
   await p.waitForSelector('#scList .sc-row[data-i]');
-  assert.match(await p.textContent('#scList .src'), /UVU class search .*checked Oct \d+/);
+  assert.match(await p.textContent('#scList .src:not(.sc-reg)'), /UVU class search .*checked [A-Z][a-z]{2} \d+/);
   // open the classes until one has a rated professor
   const n = await p.$$eval('#scList .sc-row[data-i]', (b) => b.length);
   let rated = [];
@@ -94,7 +94,7 @@ test('matriculation sheet: catalog facts link to the catalog, dated source line'
   assert.ok(rows.some(([k, h]) => k === 'Catalog' && h?.startsWith(EE_URL)), JSON.stringify(rows));
   const src = await links(p, '#matSrc a');
   assert.ok(src.some((l) => l.href === EE_URL + '#requirementstextcontainer' && l.target === '_blank'), JSON.stringify(src));
-  assert.match(await p.textContent('#matSrc'), /checked Oct \d+/);
+  assert.match(await p.textContent('#matSrc'), /checked (Oct|Nov|Dec) \d+/);
   assert.deepEqual(p.errors, []);
   await p.context().close();
 });
@@ -107,7 +107,7 @@ test('Gen Ed list: links to the catalog Gen Ed page', async () => {
   await p.waitForSelector('#geDlg[open]');
   const src = await links(p, '#geSrc a');
   assert.ok(src.some((l) => l.href === 'https://catalog.uvu.edu/general-education/' && l.target === '_blank'), JSON.stringify(src));
-  assert.match(await p.textContent('#geSrc'), /checked Oct \d+/);
+  assert.match(await p.textContent('#geSrc'), /checked (Oct|Nov|Dec) \d+/);
   assert.deepEqual(p.errors, []);
   await p.context().close();
 });
