@@ -30,6 +30,26 @@ const drawnScore = (st, L) => st.crossings * 100 + st.boxHits.length * 200 + st.
 const GAP = 0.7;      // rows between separate clusters
 const GAP_ROW = 0.9;  // rows between the graph and the row of boxes with no arrows
 
+// Charts the search alone draws with more crossings than tests/fixtures/chart-crossings.json allows (never raise one:
+// Tim, "Any turns and crossovers should be minimized as much as possible"). Keyed by the cluster's arrows, so no
+// other chart changes and a changed chart goes back to the plain search. cols: a box starts in this column or
+// further right (Deaf Studies' ASL 3510/3520/3530 each lead to three classes of one column: 9 crossings forced);
+// seed: another starting order. Found by trying columns and seeds; the fewest crossings that keep the phone's boxes big
+// (few extra columns), then the shortest lines.
+export const clusterKey = (edges) => {
+  let h = 0x811c9dc5;
+  for (const ch of [...new Set(edges.map((e) => `${e.from}>${e.to}`))].sort().join(';')) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193);
+  return (h >>> 0).toString(36);
+};
+const HINTS = {
+  'bi0f91': { cols: { 'ASL 3710': 3, 'ASL 4700': 3, 'ASL 3530': 1, 'ASL 4450': 2, 'ASL 4800': 2 }, seed: 1 }, // deaf-studies-general-emphasis-ba
+  'getuec': { cols: { 'EGDT 1300': 2 } }, // engineering-design-technology-aas
+  'yp12au': { cols: { 'SURV 1030': 2, 'ENGL 1010': 1, 'SURV 3030': 3 }, seed: 26 }, // surveying-mapping-bs
+  'oxxev3': { seed: 10 }, // computer-engineering-bs
+  '14uklwp': { seed: 3 }, // information-systems-application-development-emphasis-bs
+  '17uwunn': { seed: 15 }, // information-systems-business-intelligence-systems-emphasis-bs
+};
+
 export function layoutGraph(nodes, edges, opts = {}) {
   const known = new Set(nodes.map((n) => n.id));
   edges = edges.filter((e) => known.has(e.from) && known.has(e.to) && e.from !== e.to);
@@ -55,7 +75,7 @@ export function layoutGraph(nodes, edges, opts = {}) {
   // own line (no shared trunks: Tim, 2026-10-23, "Class lines are combineing so only one line gose into a class").
   const parts = comps.map((g) => {
     const ids = new Set(g.map((n) => n.id));
-    const es = edges.filter((e) => ids.has(e.from)), o = { ...opts, pairs: pairs.filter(([a]) => ids.has(a)) };
+    const es = edges.filter((e) => ids.has(e.from)), o = { ...opts, pairs: pairs.filter(([a]) => ids.has(a)), ...(opts.hints === false ? null : HINTS[clusterKey(es)]) };
     if (opts.alts === false) return layered(g, es, o);
     const alts = layered(g, es, { ...o, alts: opts.altsP ?? 5 });
     let best = null;
@@ -138,7 +158,7 @@ function layered(nodes, edges, opts = {}) {
   const graphIds = ids.filter((id) => !isIso(id));
 
   // ---- 0 + 1. loops broken, layers (layerAll) ----
-  const LA = layerAll(graphIds, edges, pairs, partnerOf);
+  const LA = layerAll(graphIds, edges, pairs, partnerOf, opts.cols);
   edges = LA.edges;
   const layer = LA.layer;
   const fwd = edges.filter((e) => layer.get(e.to) > layer.get(e.from)); // drop anything a loop left backwards
@@ -322,7 +342,8 @@ function layered(nodes, edges, opts = {}) {
 }
 
 // Steps 0 and 1 of one cluster: prereq loops broken, then each box's column (layer).
-function layerAll(graphIds, edges, pairs, partnerOf) {
+// cols ({id: column}): a box starts no further left than this (HINTS).
+function layerAll(graphIds, edges, pairs, partnerOf, cols) {
   // ---- 0. break prereq loops ----
   // Mutual "prereq or coreq" pairs (NURS 2300 <-> 2320) and catalog slips make loops; longest-path
   // layering would push a loop right on every pass (nursing ended up 63 columns wide). Drop each edge
@@ -341,7 +362,7 @@ function layerAll(graphIds, edges, pairs, partnerOf) {
   }
 
   // ---- 1. layers (longest path, labs share their lecture's layer) ----
-  const layer = new Map(graphIds.map((id) => [id, 0]));
+  const layer = new Map(graphIds.map((id) => [id, cols?.[id] ?? 0]));
   for (let pass = 0; pass <= graphIds.length + 2; pass++) {
     let changed = false;
     for (const e of edges) if (layer.get(e.to) < layer.get(e.from) + 1) { layer.set(e.to, layer.get(e.from) + 1); changed = true; }
