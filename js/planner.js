@@ -167,7 +167,7 @@ export function buildModel(program, opts = {}) {
   }
   matchPlanLabels(program.gradPlan || [], units);
   linkWordPrereqs(units, courses);
-  addOutsidePrereqs(units, byCode, courses, opts.gened);
+  addOutsidePrereqs(units, byCode, courses, opts.gened, program.parts);
   const model = { program, units, byCode, seasons: opts.seasons ? (opts.seasons.of ? opts.seasons : seasonTable(opts.seasons)) : null };
   // choiceRemaining needs the whole program to count each finished class once; a free elective box counts
   // classes from outside the program
@@ -236,11 +236,16 @@ function upperOf(label, credits, kind) {
 // (afterUnits) and remembers the class (suggest). Only direct prerequisites of required courses, and only
 // ones the catalog has an entry for; the new box's own prerequisites are not added (placement tests and
 // earlier schooling usually cover them; the box can be tapped as "already have it").
-function addOutsidePrereqs(units, byCode, courses, gened) {
-  const all = new Set();
+// parts: the programs joined (combinePrograms). With a minor added, an option of one of the minor's choice
+// lists does not fill an "A or B" of the first program's class: nobody has picked it (the NSS certificate +
+// History minor lost POLS 1100 to "HIST 2700 is in a list"). A class the minor requires does.
+function addOutsidePrereqs(units, byCode, courses, gened, parts) {
+  const isMinor = (p) => /\bminor\b/i.test(p.name || '');
+  const minors = new Set(parts?.length > 1 && !isMinor(parts[0]) ? parts.filter(isMinor).map((p) => p.id) : []);
+  const all = new Set(), sure = new Set(); // sure: all without the minor's choice lists
   for (const u of units) {
-    for (const c of u.codes || []) all.add(c);
-    for (const o of u.options || []) for (const c of [...o.codes, ...(o.alts || [])]) all.add(c);
+    const codes = [...(u.codes || []), ...(u.options || []).flatMap((o) => [...o.codes, ...(o.alts || [])])];
+    for (const c of codes) { all.add(c); if (u.kind !== 'choice' || !minors.has(u.prog)) sure.add(c); }
   }
   const geBoxes = gened?.areas ? units.filter((u) => u.kind === 'placeholder' && /general\s+education/i.test(u.area || ''))
     .map((u) => ({ u, codes: new Set(areasFor(u.label).flatMap((k) => gened.areas.filter((a) => a.key === k).flatMap((a) => (a.courses || []).map((c) => c.code)))) }))
@@ -310,7 +315,8 @@ function addOutsidePrereqs(units, byCode, courses, gened) {
     if (typeof e === 'string') { if (!all.has(e)) need([e], dep); return; }
     if (e.and) { e.and.forEach((x) => walk(x, dep)); return; }
     // "A or B" with one of them in the program: it waits for that one (as before)
-    if (e.or.some((x) => codesOf(x).some((c) => all.has(c)))) return;
+    const has = minors.has(dep.prog) ? all : sure;
+    if (e.or.some((x) => codesOf(x).some((c) => has.has(c)))) return;
     const plain = e.or.filter((x) => typeof x === 'string');
     if (plain.length) need(plain, dep, codesOf(e)); else walk(e.or[0], dep);
   };

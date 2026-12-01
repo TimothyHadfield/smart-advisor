@@ -801,12 +801,105 @@ AIST 3580G and INFO 3430 are only outside entries there; no Electrical Engineeri
 
 6. The independent checker (audit/check-plans.mjs), old -> new (same 866 programs, same seed)
 
-312 rows are new and were all read. Each was replayed with its own program, minor, finished classes, moves and locks:
+312 rows are new. The 143 that the old code does not repeat were read one by one; the other 169 only in groups by cause. Each was replayed with its own program, minor, finished classes, moves and locks:
 - the new code gives the row again 312 of 312; the old code and data (1115a33) give 169 of them too with the same inputs, so those 169 come only from the random parts drawing another case (the draws depend on the plan).
 - 143 appear only with the change. The one ORDER row (ZOOL 2325, Outdoor Recreation Management 25-26 + Applied Economics minor, locks under a lowered cap) is one of the 169.
-The 143: Graphic Design (ART 1110/1400 sit in a choice box), EXSC (MATH 1050|1055 is the student's Gen Ed pick), surveying, EGDT and CS 2550 (the class is a choice or A-or-B box): the old reading hid them, the planner does not order by what is inside a choice box. ORM 25-26 "needed first not needed": EXSC 4950 needs them; the plan may hold its other code REC 4950. MSW SW 6840, one lost move in Technology Management and one move note: a different plan.
-REAL GAP (2 of the 143, NSS 3010R and NSS 4600): the National Security Studies certificate with a History, Homeland Security or Political Science minor, both years, no longer plans POLS 1100 | HIST 1700 | HIST 2700 | CJ 1010, because the minor has one of them in a "choose three" list and the planner takes "A or B" as met by any listed class. Same planner rule everywhere; left alone.
+The 143 by cause, each with one worked example (class: term before -> after):
+A 61 Graphic Design BFA / AAS: ART 1110, 1210, 1400 sit in a choice box, which the planner does not order by. ART 1410 "ART 1400 . For DGM majors: DGM 1110 , DWDD 1400 .": BFA + Computer Science minor, Fall 2027 -> Spring 2027, box with ART 1400 Spring 2031 -> Spring 2030 (late both times; the old plan added DGM 1110, DWDD 1400, DWDD 1410).
+B 34 EXSC "... and ( MATH 1050 or MATH 1055 )": the math class is the student's Gen Ed pick. EXSC 2700G, National Security Studies BS + Exercise Science minor: Spring 2031 -> Spring 2031, same plan.
+C 1 ZOOL 1090 "BIOL 1010 or BIOL 1610", Outdoor Recreation Management BS: not planned -> Fall 2028; BIOL is the Gen Ed box before it.
+D 13 SURV 2240 "EGDT 1400 , EGDT 1610 or MATH 1060 or equivalent.": Surveying BS 25-26, Fall 2028 -> Fall 2028, same plan.
+E 7 SURV 2310 "EGDT 1400 , MATH 1060 or EGDT 1600 and 1610 ...": surveying technology certificate, Fall 2027 -> Fall 2027, same plan; it holds EGDT 1600 and no EGDT 1610 in both.
+F 5 EGDT 2600 "MATH 1050 or MATH 1055 or ( EGDT 1600 and 1610 )": EGDT AAS 25-26 under a lower cap, Spring 2028 both, EGDT 1610 Spring 2029 both.
+G 1 MGMT 2340 "MATH 1050 , MATH 1055 , or MATH 1090 or higher ...": Information Security BS + Japanese minor, locks then a lower cap: Spring 2030 (math box Spring 2027) -> Fall 2027 (math box Spring 2028).
+H 2 NSS 3010R / 4600 "University Advanced Standing; POLS 1100 , HIST 1700 , or HIST 2700 , or CJ 1010": certificate + History minor, Fall 2027 after POLS 1100, HIST 1700, CJ 1010 -> Spring 2027 with none. FIXED (6c).
+I 1 CS 2550 "CS 1410 or DWDD 2720 or INFO 2200": Software Development BAS, locks then a lower cap: Spring 2027 -> Fall 2027, right pick in an earlier box (it was nowhere before).
+J 1 IT 3510 "[( INFO 1200 or CS 1400 ) and IT 1510 and ( IT 2600 or CS 2600 ) ...]": Secure Computing BS 25-26 + Business Analysis minor, finished classes: Spring 2029 -> Spring 2028; INFO 1200 / CS 1400 neither finished nor planned.
+K 14 Outdoor Recreation Management emphasis 25-26 (EXSC 4950 "ZOOL 2320 ..., ZOOL 2425 ..., EXSC 2700G ..."): ZOOL 2420 Fall 2028 -> Spring 2029 stays planned for EXSC 4950 although the plan may hold its other code REC 4950; 138 -> 135 credits.
+L 3 singles: SW 6840 (no Spring 2027 section), one lost move in Technology Management 25-26 (Fall 2029 -> Spring 2029, nothing said), one move note in the BFA.
+REAL missing or late prerequisites among the 143, all 75 of them (term before -> after; LATE = its box or lab is not earlier than the class; MISSING = not in the plan, or only the other code of an A-or-B row, or only later). 65 stand in the old plan too once the sentence is read right; 10 are new or worse (33, 47, 48, 50, 62, 72, 109, 110, 115, 131).
+1 LATE same as old | art-design-bfa-graphic-design-emphasis 26 | default | ART 2430 Spring 2029 -> Spring 2028 | not before it: ART 1110, ART 1400
+2 LATE same as old | art-design-bfa-graphic-design-emphasis 26 | default | ART 2400 Fall 2028 -> Fall 2028 | not before it: ART 1110, ART 1400
+3 LATE same as old | art-design-bfa-graphic-design-emphasis 26 | default | ART 2440 Spring 2029 -> Fall 2028 | not before it: ART 1110, ART 1210, ART 1400
+10 LATE same as old | art-design-bfa-graphic-design-emphasis+computer-science-minor 26 | with a minor | ART 1410 Fall 2027 -> Spring 2027 | not before it: ART 1400
+11 LATE same as old | art-design-bfa-graphic-design-emphasis+computer-science-minor 26 | with a minor | ART 1420 Spring 2028 -> Fall 2027 | not before it: ART 1400
+12 LATE same as old | art-design-bfa-graphic-design-emphasis+computer-science-minor 26 | with a minor | ART 2280 Fall 2028 -> Spring 2028 | not before it: ART 1400
+13 LATE same as old | art-design-bfa-graphic-design-emphasis+computer-science-minor 26 | with a minor | ART 2430 Spring 2029 -> Spring 2028 | not before it: ART 1110, ART 1400
+14 LATE same as old | art-design-bfa-graphic-design-emphasis+computer-science-minor 26 | with a minor | ART 2400 Fall 2028 -> Fall 2028 | not before it: ART 1110, ART 1400
+15 LATE same as old | art-design-bfa-graphic-design-emphasis+computer-science-minor 26 | with a minor | ART 2440 Spring 2029 -> Fall 2028 | not before it: ART 1110, ART 1210, ART 1400
+20 MISSING same as old | national-security-studies-bs+exercise-science-minor 26 | locks + moves, then classes finished | EXSC 2700G Fall 2030 -> Fall 2030 | not before it: MATH 1050, MATH 1055
+21 MISSING same as old | national-security-studies-bs+exercise-science-minor 26 | locks + moves, then classes finished | EXSC 3270 Fall 2030 -> Fall 2030 | not before it: MATH 1050, MATH 1055
+22 MISSING same as old | national-security-studies-bs+exercise-science-minor 26 | locks + moves, then classes finished | EXSC 3500 Fall 2030 -> Fall 2030 | not before it: MATH 1050, MATH 1055
+23 MISSING same as old | national-security-studies-bs+exercise-science-minor 26 | locks + moves, then classes finished | EXSC 3700 Spring 2031 -> Spring 2031 | not before it: MATH 1050, MATH 1055
+30 MISSING same as old | surveying-mapping-bs 25 | locks + moves, then classes finished | SURV 2240 Fall 2028 -> Fall 2028 | not before it: EGDT 1610, MATH 1060
+32 MISSING same as old | surveying-mapping-bs+homeland-security-minor 25 | locks + moves, then classes finished | SURV 2240 Fall 2027 -> Fall 2027 | not before it: EGDT 1610, MATH 1060
+33 LATE WORSE than old (was: pick in earlier box) | information-systems-information-security-management-emphasis-bs+japanese-minor 26 | locks, then a lower cap | MGMT 2340 Spring 2030 -> Fall 2027 | not before it: MATH 1050, MATH 1055, MATH 1090
+34 MISSING same as old | surveying-technology-undergraduate-certificate 26 | default | SURV 2310 Fall 2027 -> Fall 2027 | not before it: MATH 1060, MATH 1060, EGDT 1610
+35 MISSING same as old | surveying-technology-undergraduate-certificate 26 | transcript | SURV 2310 Fall 2027 -> Fall 2027 | not before it: MATH 1060, MATH 1060, EGDT 1610
+36 MISSING same as old | surveying-technology-undergraduate-certificate+military-science-minor 26 | with a minor | SURV 2310 Fall 2027 -> Fall 2027 | not before it: MATH 1060, MATH 1060, EGDT 1610
+37 MISSING same as old | surveying-technology-undergraduate-certificate+military-science-minor 26 | locks + moves, then classes finished | SURV 2310 Fall 2027 -> Fall 2027 | not before it: MATH 1060, MATH 1060, EGDT 1610
+38 MISSING same as old | engineering-design-technology-aas 25 | cap | EGDT 2600 Fall 2027 -> Fall 2027 | not before it: MATH 1050, MATH 1055, MATH 1050, MATH 1055, EGDT 1610
+39 MISSING same as old | engineering-design-technology-aas 25 | locks, then a lower cap | EGDT 2600 Spring 2028 -> Spring 2028 | not before it: MATH 1050, MATH 1055, MATH 1050, MATH 1055, EGDT 1610
+40 MISSING same as old | engineering-design-technology-aas+physics-minor 25 | moves | EGDT 2600 Fall 2028 -> Fall 2028 | not before it: MATH 1050, MATH 1055, MATH 1050, MATH 1055, EGDT 1610
+42 MISSING same as old | surveying-technology-aas 25 | locks + moves, then classes finished | SURV 2240 Fall 2027 -> Fall 2027 | not before it: EGDT 1610, MATH 1060
+43 LATE same as old | surveying-technology-aas+environmental-science-management-minor 25 | with a minor | SURV 2240 Fall 2027 -> Fall 2027 | not before it: EGDT 1610, MATH 1060
+45 MISSING same as old | engineering-design-technology-aas 26 | cap | EGDT 2600 Fall 2027 -> Fall 2027 | not before it: MATH 1050, MATH 1055, MATH 1050, MATH 1055, EGDT 1610
+46 MISSING same as old | engineering-design-technology-aas 26 | moves | EGDT 2600 Fall 2027 -> Fall 2027 | not before it: MATH 1050, MATH 1055, MATH 1050, MATH 1055, EGDT 1610
+47 MISSING NEW | national-security-studies-undergraduate-certificate+history-minor 26 | with a minor | NSS 3010R Fall 2027 -> Spring 2027 | not before it: POLS 1100, HIST 1700, HIST 2700, CJ 1010 | FIXED by the minor-list rule
+48 MISSING NEW | national-security-studies-undergraduate-certificate+history-minor 26 | with a minor | NSS 4600 Fall 2027 -> Fall 2027 | not before it: POLS 1100, HIST 1700, HIST 2700, CJ 1010 | FIXED by the minor-list rule
+50 MISSING WORSE than old (was: pick in earlier box) | computer-science-secure-computing-emphasis-bs+business-analysis-minor 25 | locks + moves, then classes finished | IT 3510 Spring 2029 -> Spring 2028 | not before it: INFO 1200, CS 1400, IT 2600
+55 MISSING same as old | digital-marketing-bs+exercise-science-minor 25 | locks + moves, then classes finished | EXSC 2700G Fall 2030 -> Fall 2030 | not before it: MATH 1050, MATH 1055
+56 MISSING same as old | digital-marketing-bs+exercise-science-minor 25 | locks + moves, then classes finished | EXSC 3270 Fall 2030 -> Fall 2030 | not before it: MATH 1050, MATH 1055
+57 MISSING same as old | digital-marketing-bs+exercise-science-minor 25 | locks + moves, then classes finished | EXSC 3500 Spring 2031 -> Spring 2031 | not before it: MATH 1050, MATH 1055
+58 MISSING same as old | digital-marketing-bs+exercise-science-minor 25 | locks + moves, then classes finished | EXSC 3700 Spring 2031 -> Spring 2031 | not before it: MATH 1050, MATH 1055
+59 MISSING same as old | surveying-technology-certificate-proficiency 25 | default | SURV 2310 Fall 2028 -> Fall 2028 | not before it: MATH 1060, MATH 1060, EGDT 1610
+60 MISSING same as old | surveying-technology-certificate-proficiency 25 | transcript | SURV 2310 Fall 2028 -> Fall 2028 | not before it: MATH 1060, MATH 1060, EGDT 1610
+61 MISSING same as old | surveying-technology-certificate-proficiency+business-analysis-minor 25 | with a minor | SURV 2310 Fall 2028 -> Fall 2028 | not before it: MATH 1060, MATH 1060, EGDT 1610
+62 LATE WORSE than old (its box was a term earlier than the class) | art-design-aas-graphic-design-emphasis 26 | default | ART 1420 Spring 2028 -> Fall 2027 | not before it: ART 1400
+66 MISSING same as old | art-design-aas-graphic-design-emphasis 26 | locks + moves, then classes finished | ART 2400 Fall 2027 -> Fall 2027 | not before it: ART 1110, ART 1400
+67 MISSING same as old | art-design-aas-graphic-design-emphasis 26 | locks + moves, then classes finished | ART 2430 Fall 2027 -> Fall 2027 | not before it: ART 1110, ART 1400
+68 MISSING same as old | art-design-aas-graphic-design-emphasis 26 | locks + moves, then classes finished | ART 2440 Fall 2027 -> Fall 2027 | not before it: ART 1110, ART 1210, ART 1400
+69 LATE same as old | art-design-aas-graphic-design-emphasis 26 | moves | ART 2400 Spring 2027 -> Spring 2027 | not before it: ART 1110, ART 1400
+70 LATE same as old | art-design-aas-graphic-design-emphasis 26 | transcript | ART 2440 Spring 2027 -> Spring 2027 | not before it: ART 1210, ART 1400
+71 LATE same as old | art-design-aas-graphic-design-emphasis+writing-studies-minor 26 | with a minor | ART 1410 Fall 2027 -> Spring 2027 | not before it: ART 1400
+72 LATE WORSE than old (its box was a term earlier than the class) | art-design-aas-graphic-design-emphasis+writing-studies-minor 26 | with a minor | ART 1420 Spring 2028 -> Fall 2027 | not before it: ART 1400
+79 LATE same as old | art-design-bfa-graphic-design-emphasis 25 | default | ART 1420 Spring 2028 -> Fall 2027 | not before it: ART 1400
+80 LATE same as old | art-design-bfa-graphic-design-emphasis 25 | default | ART 2280 Fall 2028 -> Spring 2028 | not before it: ART 1400
+81 LATE same as old | art-design-bfa-graphic-design-emphasis 25 | default | ART 2430 Spring 2029 -> Spring 2028 | not before it: ART 1110, ART 1400
+82 LATE same as old | art-design-bfa-graphic-design-emphasis 25 | default | ART 2400 Fall 2028 -> Fall 2028 | not before it: ART 1110, ART 1400
+83 LATE same as old | art-design-bfa-graphic-design-emphasis 25 | default | ART 2440 Spring 2029 -> Fall 2028 | not before it: ART 1110, ART 1210, ART 1400
+90 LATE same as old | art-design-bfa-graphic-design-emphasis+school-health-education-minor 25 | with a minor | ART 1410 Fall 2027 -> Spring 2027 | not before it: ART 1400
+91 LATE same as old | art-design-bfa-graphic-design-emphasis+school-health-education-minor 25 | with a minor | ART 1420 Spring 2028 -> Fall 2027 | not before it: ART 1400
+92 LATE same as old | art-design-bfa-graphic-design-emphasis+school-health-education-minor 25 | with a minor | ART 2280 Fall 2028 -> Spring 2028 | not before it: ART 1400
+93 LATE same as old | art-design-bfa-graphic-design-emphasis+school-health-education-minor 25 | with a minor | ART 2430 Fall 2028 -> Spring 2028 | not before it: ART 1110, ART 1400
+94 LATE same as old | art-design-bfa-graphic-design-emphasis+school-health-education-minor 25 | with a minor | ART 2400 Spring 2029 -> Fall 2028 | not before it: ART 1110, ART 1400
+95 LATE same as old | art-design-bfa-graphic-design-emphasis+school-health-education-minor 25 | with a minor | ART 2440 Spring 2029 -> Fall 2028 | not before it: ART 1110, ART 1210, ART 1400
+100 MISSING same as old | psychology-ba+exercise-science-minor 26 | locks + moves, then classes finished | EXSC 2700G Spring 2029 -> Spring 2029 | not before it: MATH 1050, MATH 1055
+101 MISSING same as old | psychology-ba+exercise-science-minor 26 | locks + moves, then classes finished | EXSC 3700 Spring 2030 -> Spring 2030 | not before it: MATH 1050, MATH 1055
+102 MISSING same as old | psychology-ba+exercise-science-minor 26 | locks + moves, then classes finished | EXSC 3270 Spring 2031 -> Fall 2030 | not before it: MATH 1050, MATH 1055
+103 MISSING same as old | psychology-ba+exercise-science-minor 26 | locks + moves, then classes finished | EXSC 3500 Fall 2031 -> Fall 2030 | not before it: MATH 1050, MATH 1055
+105 MISSING same as old | exercise-science-outdoor-recreation-management-emphasis-bs 25 | transcript | REC 4950 Spring 2028 -> Spring 2028 | not before it: STAT 1040
+109 LATE NEW | exercise-science-outdoor-recreation-management-emphasis-bs+applied-economics-minor 25 | with a minor | ZOOL 2320 Spring 2028 -> Fall 2028 | ZOOL 2320 in Fall 2028 goes with ZOOL 2325: ZOOL 2325: later
+110 MISSING NEW | exercise-science-outdoor-recreation-management-emphasis-bs+applied-economics-minor 25 | with a minor | REC 4950 - -> Spring 2030 | not before it: STAT 1040
+115 MISSING NEW | exercise-science-outdoor-recreation-management-emphasis-bs+applied-economics-minor 25 | locks, then a lower cap | EXSC 4950 - -> Fall 2031 | not before it: EXSC 2700G, MATH 1055
+120 MISSING same as old | exercise-science-as 26 | locks + moves, then classes finished | EXSC 2500 Spring 2029 -> Spring 2029 | not before it: MATH 1050, MATH 1055
+121 MISSING same as old | exercise-science-as 26 | locks + moves, then classes finished | EXSC 2500 Spring 2029 -> Spring 2029 | not before it: MATH 1050, MATH 1055
+122 MISSING same as old | exercise-science-as 26 | locks + moves, then classes finished | EXSC 2700G Spring 2029 -> Spring 2029 | not before it: MATH 1050, MATH 1055
+127 MISSING same as old | art-design-aas-graphic-design-emphasis 25 | locks + moves, then classes finished | ART 2430 Fall 2027 -> Fall 2027 | not before it: ART 1110, ART 1400
+128 MISSING same as old | art-design-aas-graphic-design-emphasis 25 | locks + moves, then classes finished | ART 2440 Spring 2028 -> Spring 2028 | not before it: ART 1110, ART 1210, ART 1400
+129 MISSING same as old | art-design-aas-graphic-design-emphasis 25 | locks + moves, then classes finished | ART 2400 Fall 2027 -> Fall 2027 | not before it: ART 1110, ART 1400
+130 LATE same as old | art-design-aas-graphic-design-emphasis+leadership-studies-minor 25 | with a minor | ART 1410 Fall 2027 -> Spring 2027 | not before it: ART 1400
+131 LATE WORSE than old (its box was a term earlier than the class) | art-design-aas-graphic-design-emphasis+leadership-studies-minor 25 | with a minor | ART 1420 Spring 2028 -> Fall 2027 | not before it: ART 1400
+138 LATE same as old | surveying-mapping-as 25 | default | SURV 2240 Fall 2028 -> Fall 2028 | not before it: EGDT 1610, MATH 1060
+141 LATE same as old | surveying-mapping-as 25 | locks + moves, then classes finished | SURV 2240 Fall 2028 -> Fall 2028 | not before it: EGDT 1610, MATH 1060
+142 MISSING same as old | surveying-mapping-as 25 | locks + moves, then classes finished | SURV 2240 Fall 2027 -> Fall 2027 | not before it: EGDT 1610, MATH 1060
 6b. Every changed program with every minor (and changed minors with every BS/BA): 10708 pairs. Uncovered: those 6 pairs, and 3 with the Spanish minor (an "SPAN 3040 or SPAN 3050" row now takes SPAN 3040: existing seasons rule).
+6c. The minor-list rule (js/planner.js addOutsidePrereqs): an unpicked option of the minor's choice list no longer fills an "A or B" of the first program's class. 61,786 program + minor pairs, both years: 10 change. Single programs (866) and minor + minor (15,846): none. Double majors: the rule never applies.
+- the six NSS certificate pairs: +POLS 1100 (sentence in H). Credits 39 -> 42 (Political Science minor 36 -> 39), graduation Spring 2028 -> Spring 2028.
+- Applied AI in Organizations certificate + Enterprise Development minor: +DWDD 1400, 42 -> 45, Spring 2028 both. DWDD 2420: "DWDD 1400 or DGM 1110 or INFO 2420" (DGM 1110 was an unpicked option of the minor).
+- Data Analytics certificate 25-26 + Sociology minor: +MGMT 2340, 36 -> 39, Spring 2028 both. INFO 3130: "Basic statistics course ( MGMT 2340 or STAT 1040 or STAT 1045 or STAT 2040 or STAT 2050 or PSY 3110 ), and basic knowledge of Microsoft Excel, or Departmental Approval and University Advanced Standing".
+- Physical Education Teacher BS + Environmental Studies minor, both years: same plan (146, Fall 2031); only a Gen Ed box's suggested class changes.
+(with the Political Science minor POLS 1100 is also an option of its "Choose 3"; the plan still shows that list in full, 3 credits more than the least possible)
 
 7. js/planner.js and js/curprereqs.js alone (new js on the data of 1115a33): 866 default plans byte-identical; 6062 plan pairs with random moves, locks, finished classes and credit caps: all identical. They only read the new byMajor field.
 With the new data: the 820 programs with an unchanged default plan answer the same moves and locks the same way, except NSS BA, Early Care certificate and Early Childhood AS 25-26 and Information Management 25-26 (their classes have a corrected reading).
