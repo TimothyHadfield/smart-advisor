@@ -257,6 +257,16 @@
     <div class="row"><span></span><button value="ok" class="ok">Done</button></div>
   </form>
 </dialog>
+<!-- close to a minor: the minors a few classes away; tap one for what's left and what adding it does -->
+<dialog id="minDlg" class="pick tracks move minors">
+  <form method="dialog">
+    <div class="sec-head"><b id="minTtl">Close to a minor</b><span id="minName"></span></div>
+    <ul class="pick-list" id="minList"></ul>
+    <p class="src" id="minFx" role="status"></p>
+    <p class="src" id="minSrc"></p>
+    <div class="row"><button type="button" class="ghost" id="minBack" hidden>Back</button><span></span><button type="button" class="ghost" id="minAdd" hidden>Add minor</button><button value="ok" class="ok">Done</button></div>
+  </form>
+</dialog>
 <dialog id="moveDlg" class="pick tracks move">
   <form method="dialog">
     <div class="sec-head"><b>Move</b><span id="moveName"></span></div>

@@ -24,7 +24,8 @@ import { programWithCurrentPrereqs, forCatalogYear } from './curprereqs.js';
 import { startTab, programProgress, gradMonth, capName, displayName, catalogShort } from './home.js';
 import { needTree, gatePhrases, isAlternative, unlocksOf, statusText, offeredText } from './clsinfo.js';
 import { initGlossary } from './glossary.js';
-import { seasonTable } from './rules.js';
+import { seasonTable, gradeMeets } from './rules.js';
+import { closeMinors, countedClasses, CLOSE } from './minors.js';
 import { ZOOM, clamp, pinchStart, pinchStep, widthZoom, dragGuard, sheetDrag } from './touch.js';
 
 const $ = (id) => document.getElementById(id);
@@ -262,6 +263,7 @@ async function boot() {
   wireNav();
   wireClassSheet();
   wireMove();
+  wireMinors();
   wireApply();
   wireClasses();
   wireNoAudit();
@@ -1062,6 +1064,81 @@ function wireMove() {
     toast(`${sem.term} locked`, undo);
   });
 }
+// Tim picked (2026-10-22): "Close to a minor (minors a few classes away from taken+planned)". js/minors.js counts; the
+// requirements come from data/minors.json. Adding one is shown first: the plan made again with it.
+let minGen = 0, minId = null, minRows = [];
+async function openMinors() {
+  if (!model || sandbox()) return;
+  const gen = ++minGen, y = progParts[0]?.year;
+  $('minTtl').textContent = 'Close to a minor';
+  $('minList').innerHTML = '<li class="none">Loading…</li>';
+  drawMinHead('');
+  openDlg($('minDlg'));
+  const d = (y && y !== catalog.info.current && await getJSON(`${DATA}/${y}/minors.json`)) || await getJSON(`${DATA}/minors.json`);
+  if (gen !== minGen) return;
+  if (!d) { $('minList').innerHTML = '<li class="none">Couldn’t load the minors</li>'; return; }
+  const grades = viewGrades();
+  minRows = closeMinors(d.minors, countedClasses(doneSet(), lastPlan), { programs: state.plan.programs, names: progParts.map((p) => p.program.name), gradeOk: (c, min) => gradeMeets(grades[c], min) });
+  minRows.date = d.fetched;
+  drawMinors();
+}
+function drawMinHead(name) {
+  $('minName').textContent = name;
+  $('minBack').hidden = $('minAdd').hidden = !minId;
+  $('minFx').textContent = '';
+  $('minSrc').innerHTML = '';
+}
+const minTitle = (m) => m.name.replace(/,?\s*Minor$/i, '');
+const checks = (x) => x.need.filter((n) => n.kind === 'check').length;
+const classesWord = (n) => `${n} class${n === 1 ? '' : 'es'}`;
+function drawMinors() {
+  minId = null; minGen++;
+  drawMinHead(`${CLOSE} classes or fewer left, counting your plan`);
+  $('minList').innerHTML = minRows.length
+    ? minRows.map((x, i) => `<li><button type="button" data-i="${i}"><b>${esc(shortName(minTitle(x.minor), 44))}</b><em>${x.classes ? `${classesWord(x.classes)} · ${x.credits} cr` : 'All planned'}</em></button></li>`).join('')
+    : `<li class="none">No minor is ${CLOSE} classes or fewer away</li>`;
+  $('minSrc').innerHTML = minRows.length ? sourceLine([sourceLink('url', { url: `${CATALOG}/programs/`, label: `Catalog ${minRows[0].minor.catalogYear}`, date: minRows.date })]) : '';
+  $('minList').scrollTop = 0;
+}
+const needRow = (x) => {
+  if (x.kind === 'check') return ['Check', `${x.label} (the catalog doesn’t list which classes count)`];
+  if (x.kind === 'choice') { const l = x.options.map((o) => o.label); return [`Pick ${x.n}`, l.length > 8 ? `${l.slice(0, 8).join(', ')} and ${l.length - 8} more` : l.join(', ')]; }
+  return [x.label, `${schedName(x.codes?.[0], x.title) || x.title || ''}${x.kind === 'first' ? ' (needed first)' : x.n > 1 ? `, ${x.n} times` : ''}`];
+};
+async function openMinor(x) {
+  const gen = ++minGen;
+  minId = x.minor.id;
+  drawMinHead(minTitle(x.minor));
+  $('minAdd').disabled = true;
+  $('minList').innerHTML = x.need.map((n) => { const [a, b] = needRow(n); return `<li class="need"><b>${esc(a)}</b><span>${esc(b)} · ${n.credits} cr</span></li>`; }).join('') || '<li class="none">Every class is taken or planned</li>';
+  $('minList').scrollTop = 0;
+  $('minSrc').innerHTML = sourceLine([sourceLink('program', { program: x.minor, tab: 'requirements' })]) + (checks(x) ? ' · confirm the “Check” rows with your advisor' : '');
+  $('minFx').textContent = 'Planning it…';
+  const built = await buildFor([...state.plan.programs, x.minor.id], state.plan.catalogYear);
+  if (gen !== minGen) return;
+  if (!built || built.parts.length < 2) { $('minFx').textContent = 'Couldn’t plan it'; return; }
+  const p = makePlan(built.model, doneSet(), planOpts());
+  const more = Math.round((p.creditsLeft - lastPlan.creditsLeft) * 2) / 2;
+  const fx = [more > 0 ? `Adds ${more} credits` : 'Adds no credits', p.graduation === lastPlan.graduation ? `still graduate ${p.graduation}` : `graduate ${p.graduation}${lastPlan.graduation ? ` instead of ${lastPlan.graduation}` : ''}`];
+  const warn = [...p.unmet.map((u) => `${u.label} can’t ${u.lock ? 'stay' : 'go'} in ${u.term}`), ...p.warnings].filter((w) => !lastPlan.warnings.includes(w) && !lastPlan.unmet.some((u) => w.startsWith(u.label)));
+  $('minFx').textContent = `${fx.join(' · ')}${warn.length ? ` · ${warn.join(' · ')}` : ''}`;
+  $('minAdd').disabled = false;
+}
+function wireMinors() {
+  $('sum').addEventListener('click', (e) => { if (e.target.closest('#minBtn')) { minId = null; openMinors(); } });
+  $('minList').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) openMinor(minRows[+b.dataset.i]); });
+  $('minBack').addEventListener('click', drawMinors);
+  $('minDlg').addEventListener('click', (e) => { if (e.target === $('minDlg')) $('minDlg').close(); });
+  $('minDlg').addEventListener('close', () => { minGen++; });
+  $('minAdd').addEventListener('click', async () => {
+    const x = minRows.find((r) => r.minor.id === minId), was = [...state.plan.programs], y = state.plan.catalogYear;
+    if (!x) return;
+    $('minDlg').close();
+    setPlan([...was, x.minor.id], y);
+    await loadPlan();
+    toast(`${minTitle(x.minor)} minor added`, () => { setPlan(was, y); loadPlan(); });
+  });
+}
 const PADLOCK = (on) => `<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="${on ? 'M4.5 7V5a3.5 3.5 0 0 1 7 0v2' : 'M4.5 7V4.5a3.2 3.2 0 0 1 6.2-1'}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.4"/></svg>`;
 
 // first planned semester: the chosen Start, but never the semester in session (or one the imported audit
@@ -1106,6 +1183,7 @@ function renderPlan(plan) {
       const t = mine && tracksOf(g).includes(mine) ? mine : (P.pickTrack ? P.pickTrack(g, completed) : null) || tracksOf(g)[0];
       return `<button type="button" class="chip" data-track="${esc(g.id)}" title="${esc(g.label)}"><span>${esc(shortName(t, 34))}</span>${mine ? '' : '<em>Guessed — pick yours</em>'}</button>`;
     }).join('')
+    + (!sandbox() && programGroup(entry(first.id) || first) === 'major' ? '<button type="button" class="chip plain" id="minBtn">Close to a minor</button>' : '')
     + (!sandbox() && Object.keys(movesNow()).length ? '<button type="button" class="chip plain" id="movesReset">Reset moves</button>' : '');
   // admission programs: an "Apply" row before the program's semesters; an "Advanced Standing" row before the
   // first term the planner counts University Advanced Standing as reached (js/phases.js planPhases)
