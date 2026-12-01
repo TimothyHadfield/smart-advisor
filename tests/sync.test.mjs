@@ -186,3 +186,30 @@ test('moved classes + locked semesters (settings.moves / locks) sync both ways, 
   applyDoc(s, toDoc({ settings: { moves: {}, locks: {} }, done: {}, grades: {} }, 'ee-bs'), 'ee-bs');
   assert.deepEqual([s.settings.moves, s.settings.locks], [{}, {}]);
 });
+
+// ---------- outside credit scores on the first sign-in ----------
+const withCredit = (credit) => ({ taken: [], grades: {}, settings: { max: 16, ...(credit === undefined ? {} : { credit }) }, program: 'ee-bs', programs: ['ee-bs'], catalogYear: null });
+const merged = (a, b) => mergeDocs(withCredit(a), withCredit(b)).settings.credit;
+test('mergeDocs: scores from both, one row per exam, the account’s wins; nothing else about settings changes', () => {
+  const bc = { id: 'AP Calculus BC', s: 4 }, psy = { id: 'AP Psychology', s: 3 };
+  assert.deepEqual(merged([psy], [bc]), [bc, psy]);
+  assert.deepEqual(merged([{ ...bc, s: 5 }, psy], [bc]), [bc, psy]);
+  assert.deepEqual(merged([bc], []), [bc]);
+  assert.deepEqual(merged([bc], undefined), [bc]);
+  assert.deepEqual(merged([], [bc]), [bc]);
+  assert.deepEqual(merged(undefined, [bc]), [bc]);
+  assert.equal(merged(undefined, undefined), undefined);
+  // rows normEntries drops are never saved, and can't push out the account's rows
+  assert.deepEqual(merged([{ id: '', s: 1 }, { id: 'AP X' }, null, 7, { ...psy, extra: 1 }], [bc, { id: 'AP Y', s: 'a' }]), [bc, psy]);
+  const many = Array.from({ length: 500 }, (_, i) => ({ id: `AP ${i}`, s: 3 }));
+  assert.deepEqual(merged(many, [bc])[0], bc);
+  assert.ok(merged(many, [bc]).length < 500);
+  assert.equal(mergeDocs({ ...withCredit([bc]), settings: { max: 9, credit: [bc] } }, withCredit([])).settings.max, 16);
+  // an account with no settings saved
+  assert.deepEqual(mergeDocs(withCredit([bc]), { taken: [], settings: {} }).settings, { max: 16, credit: [bc] });
+});
+test('pull and live updates still replace: a removal reaches the other device', () => {
+  const s = { settings: { credit: [{ id: 'AP Calculus BC', s: 4 }] }, done: {}, grades: {} };
+  applyDoc(s, withCredit([]), 'ee-bs');
+  assert.deepEqual(s.settings.credit, []);
+});

@@ -6,6 +6,7 @@
 // One Firestore doc per student, users/{uid}:
 //   { taken: [keys], grades: {key: grade}, settings: {...}, program, programs, catalogYear, updatedAt }
 // program = the major (programs[0]); taken/grades are kept under it locally. Older docs have no programs.
+import { normEntries } from './credit.js';
 
 // sched = schedule builder: { prefs, terms: {[term code]: {add, drop, pin, crns}} } (js/app.js)
 // hypo = flowchart taps {[program]: {add, del}}, src = where actual classes came from {[program]: {key: 'audit'|'added'}}
@@ -55,7 +56,7 @@ export function applyDoc(state, doc, program) {
 /**
  * First sign-in on a device that has guest data: keep both.
  * taken = union · grades = whichever has one (both: the account's) · settings = the account's if it
- * has any, else this device's · catalog year / program = the account's, else this device's.
+ * has any, else this device's · scores (settings.credit) = both lists, one row per exam (both: the account's) · catalog year / program = the account's, else this device's.
  */
 export function mergeDocs(local, remote) {
   const { updatedAt, ...l } = local || {};
@@ -66,6 +67,10 @@ export function mergeDocs(local, remote) {
   const grades = {};
   for (const k of new Set([...Object.keys(lg), ...Object.keys(rg)])) grades[k] = rg[k] || lg[k] || '';
   const rs = cleanSettings(remote.settings);
+  if (Array.isArray(l.settings?.credit)) {
+    const acct = normEntries(rs.credit), have = new Set(acct.map((e) => e.id));
+    rs.credit = normEntries([...acct, ...normEntries(l.settings.credit).filter((e) => !have.has(e.id))]);
+  }
   return {
     taken,
     grades,

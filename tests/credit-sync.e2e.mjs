@@ -14,13 +14,14 @@ const browser = await webkit.launch({ headless: true });
 after(() => browser.close());
 const KEY = 'smart-advisor:v1', CS = 'computer-science-bs';
 async function until(fn, ms = 10000) { const end = Date.now() + ms; for (;;) { const v = await fn(); if (v || Date.now() > end) return v; await new Promise((r) => setTimeout(r, 150)); } }
-async function device() {
+async function device(sub = 'claude-test-credit', signIn = true) {
   const ctx = await browser.newContext({ ...devices['iPhone 15'], serviceWorkers: 'block' });
   await ctx.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, [KEY, JSON.stringify({ plan: { programs: [CS], catalogYear: null }, done: {}, grades: {}, settings: { max: 16, grades: true } })]);
   const p = await ctx.newPage();
   await p.goto(APP + '?emu');
   await p.waitForFunction(() => window.__saEmuSignIn);
-  await p.evaluate(() => window.__saEmuSignIn('claude-test-credit', 'claude-test@example.com', 'Claude Test'));
+  if (!signIn) return p;
+  await p.evaluate((s) => window.__saEmuSignIn(s, `${s}@example.com`, 'Claude Test'), sub); // (the emulator links one email to one account)
   await p.waitForFunction(() => document.getElementById('profile').classList.contains('in'));
   return p;
 }
@@ -29,7 +30,8 @@ const scores = async (p) => ((await state(p)).settings?.credit || []).map((e) =>
 const has = (p, list) => until(async () => JSON.stringify(await scores(p)) === JSON.stringify(list));
 const uidOf = (p) => until(() => p.evaluate(() => JSON.parse(localStorage.getItem('smart-advisor:owner'))?.uid));
 const doc = async (uid) => { const r = await fetch(DOC + uid, { headers: OWN }); return r.ok ? r.json() : null; };
-const remote = async (uid) => ((await doc(uid))?.fields.settings.mapValue.fields.credit?.arrayValue.values || null)?.map((v) => v.mapValue.fields.id.stringValue) ?? null;
+const list = (v) => v && (v.values || []).map((x) => x.mapValue.fields.id.stringValue); // null: the account has no list
+const remote = async (uid) => list((await doc(uid))?.fields.settings.mapValue.fields.credit?.arrayValue ?? null);
 const open = async (p) => { await p.click('#profile'); await p.click('#pfCredit'); await p.waitForFunction(() => document.querySelector('#crDlg').open && !/Loading/.test(document.querySelector('#crList').textContent)); };
 async function add(p, id, s) { await open(p); await p.click('#crAdd'); await p.click(`#crList [data-exam="${id}"]`); await p.click(`#crList [data-score="${s}"]`); await p.click('#crDlg .ok'); }
 async function del(p, id) { await open(p); await p.click(`#crList [data-del="${id}"]`); await p.click('#crDlg .ok'); }
@@ -99,7 +101,7 @@ test('the credit file arrives 10 s late: taps meanwhile save only what was tappe
   await b.waitForFunction(() => window.__saEmuSignIn);
   await b.click('#hmGo [data-go="flow"]');
   await b.waitForSelector('.box[data-id="MATH 1210"]');
-  await b.evaluate(() => window.__saEmuSignIn('claude-test-credit', 'claude-test@example.com', 'Claude Test'));
+  await b.evaluate(() => window.__saEmuSignIn('claude-test-credit', 'claude-test-credit@example.com', 'Claude Test'));
   assert.ok(await until(() => asked));
   const tap = async (id, sheet) => {
     await b.evaluate((i) => document.querySelector(`.box[data-id="${i}"]`).click(), id);
@@ -127,3 +129,27 @@ test('the credit file arrives 10 s late: taps meanwhile save only what was tappe
   await ctx.close();
   await a.context().close();
 });
+
+// first sign-in on a device with a guest's scores: both lists, the account's score for the same exam
+for (const [name, account, want] of [['account scores', [['AP Calculus BC', 4], ['AP Biology', 3]], ['AP Calculus BC 4', 'AP Biology 3', 'AP Psychology 3']], ['an emptied account list', [], ['AP Calculus BC 3', 'AP Psychology 3']]]) {
+  test(`guest scores on A, ${name} on B: A signs in and keeps both`, async () => {
+    const sub = 'claude-test-credit-' + (account.length ? 'both' : 'empty');
+    const b = await device(sub), uid = await uidOf(b);
+    for (const [id, s] of account) await add(b, id, s);
+    if (!account.length) { await add(b, 'AP Biology', 3); await del(b, 'AP Biology'); }
+    assert.ok(await until(async () => { const r = await remote(uid); return r && r.length === account.length; }), 'saved');
+    if (!account.length) assert.ok(await until(async () => Array.isArray((await state(b)).settings.credit)));
+    const a = await device(sub, false);
+    await add(a, 'AP Calculus BC', 3);
+    await add(a, 'AP Psychology', 3);
+    await a.evaluate((s) => window.__saEmuSignIn(s, `${s}@example.com`, 'Claude Test'), sub);
+    assert.equal(await uidOf(a), uid);
+    for (const p of [a, b]) assert.ok(await has(p, want), JSON.stringify(await scores(p)));
+    assert.deepEqual(await remote(uid), want.map((w) => w.replace(/ \d$/, '')));
+    // removal still spreads
+    await del(a, 'AP Psychology');
+    assert.ok(await has(b, want.slice(0, -1)), 'removed on B');
+    await a.context().close();
+    await b.context().close();
+  });
+}

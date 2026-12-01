@@ -19,6 +19,9 @@ after(() => browser.close());
 async function page({ blockFirebase = false } = {}) {
   const ctx = await browser.newContext({ ...devices['iPhone 15'], serviceWorkers: 'block' });
   if (blockFirebase) await ctx.route(/gstatic\.com\/firebasejs/, (r) => r.abort());
+  // a guest who picked a program (a first visit has none, so no chart); once per device, so sign-out's clearing shows
+  await ctx.addInitScript(() => { if (localStorage.getItem('test:seeded')) return; localStorage.setItem('test:seeded', '1');
+    localStorage.setItem('smart-advisor:v1', JSON.stringify({ plan: { programs: ['electrical-engineering-bs'], catalogYear: null }, done: {}, grades: {}, settings: { max: 16, grades: true } })); });
   const p = await ctx.newPage();
   // the app opens on Home (2026-10-22); these checks start on the flowchart, as they did before Home
   { const go = p.goto.bind(p); p.goto = async (...a) => { const r = await go(...a); await p.evaluate(() => { if (document.querySelector('#main')?.dataset.tab === 'home') document.querySelector('#hmGo [data-go="flow"]')?.click(); }); return r; }; }
@@ -27,8 +30,16 @@ async function page({ blockFirebase = false } = {}) {
   p.on('console', (m) => { if (m.type() === 'error') p.errors.push(m.text()); });
   return p;
 }
-const taken = (p) => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('smart-advisor:v1') || '{}'); return s.done?.[s.plan?.programs?.[0] || 'ee-bs'] || []; });
-const tap = (p, id) => p.click(`.box[data-id="${id}"]`);
+const taken = (p) => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('smart-advisor:v1') || '{}'); return Object.values(s.done || {}).flat(); }); // under any program: nothing left means nothing anywhere
+// a tap opens the class sheet; Taken is ticked there
+async function tap(p, id) {
+  if (await p.getAttribute('#main', 'data-tab') !== 'flow') await goTab(p, 'flow');
+  await p.click(`.box[data-id="${id}"]`);
+  await p.waitForSelector('#clsDlg[open]');
+  await p.check('#clsTaken');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('#clsDlg[open]', { state: 'detached' });
+}
 async function remote(uid) {
   const r = await fetch(`${FS}/users/${uid}`, { headers: { authorization: 'Bearer owner' } });
   if (r.status === 404) return null;
@@ -43,9 +54,9 @@ async function until(fn, ms = 8000) {
 test('Firebase blocked: guest works, saves locally, sheet says sign-in unavailable, no errors', async () => {
   const p = await page({ blockFirebase: true });
   await p.goto(APP);
-  await p.waitForSelector('.box[data-id="MATH 1210"]');
-  await tap(p, 'MATH 1210');
-  assert.deepEqual(await taken(p), ['MATH 1210']);
+  await p.waitForSelector('.box[data-id="COMM 1020"]');
+  await tap(p, 'COMM 1020');
+  assert.deepEqual(await taken(p), ['COMM 1020']);
   await p.waitForTimeout(2000);
   await goTab(p, 'profile');
   assert.equal(await p.textContent('#acctGoogle'), 'Sign-in unavailable offline');
@@ -61,23 +72,23 @@ test('first sign-in merges guest classes into the account; a second device sees 
   await a.waitForFunction(() => window.__saEmuSignIn);
   await a.evaluate(() => window.__saEmuSignIn('claude-test-1', 'claude-test@example.com', 'Claude Test'));
   await a.waitForFunction(() => document.getElementById('profile').classList.contains('in'));
-  await tap(a, 'ECE 1000');
+  await tap(a, 'ENGL 1010');
   const uid = await until(() => a.evaluate(() => JSON.parse(localStorage.getItem('smart-advisor:owner'))?.uid));
-  assert.deepEqual((await until(async () => { const d = await remote(uid); return d?.taken.length && d; })).taken, ['ECE 1000']);
+  assert.deepEqual((await until(async () => { const d = await remote(uid); return d?.taken.length && d; })).taken, ['ENGL 1010']);
 
-  // device B: a guest taps MATH 1210, then signs in -> union
+  // device B: a guest taps COMM 1020, then signs in -> union
   const b = await page();
   await b.goto(APP + '?emu');
-  await b.waitForSelector('.box[data-id="MATH 1210"]');
-  await tap(b, 'MATH 1210');
+  await b.waitForSelector('.box[data-id="COMM 1020"]');
+  await tap(b, 'COMM 1020');
   await b.waitForFunction(() => window.__saEmuSignIn);
   await b.evaluate(() => window.__saEmuSignIn('claude-test-1', 'claude-test@example.com', 'Claude Test'));
   const merged = await until(async () => { const d = await remote(uid); return d?.taken.length === 2 && d; });
-  assert.deepEqual(merged.taken.sort(), ['ECE 1000', 'MATH 1210']);
-  assert.deepEqual((await taken(b)).sort(), ['ECE 1000', 'MATH 1210']);
-  // ...and device A got MATH 1210 live, without a reload
-  assert.ok(await until(async () => (await taken(a)).includes('MATH 1210')));
-  assert.ok(await a.evaluate(() => document.querySelector('.box[data-id="MATH 1210"]').classList.contains('done')));
+  assert.deepEqual(merged.taken.sort(), ['COMM 1020', 'ENGL 1010']);
+  assert.deepEqual((await taken(b)).sort(), ['COMM 1020', 'ENGL 1010']);
+  // ...and device A got COMM 1020 live, without a reload
+  assert.ok(await until(async () => (await taken(a)).includes('COMM 1020')));
+  assert.ok(await a.evaluate(() => document.querySelector('.box[data-id="COMM 1020"]').classList.contains('done')));
 
   // a settings change on A reaches B
   await openGear(a);
