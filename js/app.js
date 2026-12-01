@@ -2457,7 +2457,9 @@ async function saveCalendar() {
   const ics = buildICS(schedSecs(), c.d, { name: (s) => schedName(codeLabel(s), s.title), room: roomOf, code: sched.term });
   const file = new File([ics], `${t.replace(/ /g, '-')}-classes.ics`, { type: 'text/calendar' });
   const skipped = [...new Set(c.untimed.map(codeLabel))];
-  const said = `${new Set(c.events.map((e) => e.sec)).size} classes saved${skipped.length ? ` · no set times: ${skipped.join(', ')}` : ''}`;
+  // a class with no section chosen (or none that fits) isn't in the file either
+  const picks = sched.list[sched.idx]?.picks || [], none = sched.courses.filter((x, i) => !picks[i]).map((x) => x.code);
+  const said = `${classesWord(new Set(c.events.map((e) => e.sec)).size)} saved${none.length ? ` · no section: ${none.join(', ')}` : ''}${skipped.length ? ` · no set times: ${skipped.join(', ')}` : ''}`;
   // opened from the Home Screen an iPhone has no downloads: the share sheet instead
   if (navigator.standalone && navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); toast(said); } catch (e) { if (e?.name !== 'AbortError') toast('Couldn’t share it'); }

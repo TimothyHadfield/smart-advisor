@@ -45,7 +45,7 @@ jobs:
           node scripts/build-seasons.mjs && node --test tests/seasons.test.mjs || git checkout -- data/seasons.json
 
       - name: Rebuild class difficulty (from the sections and ratings just fetched)
-        run: node scripts/build-difficulty.mjs
+        run: node scripts/build-difficulty.mjs || git checkout -- data/difficulty.json
 
       - name: Test data shape
         run: |

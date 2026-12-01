@@ -87,6 +87,7 @@ for (const desktop of [false, true]) test(`${desktop ? 'laptop' : 'phone'}: regi
   await p.waitForFunction(() => !document.querySelector('#scCal').disabled);
   await shot(p, `cal-mine-${desktop ? 'laptop' : 'phone'}`);
   assert.match((await save(p)).text, /DTSTART;TZID=America\/Denver:20260819T090000/);
+  assert.match(await p.$eval('#toast', (e) => e.innerText), /^2 classes saved · no section: MATH 2210/);
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(p.errors, []);
   await p.context().close();
