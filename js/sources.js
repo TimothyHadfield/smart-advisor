@@ -17,6 +17,9 @@ export const GPA_SCALE = 'https://www.uvu.edu/academic-standards/docs/gpa_calcul
 export const UVU_DATES = 'https://www.uvu.edu/schedule/';
 // a student's UVU e-mail (UVID@uvu.edu: the address UVU's matriculation forms send to); '' without a UVID
 export const uvuEmail = (uvid) => (/^\d{8}$/.test(String(uvid || '')) ? `${uvid}@uvu.edu` : '');
+// UVU's limits on outside credit: the catalog's graduation page (UVU credits) and the CPL FAQ (prior learning)
+export const GRADUATION = `${CATALOG}/graduation/`;
+export const CPL_FAQ = 'https://www.uvu.edu/cpl/faq.html';
 // CourseLeaf program page tabs
 const TAB = { requirements: '#requirementstextcontainer', plan: '#graduationplantextcontainer' };
 
@@ -59,6 +62,10 @@ export function sourceLink(kind, d = {}) {
       return { url: GPA_SCALE, label: 'UVU grade points', date: '2026-11-19' };
     case 'dates': // a semester's registration days (data/uvu-dates.json terms[code]); UVU's list of semesters without one
       return { url: d.term?.url || UVU_DATES, label: 'UVU dates' };
+    case 'limits':
+      return { url: GRADUATION, label: 'UVU graduation rules', date: '2026-12-01' };
+    case 'cpl':
+      return { url: CPL_FAQ, label: 'Prior learning', date: '2026-12-01' };
     case 'url':
       return d.url ? { url: d.url, label: d.label || 'Source', date: d.date || null } : null;
     default:
@@ -148,6 +155,9 @@ export const DATA_SOURCES = [
   // every minor's requirements as the planner reads them (scripts/build-minors.mjs), from the catalog's own pages
   { match: /^(\d{4}-\d{4}\/)?minors\.json$/, url: () => `${CATALOG}/programs/`, date: (d) => d.generated || d.fetched,
     records: (d) => (d.minors || []).map((m) => [m.id, m]), link: (m) => sourceLink('program', { program: m }) },
+  // what AP, IB, CLEP and DSST scores give (scripts/build-outside-credit.mjs), from UVU's four tables
+  { match: /^outside-credit\.json$/, url: (d) => d.source, date: (d) => d.read,
+    records: (d) => (d.exams || []).map((x) => [x.id, x]), link: (x) => sourceLink('url', { url: x.url || x.rows?.[0]?.url, label: 'UVU table' }) },
   // short class names / requirement labels (scripts/build-short-titles.mjs), made from the catalog's own titles
   { match: /^short-titles\.json$/, url: () => `${CATALOG}/search/`, date: (d) => d.generated },
 ];

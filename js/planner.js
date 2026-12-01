@@ -484,9 +484,12 @@ export function outsideClasses(model, completed) {
   const courses = model.program.courses || {};
   const out = [];
   for (const k of completed) {
+    // outside credit with no matching class (js/credit.js): elective credit only
+    const e = typeof k === 'string' && k.startsWith('credit:') ? /^credit:(\d+(?:\.\d+)?):/.exec(k) : null;
+    if (e) { out.push({ code: 'ELECTIVE 1900', credits: Number(e[1]) }); continue; }
     if (typeof k !== 'string' || used.has(k) || !/^[A-Z]{2,5} \d{4}[A-Z]{0,2}$/.test(k) || courseLevel(k) < 1000) continue;
     const c = courses[k];
-    out.push({ code: k, credits: typeof c?.credits === 'number' && c.credits > 0 ? c.credits : 3 });
+    out.push({ code: k, credits: typeof c?.credits === 'number' && c.credits > 0 ? c.credits : model.hours?.[k] ?? 3 });
   }
   return out.sort((a, b) => a.code.localeCompare(b.code));
 }

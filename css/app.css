@@ -956,5 +956,15 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .minors #minFx { color: var(--fg); font-size: 14px; }
 .minors #minFx:empty { display: none; }
 .load .pick-list em { flex: none; margin-left: auto; color: var(--green); font-style: normal; font-size: 12px; font-weight: 600; }
+.credit .pick-list span { flex: 1; font-size: 13px; line-height: 1.35; }
+.credit .pick-list span b, .credit .pick-list button.on span { color: inherit; width: auto; }
+.credit .pick-list button > b { width: 64px; }
+.credit .pick-list button.on::after { flex: none; }
+.credit .pick-list button:disabled { cursor: default; }
+.credit .pick-list em { padding-left: 10px; }
+.credit .pick-list em.off { color: var(--muted); font-weight: 400; }
+.credit .src:empty { display: none; }
+.credit .src .bad { color: var(--bad); font-weight: 600; }
+.credit #crSeg[hidden] { display: none; }
 .load .src { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
 @media (pointer: coarse) { .sem-heavy::after { content: ""; position: absolute; top: 50%; left: -3px; right: -5px; height: 41px; transform: translateY(-50%); } }

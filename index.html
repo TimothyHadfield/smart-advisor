@@ -90,6 +90,7 @@
       <div id="acctSettings" hidden><button type="button" id="acctDelete" class="danger wide">Delete account</button></div>
       <button type="button" id="acctSignOut" class="ghost wide" hidden>Sign out</button>
     </div>
+    <button type="button" class="pg-row pg-btn" id="pfCredit"><span>Outside credit</span><b id="pfCreditN"></b></button>
     <a id="pfAudit" class="ghost wide pf-audit" target="_blank" rel="noopener" hidden>View submitted audit</a>
     <p class="acct-msg" id="acctMsg"></p>
   </div>
@@ -265,6 +266,17 @@
     <p class="src" id="minFx" role="status"></p>
     <p class="src" id="minSrc"></p>
     <div class="row"><button type="button" class="ghost" id="minBack" hidden>Back</button><span></span><button type="button" class="ghost" id="minAdd" hidden>Add minor</button><button value="ok" class="ok">Done</button></div>
+  </form>
+</dialog>
+<!-- outside credit: AP, IB, CLEP and DSST scores and what UVU gives for them -->
+<dialog id="crDlg" class="pick tracks move load credit">
+  <form method="dialog">
+    <div class="sec-head"><b>Outside credit</b><span id="crSub"></span></div>
+    <div class="seg" id="crSeg" role="group" aria-label="Test" hidden><button type="button" data-t="AP">AP</button><button type="button" data-t="IB">IB</button><button type="button" data-t="CLEP">CLEP</button><button type="button" data-t="DSST">DSST</button></div>
+    <ul class="pick-list" id="crList"></ul>
+    <p class="src" id="crNote"></p>
+    <p class="src" id="crSrc"></p>
+    <div class="row"><button type="button" class="ghost" id="crBack" hidden>Back</button><button type="button" class="ghost" id="crAdd">Add a score</button><button type="button" class="ghost" id="crUndo" hidden>Undo</button><span></span><button value="ok" class="ok">Done</button></div>
   </form>
 </dialog>
 <dialog id="moveDlg" class="pick tracks move">

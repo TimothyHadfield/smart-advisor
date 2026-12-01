@@ -26,6 +26,7 @@ import { needTree, gatePhrases, isAlternative, unlocksOf, statusText, offeredTex
 import { initGlossary } from './glossary.js';
 import { seasonTable, gradeMeets } from './rules.js';
 import { closeMinors, countedClasses, CLOSE } from './minors.js';
+import { normEntries, putEntry, dropEntry, evaluate, over, without, limitsFor, limitLines, scoreText, giveText } from './credit.js';
 import { ZOOM, clamp, pinchStart, pinchStep, widthZoom, dragGuard, sheetDrag } from './touch.js';
 
 const $ = (id) => document.getElementById(id);
@@ -97,6 +98,7 @@ const account = initAccount({
 });
 function redraw() {
   if (!model) return;
+  if (creditList().length && !creditData) loadCredit().then((d) => d && refresh());
   $('gradesOn').checked = !!state.settings.grades;
   $('setSemColors').checked = state.settings.semColors !== false;
   renderLabels();
@@ -111,15 +113,37 @@ const planSig = () => JSON.stringify([state.plan.programs, state.plan.catalogYea
 const ui = { view: 'actual', sub: 'plan' };
 const exploring = () => ui.view === 'hypo';
 const actualSet = () => new Set(state.done[major()] || []);
-const hypoOf = () => normHypo(actualSet(), state.settings.hypo?.[major()]);
+// outside credit (AP, IB, CLEP, DSST scores: settings.credit, js/credit.js) laid over the actual classes, never saved in them
+let creditData = null, creditLoad = null; // data/outside-credit.json, read once a score is saved or the sheet opens
+const creditList = () => normEntries(state.settings.credit);
+const loadCredit = () => (creditLoad ??= getJSON(`${DATA}/outside-credit.json`).then((d) => { creditData = d; if (!d) creditLoad = null; return d; }));
+function creditNow(entries = creditList()) {
+  if (!entries.length || !creditData || !model) return null;
+  const aas = /-aas$/.test(major() || ''), lists = new Map(model.units.filter((u) => u.kind === 'placeholder').map((u) => [u, genEdList(u, gened, { aas, courses: {} })]));
+  return evaluate({ entries, data: creditData, real: actualSet(), inProgram, boxes: [...lists.keys()].filter((u) => lists.get(u)),
+    boxOk: (u, code) => !aas || lists.get(u).groups.some((g) => g.courses.some((c) => c.code === code || (c.alts || []).includes(code))), cap: limitsFor(entry(major()))?.cap ?? null });
+}
+// the student's real classes: actual + outside credit (the same as actual without any)
+function realSet() {
+  const ev = creditNow();
+  if (model) model.hours = ev?.hours || null;
+  return over(actualSet(), ev);
+}
+// their grades: outside credit shows as TR
+function realGrades() {
+  const ev = creditNow(), g = gradeMap();
+  return ev?.codes.length ? { ...g, ...Object.fromEntries(ev.codes.map((c) => [c, 'TR'])) } : g;
+}
+const hypoOf = () => normHypo(realSet(), state.settings.hypo?.[major()]);
 // the classes counted on screen (flowchart, plan, Classes, schedule)
-const doneSet = () => viewSet(actualSet(), state.settings.hypo?.[major()], ui.view);
+const doneSet = () => viewSet(realSet(), state.settings.hypo?.[major()], ui.view);
 function setHypo(h) { state.settings.hypo = { ...(state.settings.hypo || {}), [major()]: h }; }
 // marking a class (Explore tap, the class sheet's Taken switch, a Gen Ed list pick): in Explore it is a
 // possibility, never the actual classes; outside Explore it changes the actual classes (as added by hand)
 function setDone(set) {
-  if (exploring()) { setHypo(hypoFrom(actualSet(), set)); save(); return; }
+  if (exploring()) { setHypo(hypoFrom(realSet(), set)); save(); return; }
   const before = actualSet(), src = srcMap();
+  set = without(set, before, creditNow()); // what a score gives is never saved as a class
   for (const k of set) if (!before.has(k)) src[k] = 'added';
   for (const k of before) if (!set.has(k)) delete src[k];
   setActual(set);
@@ -127,11 +151,11 @@ function setDone(set) {
 // Explore = a sandbox: nothing personal shows (D24)
 const sandbox = () => !!model && exploring();
 // the grades shown and planned with: none in the sandbox (every selected class counts as plain Taken, passed)
-const viewGrades = () => (sandbox() ? {} : gradeMap());
+const viewGrades = () => (sandbox() ? {} : realGrades());
 // what a mark starts from: what the screen shows
 const tapSet = () => doneSet();
 // the actual classes (audit import, Classes); taps that now change nothing drop out
-function setActual(set) { state.done[major()] = [...set]; setHypo(normHypo(new Set(set), state.settings.hypo?.[major()])); save(); }
+function setActual(set) { state.done[major()] = [...set]; setHypo(normHypo(over(new Set(set), creditNow()), state.settings.hypo?.[major()])); save(); }
 const srcMap = () => { state.settings.src = { ...(state.settings.src || {}) }; return (state.settings.src[major()] = { ...(state.settings.src[major()] || {}) }); };
 const gradeMap = () => (state.grades[major()] ??= {});
 // hypothetical grades (Tim, 2026-11-19: "hypothetical GPA if they put in hypothetical grades in future classes (which
@@ -146,8 +170,8 @@ function setHgrade(id, g) {
 }
 // not finished for real: not taken, or in progress (Explore taps don't count)
 function unfinished(n) {
-  const a = actualSet();
-  return !nodeDone(n, a) || statusOf(boxGrade(n, a, gradeMap())) === 'ip';
+  const a = realSet();
+  return !nodeDone(n, a) || statusOf(boxGrade(n, a, realGrades())) === 'ip';
 }
 // a class box (or Gen Ed box) can take one outside Explore (Explore shows nothing personal, D24)
 const hgradeOk = (n) => !!n && !sandbox() && ['course', 'option', 'placeholder'].includes(n.kind) && unfinished(n);
@@ -264,6 +288,7 @@ async function boot() {
   wireClassSheet();
   wireMove();
   wireMinors();
+  wireCredit();
   wireApply();
   wireClasses();
   wireNoAudit();
@@ -299,7 +324,7 @@ async function buildFor(ids, year) {
   const anyOld = parts.some((p) => isOld(p.year));
   const [currentPC, yearPC, ge, seasons, current, diff] = await Promise.all([getJSON(`${DATA}/prereq-courses.json`),
     isOld(y) ? getJSON(`${DATA}/${y}/prereq-courses.json`) : null, ofYear('gened.json'), getJSON(`${DATA}/seasons.json`),
-    anyOld ? getJSON(`${DATA}/courses.json`) : null, diffData || getJSON(`${DATA}/difficulty.json`)]);
+    anyOld ? getJSON(`${DATA}/courses.json`) : null, diffData || getJSON(`${DATA}/difficulty.json`), creditList().length ? loadCredit() : null]);
   diffData = diff || null;
   seasonsData = seasons;
   if (current) parts = parts.map((p) => (isOld(p.year) ? { ...p, program: programWithCurrentPrereqs(p.program, current) } : p));
@@ -775,12 +800,19 @@ function nodeDone(n, completed) {
   if (n.kind === 'option') return labsDone && unitDone(n, completed);
   return labsDone && unitDone(n, completed);
 }
+// taken because of a score (outside Explore): it goes in Profile, Outside credit
+function byCredit(n) {
+  if (exploring() || !nodeDone(n, realSet()) || nodeDone(n, actualSet())) return false;
+  toast('Counted from Outside credit');
+  return true;
+}
 // the keys a box puts in the taken set
 const keysOf = (n) => (n.kind === 'course' || n.kind === 'option' ? [n, ...(n.labs || [])].flatMap((u) => u.codes) : [n.id]);
 
 function toggle(n, el) {
   const s = tapSet();
   if (nodeDone(n, s)) {
+    if (byCredit(n)) return;
     // untake it (and its folded lab, and an "or" alternative), then everything tapped that needed it.
     // Hypothetical only: an actual class is hidden, not deleted, and keeps its grade; actual classes that
     // needed it stay (the audit is the truth)
@@ -788,7 +820,7 @@ function toggle(n, el) {
     const keys = n.kind === 'choice' ? [n.id, ...(n.options || []).flatMap((o) => [...(o.codes || []), ...(o.alts || [])])] : keysOf(n);
     keys.push(...pickKeysOf(s, n.id)); // the class picked from its Gen Ed list
     for (const k of keys) s.delete(k);
-    setDone(cascadeUntake(model, s, actualSet()));
+    setDone(cascadeUntake(model, s, realSet()));
   } else {
     const chk = tapCheck(model, n, s);
     if (!chk.ok) { blocked(el, chk.missing); return; }
@@ -946,9 +978,10 @@ function wireGenEd() {
     const el = $('boxes').querySelector(`.box[data-id="${CSS.escape(n.id)}"]`);
     if (n.kind === 'choice') {
       if (optionDone({ codes: c.codes, alts: [] }, s)) {
+        if (byCredit(n)) return;
         // tap a taken option again: untake it (and what needed it); hypothetical, grades kept
         for (const k of c.codes) s.delete(k);
-        setDone(cascadeUntake(model, s, actualSet()));
+        setDone(cascadeUntake(model, s, realSet()));
         refresh(); drawGenEd();
         return;
       }
@@ -1231,8 +1264,8 @@ function renderHome() {
     for (const id of ['hmGoFlow', 'hmGoSched']) $(id).textContent = '';
     return;
   }
-  const actual = actualSet();
-  const grades = gradeMap();
+  const actual = realSet();
+  const grades = realGrades();
   const plan = exploring() ? makePlan(model, actual, { ...planOpts(true), grades }) : lastPlan;
   const finished = new Set([...actual].filter((k) => statusOf(grades[k]) !== 'ip'));
   const ids = progParts.map((p) => p.id);
@@ -1408,7 +1441,7 @@ function renderClasses() {
   const order = new Map();
   lastPlan.semesters.forEach((s, i) => s.items.forEach((it) => { if (!order.has(it.unitId)) order.set(it.unitId, i); }));
   // Hypothetical: no grades, so no GPA line and no Current / AP/CE groups (all selected classes are Taken)
-  const groups = classGroups({ model, completed: doneSet(), actual: actualSet(), grades: viewGrades(), src: state.settings.src?.[major()] || {},
+  const groups = classGroups({ model, completed: doneSet(), actual: realSet(), grades: viewGrades(), src: state.settings.src?.[major()] || {},
     catalog: courseCat.map, order, when: (i) => shortTerm(lastPlan.semesters[i].term) });
   const g = gpa(groups.filter((x) => x.key !== 'need').flatMap((x) => x.rows));
   $('clGpa').style.visibility = sandbox() ? 'hidden' : ''; // (keeps + Add class where it is)
@@ -1449,7 +1482,7 @@ function removeClass(r) {
   if (r.src === 'tap') {
     const s = tapSet();
     for (const k of [r.key, r.code, ...pickKeysOf(s, r.key)].filter(Boolean)) s.delete(k);
-    setDone(cascadeUntake(model, s, actualSet()));
+    setDone(cascadeUntake(model, s, realSet()));
     refresh();
     return;
   }
@@ -1461,6 +1494,8 @@ function removeClass(r) {
   refresh();
   toast(`${r.label} removed`, () => { state.done[major()] = snap.done; state.settings.src = { ...(state.settings.src || {}), [major()]: snap.src }; save(); refresh(); });
 }
+// a Classes row that comes from a score
+const fromCredit = (r) => r.group !== 'need' && !!creditNow()?.add.some((k) => (k === r.key || k === r.code) && !actualSet().has(k));
 // the Add / edit sheet: search (add) -> Taken | Current + grade
 const ed = { mode: 'add', code: null, row: null, status: 'taken' };
 function edStep(step) {
@@ -1522,6 +1557,7 @@ function wireClasses() {
     const b = e.target.closest('button[data-r]');
     const r = b && clRows[+b.dataset.r];
     if (!r) return;
+    if (!sandbox() && fromCredit(r)) { openCredit(); return; }
     // Hypothetical: a class opens its class sheet (Taken switch, no grades), not the grade editor
     if (r.group === 'need' || (sandbox() && r.unit)) openNeed(r); else if (!sandbox()) openEditClass(r);
   });
@@ -1682,6 +1718,7 @@ function wireNav() {
 function fillProfile() {
   const own = state.settings.name;
   if (document.activeElement !== $('pfName')) $('pfName').value = own ? capName(own) : displayName(who) || '';
+  fillCreditRow();
   $('pfProgs').textContent = progParts.length ? progParts.map((p) => p.program.name).join(' + ') : 'Pick your program';
 }
 // "View submitted audit" (account menu): the exact file last applied from Import audit, kept on this device
@@ -1709,6 +1746,89 @@ function wireProfile() {
     renderHome();
   });
   $('pfName').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+}
+
+// ---------- Outside credit (the circle's menu): AP, IB, CLEP and DSST scores ----------
+// Tim picked (2026-10-22): "AP/IB/CLEP/DSST calculator from UVU's own tables" and the UVU-credit limits check.
+// Steps: the student's scores + UVU's limits -> an exam list per test -> that exam's scores (tap one to add it).
+const cr = { test: 'AP', exam: null, undo: null };
+function fillCreditRow() {
+  const n = creditList().length;
+  $('pfCreditN').textContent = n ? `${n} score${n === 1 ? '' : 's'}` : 'Add';
+}
+// (Undo is in the sheet: a toast would be behind it)
+function saveCredit(list) {
+  cr.undo = creditList();
+  state.settings.credit = list; // ([] when empty, so the account's copy empties too)
+  save(); refresh(); fillCreditRow();
+}
+async function openCredit() {
+  cr.exam = cr.undo = null;
+  $('crDlg').dataset.step = 'list';
+  drawCredit();
+  openDlg($('crDlg'));
+  await loadCredit();
+  refresh();
+  if ($('crDlg').open) drawCredit();
+}
+const crLink = (r, text) => linkHTML(sourceLink('url', { url: r.url, label: 'UVU table' }), text);
+function drawCredit() {
+  const step = $('crDlg').dataset.step, ev = creditNow(), list = $('crList');
+  $('crSeg').hidden = step !== 'exams';
+  $('crBack').hidden = step === 'list';
+  $('crAdd').hidden = step !== 'list';
+  $('crUndo').hidden = step !== 'list' || !cr.undo;
+  if (!creditData) { list.innerHTML = `<li class="none">${creditLoad ? 'Loading…' : 'Couldn’t load UVU’s tables'}</li>`; $('crSub').textContent = ''; $('crNote').innerHTML = $('crSrc').innerHTML = ''; return; }
+  const src = (url) => sourceLine([sourceLink('url', { url, label: 'UVU’s table', date: creditData.read })]);
+  if (step === 'list') {
+    $('crSub').textContent = 'Test scores and the UVU credit they give';
+    list.innerHTML = (ev?.rows || []).map((r) => `<li><button type="button" data-del="${esc(r.id)}" aria-label="Remove ${esc(r.test)} ${esc(r.exam)}"><span><b>${esc(r.test)} ${esc(r.exam)}</b>`
+      + `${r.low ? esc(` · ${scoreText(r, r.test)}`) : ''}<br>${esc(r.gives.map(giveText).join(' + ') || 'No credit')}</span><em>Remove</em></button></li>`).join('') || '<li class="none">No scores yet</li>';
+    const lim = limitsFor(entry(major()));
+    const tot = model ? P.degreeTotals(model, realSet(), lastPlan?.semesters && !exploring() ? lastPlan.semesters : makePlan(model, realSet(), { ...planOpts(true), grades: realGrades() }).semesters).credits : 0;
+    // not UVU's: these scores + what the audit marks transfer / AP / concurrent
+    const rows = model ? classGroups({ model, completed: actualSet(), actual: actualSet(), grades: gradeMap(), src: {}, catalog: courseCat.map }) : [];
+    const away = (rows.find((g) => g.key === 'apce')?.rows || []).reduce((a, r) => a + (Number(r.credits) || 0), 0) + (ev?.credits || 0);
+    const lines = model ? limitLines(lim, { total: tot, away, exams: ev?.credits || 0 }) : [];
+    $('crNote').innerHTML = lines.map((l) => `<span class="${l.bad ? 'bad' : ''}">${esc(l.text)}</span>`).join('<br>') + (lim && !lim.grad ? `${lines.length ? '<br>' : ''}Your program may ask for more. ` : '')
+      + (lim && !lim.grad ? sourceLine([sourceLink('limits'), sourceLink('cpl')]) : '');
+    $('crSrc').innerHTML = `UVU decides from your official scores. ${sourceLine([{ ...sourceLink('url', { url: creditData.source, label: 'UVU transfer credit', date: creditData.read }) }])}`;
+    return;
+  }
+  $('crNote').innerHTML = '';
+  if (step === 'exams') {
+    for (const b of $('crSeg').children) b.classList.toggle('on', b.dataset.t === cr.test);
+    const xs = creditData.exams.filter((x) => x.test === cr.test), have = new Set(creditList().map((e) => e.id));
+    $('crSub').textContent = 'Pick the exam';
+    list.innerHTML = xs.map((x) => `<li><button type="button" data-exam="${esc(x.id)}"${x.none ? ' disabled' : ''}${have.has(x.id) ? ' class="on"' : ''}><span>${esc(x.exam)}</span>${x.none ? '<em class="off">Not accepted</em>' : ''}</button></li>`).join('');
+    $('crSrc').innerHTML = src(xs.find((x) => x.rows[0])?.rows[0].url || creditData.source);
+    return;
+  }
+  const x = creditData.exams.find((e) => e.id === cr.exam);
+  if (!x) return;
+  const now = creditList().find((e) => e.id === x.id);
+  $('crSub').textContent = `${x.test} ${x.exam}: pick your score`;
+  // what each score would give, next to the other scores
+  const would = (s) => creditNow(putEntry(creditList(), { id: x.id, s }))?.rows.find((r) => r.id === x.id);
+  list.innerHTML = x.rows.map((r) => `<li><button type="button" data-score="${r.low}"${now && now.s >= r.low && now.s <= r.high ? ' class="on"' : ''}><b>${esc(scoreText(r, x.test))}</b><span>${esc((would(r.low)?.gives || []).map(giveText).join(' + '))}</span></button></li>`).join('')
+    + `<li><button type="button" data-score="0"${now && now.s < x.rows[0].low ? ' class="on"' : ''}><b>Below ${x.rows[0].low}</b><span>No credit</span></button></li>`;
+  $('crSrc').innerHTML = src(x.rows[0].url);
+}
+function wireCredit() {
+  const dlg = $('crDlg'), step = (s) => { dlg.dataset.step = s; drawCredit(); $('crList').scrollTop = 0; };
+  $('pfCredit').addEventListener('click', () => { $('pfDlg').close(); openCredit(); });
+  $('crAdd').addEventListener('click', () => step('exams'));
+  $('crBack').addEventListener('click', () => step(dlg.dataset.step === 'score' ? 'exams' : 'list'));
+  $('crUndo').addEventListener('click', () => { saveCredit(cr.undo); cr.undo = null; drawCredit(); });
+  $('crSeg').addEventListener('click', (e) => { const b = e.target.closest('button[data-t]'); if (b) { cr.test = b.dataset.t; step('exams'); } });
+  $('crList').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.exam) { cr.exam = b.dataset.exam; step('score'); return; }
+    if (b.dataset.score != null) { saveCredit(putEntry(creditList(), { id: cr.exam, s: +b.dataset.score })); step('list'); return; }
+    if (b.dataset.del) { saveCredit(dropEntry(creditList(), b.dataset.del)); drawCredit(); }
+  });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 }
 
 // the schedule's own filters, next to it (Tim, 2026-10-23: "Anything that is directly related to the flowchart

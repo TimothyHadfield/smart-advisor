@@ -50,6 +50,13 @@ jobs:
         run: |
           node scripts/build-difficulty.mjs && node --test tests/difficulty.test.mjs || { echo "::warning::Class difficulty not rebuilt; the old data/difficulty.json stays."; git checkout -- data/difficulty.json; }
 
+      - name: Refresh UVU's AP / IB / CLEP / DSST tables
+        # The script refuses a broken or odd read; a failure or a failed test keeps the old one.
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          node scripts/build-outside-credit.mjs && node --test tests/credit.test.mjs || { echo "::warning::Outside credit not refreshed; the old data/outside-credit.json stays."; git checkout -- data/outside-credit.json; }
+
       - name: Test data shape
         run: |
           node tests/sections.test.mjs
@@ -57,7 +64,7 @@ jobs:
 
       - name: Commit changed data
         run: |
-          git add data/sections data/rmp.json data/seasons.json data/difficulty.json
+          git add data/sections data/rmp.json data/seasons.json data/difficulty.json data/outside-credit.json
           if git diff --cached --quiet; then
             echo "No data changes."
             exit 0

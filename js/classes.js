@@ -169,6 +169,9 @@ export function classGroups({ model, completed, actual, grades = {}, src = {}, c
     }
     if (seen.has(key)) continue;
     seen.add(key);
+    // outside credit with no matching class (js/credit.js)
+    const ex = /^credit:([\d.]+):(.+)\/(.+)$/.exec(key);
+    if (ex) { put({ key, code: null, label: 'Elective', title: ex[2], credits: Number(ex[1]), grade: 'TR', src: 'added', unit: null }, true); continue; }
     const cu = model.byCode[key] || optUnit.get(key);
     const c = info(key);
     put({ key, code: key, label: key, title: c.title || '', credits: c.credits ?? null, grade: grades[key] || '', src: srcOf(key, actual, src), unit: cu ? (model.byCode[key] ? cu.id : key) : null }, !!cu);

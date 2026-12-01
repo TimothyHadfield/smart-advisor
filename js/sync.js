@@ -11,8 +11,9 @@
 // hypo = flowchart taps {[program]: {add, del}}, src = where actual classes came from {[program]: {key: 'audit'|'added'}}
 // (js/classes.js) · when = {[class code]: "Fall 2025"}, the semester each audit class was taken (hover label)
 // moves / locks = the plan's moved classes {[program]: {item id: term}} and locked semesters {[program]: {term: [item ids]}}
+// credit = AP / IB / CLEP / DSST scores [{id, s}] (js/credit.js); what they give is never saved
 // name = the student's own display name (Profile), labels = flowchart box labels 'code' | 'title' | 'both' (labelsHand: picked by hand)
-const SETTINGS = ['max', 'summers', 'start', 'grades', 'sched', 'lastTerm', 'tracks', 'hypo', 'src', 'when', 'semColors', 'name', 'labels', 'labelsHand', 'hgrade', 'agrade', 'moves', 'locks'];
+const SETTINGS = ['max', 'summers', 'start', 'grades', 'sched', 'lastTerm', 'tracks', 'hypo', 'src', 'when', 'semColors', 'name', 'labels', 'labelsHand', 'hgrade', 'agrade', 'moves', 'locks', 'credit'];
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const strList = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
 const strMap = (v) => (isObj(v) ? Object.fromEntries(Object.entries(v).filter(([, g]) => typeof g === 'string')) : {});
