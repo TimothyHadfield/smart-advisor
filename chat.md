@@ -175,3 +175,9 @@ _One entry per session, newest at the bottom, capped at 60 KB. Older entries are
 - **Built:** `settings.agrade` (audit's official letters) + `auditLock()` (7eff87b); "IP B" tag; lab tag `.lgr` at the box bottom + Class/Lab grids in the sheet; `js/auditfile.js` + `#pfAudit` in the account menu (1eb80c8).
 - **Verified:** unit 1266 / 1265 pass / 0 fail / 1 skip; e2e auditfile 2, hgrade 4, import, hypo, flowbar 10, home 6, iphone 7, hover 6, gradelock 2, classes 4, fresh, ui 8, polish 5: all pass (WebKit 393 + 1280, made-up data; screenshots looked at). PDF test failed first (WebKit refused a Blob in IndexedDB) → store bytes.
 - **Open:** real-iPhone check of the PDF opening; old imports need one re-import for the link.
+
+## 2026-12-14 · Design pass + Starting out
+- **Asked (Tim):** a full design pass before anyone else sees the site: no overlaps, better side panel (short summary, difficulty), "I'm a ___" onboarding with transfer / AP / CE help and several possible majors, better "pick ___" boxes. Full words in progress.md, Authorized next steps. "Just go with your recommendation."
+- **Built:** plan electives follow the catalog's sample plan (7b5a315); class panel, group frames, legend, short names; Starting out + Compare majors; Transfer Guide + CE data with a weekly refresh. Found on the way: pinch-zoom stopped when a finger began on a group frame (fixed); uploading an audit with no major picked could not be applied cleanly (guarded).
+- **Verified:** unit 3,665 pass / 0 fail / 1 skip; every e2e file except the emulator ones passes (19 tests updated to the new wording after reading each failure; 5 new in `start.e2e.mjs`). Screenshots looked at: 393 and 1366 px, light and dark, EE / Nursing / Psychology. Live file checked after the push (bd774d3).
+- **Open:** merge `class-info`; a real iPhone; things recommended before outreach (NOT verified list).
