@@ -62,6 +62,7 @@ export function buildModel(program, opts = {}) {
   program = forMajor(program);
   const courses = program.courses || {};
   const planIndex = gradPlanIndex(program.gradPlan || []);
+  const planRows = gradPlanRows(program.gradPlan || []);
   const planNamed = new Set((program.gradPlan || []).flatMap((t) => t.items.map((x) => x.code).filter(Boolean)));
   const back = backCoreqs(courses);
   const minPlanSem = (codes) => Math.min(99, ...codes.map((k) => planIndex[k] ?? 99));
@@ -112,9 +113,9 @@ export function buildModel(program, opts = {}) {
       for (const k of u.codes) byCode[k] ??= u;
     } else if (r.type === 'placeholder') {
       const free = /general\s+education/i.test(r.area || '') ? null : electiveKind(r.label, r.area);
-      units.push({ id: r.id ?? `ph:${i}`, kind: 'placeholder', label: r.label, title: r.text || '', credits: r.credits || 0, area: r.area, order: i, planSem: planIndex[r.label] ?? 99, prog: r.prog, ...(free ? { free, upperCr: upperOf(r.label, r.credits || 0, free) } : {}) });
+      units.push({ id: r.id ?? `ph:${i}`, kind: 'placeholder', label: r.label, title: r.text || '', credits: r.credits || 0, area: r.area, order: i, planSem: planIndex[r.label] ?? 99, planRows: planRows[r.label], prog: r.prog, ...(free ? { free, upperCr: upperOf(r.label, r.credits || 0, free) } : {}) });
     } else if (r.type === 'choice') {
-      const g = { id: r.id ?? `choice:${i}`, kind: 'choice', label: r.label, title: r.text || '', credits: r.credits || 0, pick: r.pick, area: r.area, order: i, options: [], planSem: planIndex[r.label] ?? 99, prog: r.prog, minGrade: r.minGrade ?? null };
+      const g = { id: r.id ?? `choice:${i}`, kind: 'choice', label: r.label, title: r.text || '', credits: r.credits || 0, pick: r.pick, area: r.area, order: i, options: [], planSem: planIndex[r.label] ?? 99, planRows: planRows[r.label], prog: r.prog, minGrade: r.minGrade ?? null };
       // "complete one of the following tracks": option.section names its track
       if (Array.isArray(r.tracks) && r.tracks.length > 1) {
         g.tracks = r.tracks;
@@ -274,6 +275,11 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts) {
     const [subj, num] = [x.split(' ')[0], courseLevel(x)];
     return progCourses.some((c) => !dep.codes.includes(c) && c.split(' ')[0] === subj && courseLevel(c) > num && beneathOf(c).has(x));
   };
+  const MATHS = /^(MAT|MATH|STAT) /;
+  const mathAbove = (known, dep) => {
+    const c = known.find((k) => /^MATH? /.test(k) && new RegExp(`${k.replace(' ', '\\s*')}[^.;]{0,12}\\bor (?:higher|above)`, 'i').test(courses[dep.code]?.prereqText || ''));
+    return c && units.find((u) => u.kind === 'choice' && !u.tracks && u.options.length && u.options.every((o) => o.codes.every((k) => MATHS.test(k) && courseLevel(k) > courseLevel(c))));
+  };
   const added = new Map();
   // codes: the alternatives (any one will do); group: every outside code of that "or" (MATH 1050 + 1060 or
   // MATH 1080): the box stands for all of them, so a missing one is no longer assumed done
@@ -282,6 +288,9 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts) {
     // (developmental classes below 1000, MAT 0920, are left to placement)
     const known = codes.filter((c) => courses[c] && courseLevel(c) >= 1000);
     if (!known.length) return;
+    // "MAT 1010 or higher": the degree's own math choice, every option of which is higher, already covers it
+    const higher = mathAbove(known, dep);
+    if (higher) { (dep.afterUnits ??= []).includes(higher.id) || dep.afterUnits.push(higher.id); return; }
     const ge = geBoxes.find((b) => known.some((c) => b.codes.has(c)));
     if (ge) {
       (dep.afterUnits ??= []).includes(ge.u.id) || dep.afterUnits.push(ge.u.id);
@@ -396,6 +405,19 @@ function gradPlanIndex(terms) {
     for (const a of x.alts || []) if (idx[a] === undefined) idx[a] = s;
   }));
   return idx;
+}
+// A requirement the sample plan spreads over several semesters ("Elective" in 1, 2, 3, 5...): each row's credits
+// and semester, in order, so every piece of it goes where the catalog puts it and not all in the first one.
+function gradPlanRows(terms) {
+  const rows = {};
+  terms.forEach((t, s) => t.items.forEach((x) => { if (!x.code && x.label) (rows[x.label] ??= []).push({ s, credits: x.credits || 3 }); }));
+  return rows;
+}
+// the sample-plan semester of the piece that starts `at` credits into the requirement
+export function rowSem(u, at) {
+  let sum = 0;
+  for (const r of u.planRows || []) { sum += r.credits; if (at < sum) return r.s; }
+  return u.planRows?.length ? u.planRows.at(-1).s : u.planSem;
 }
 export function codesOf(expr) {
   if (!expr) return [];
@@ -828,8 +850,11 @@ function planOnce(model, completed, opts) {
       if (cr <= 0) continue;
       const ph = { ...u, credits: cr, unit: u, ...(u.suggest ? { title: `${u.suggest.join(' or ')} (needed for ${u.suggestFor.join(', ')})` } : {}) };
       const ch = chunksOf(cr);
-      if (ch.length <= 1) todo.push(ph);
-      else ch.forEach((c, k) => todo.push({ ...ph, id: `${u.id}#${k}`, credits: c, order: u.order + k / 100 }));
+      // (the credits done already are the first ones; the upper-division share of a free elective comes last)
+      let at = u.credits - cr;
+      const piece = (c) => { const x = { planSem: u.planSem < 99 ? Math.max(u.planSem, rowSem(u, at)) : 99, ...(u.upperCr && u.upperCr < u.credits && at + c > u.credits - u.upperCr ? { upper: true } : {}) }; at += c; return x; };
+      if (ch.length <= 1) todo.push({ ...ph, ...piece(cr) });
+      else ch.forEach((c, k) => todo.push({ ...ph, id: `${u.id}#${k}`, credits: c, order: u.order + k / 100, ...piece(c) }));
     } else if (u.kind === 'choice') {
       const mine = !u.tracks && sharedCodes.size ? u.options.filter((o) => o.codes.every((c) => sharedCodes.has(c))) : [];
       let left = choiceRemaining(u, mine.length ? new Set([...completed, ...mine.flatMap((o) => o.codes)]) : completed);
@@ -865,7 +890,9 @@ function planOnce(model, completed, opts) {
         optsLeft = optsLeft.filter((x) => !u.tracks.includes(x.section) || (x.section === track && x.recommended));
       }
       const opts2 = optsLeft.map((o) => ({ ...o, prereqs: o.planPrereqs }));
-      if (left > 0) chunksOf(left).forEach((c, k) => todo.push({ id: `${u.id}#${k}`, kind: 'choice', label: u.label, title: u.title, credits: c, unit: u, order: u.order + k / 100, planSem: u.planSem, options: opts2, minGrade: u.minGrade }));
+      let at = Math.max(0, u.credits - left);
+      const semOf = (c) => { const x = u.planSem < 99 ? Math.max(u.planSem, rowSem(u, at)) : 99; at += c; return x; };
+      if (left > 0) chunksOf(left).forEach((c, k) => todo.push({ id: `${u.id}#${k}`, kind: 'choice', label: u.label, title: u.title, credits: c, unit: u, order: u.order + k / 100, planSem: semOf(c), options: opts2, minGrade: u.minGrade }));
     }
   }
   // courses this plan schedules (a track's courses count; other tracks' do not)
@@ -1160,6 +1187,7 @@ function planOnce(model, completed, opts) {
       if (off) out.offered = off;
       const pin = pinOf.get(it.id);
       if (pin && !pin.lock) out.moved = true;
+      if (it.upper) out.upper = true;
       if (it.outside) out.neededFor = it.neededFor;
       if (it.kind === 'course' && lowOf.has(it.code)) out.retake = lowOf.get(it.code);
       if (it.kind === 'course' && sharedCodes.has(it.code)) out.shared = true;

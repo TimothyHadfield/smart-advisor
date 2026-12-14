@@ -176,7 +176,9 @@ export function reqShort(label) {
   const lvl = /^([A-Z][A-Z/ ]{1,12}?) (upper|lower)[- ]division(?: electives?)?$/i.exec(s);
   if (lvl && /^[A-Z/ ]+$/.test(lvl[1])) return `${lvl[2][0].toUpperCase()}${lvl[2].slice(1).toLowerCase()}-div ${lvl[1]}`;
   // electives named by their subjects / level
-  const upper = /\bupper[- ]?division\b|\b[3-4]000\b(?! level courses\))/i.test(raw) && !/\bupper or lower\b|\btotal of \d+ upper/i.test(raw) && !/\b1000 or (?:higher|above)\b/i.test(raw);
+  // (only when all of it is: "52 credits of electives, including 17 upper-division" is a free elective)
+  const some = /\bincluding \d+|\bmust have \d+|\bat least (?:\d+|one|two|six|nine)\b.*\b(?:must be )?upper|\b(?:\d+|one|two|three|four|five|six) (?:credits?|of which)?\s*(?:of which )?must be upper|\bmay be necessary|\baccording to\b|\bto meet\b/i.test(raw);
+  const upper = !some && /\bupper[- ]?division\b|\b[3-4]000\b(?! level courses\))/i.test(raw) && !/\bupper or lower\b|\btotal of \d+ upper/i.test(raw) && !/\b1000 or (?:higher|above)\b/i.test(raw);
   const lower = /\blower[- ]?division\b/i.test(raw) && !/\bupper or lower\b/i.test(raw);
   const subj = [...new Set([...raw.matchAll(/\b[A-Z]{2,5}\b(?!\s*\d{4})/g)].map((m) => m[0]).filter((c) => !SUBJ_STOP.has(c)))];
   const elect = /\belectives?\b|\bcredits?\b|\bcourses?\b|\bclasses\b|\bhours\b|\bdivision\b/i.test(raw);
@@ -184,7 +186,7 @@ export function reqShort(label) {
     const t = upper ? `Upper-div ${subj.join('/')}` : lower ? `Lower-div ${subj.join('/')}` : `${subj.join('/')} elective`;
     if (fitsReq(t)) return t;
   }
-  if (/^(?:any|all other|general electives?|select \d+ (?:elective )?credits? of any|students may complete any|successful completion|additional credits|take \w+ elective credits|open elective|complete \d+ (?:hours|credits) of (?:upper or lower division )?electives?|complete any (?:\d{4}|courses?))\b|\b(?:1000|2000)[- ]?(?:level)?,? (?:or (?:higher|above)|\+)|\b(?:1000|2000)\+|free elective/i.test(raw) && !subj.length && !/distribution|humanities|science|literature|anthropology|spanish|history/i.test(raw)) {
+  if (/^(?:any|all other|general electives?|select \d+ (?:elective )?credits? of any|students may complete any|complete \d+ credits of electives|successful completion|additional credits|take \w+ elective credits|open elective|complete \d+ (?:hours|credits) of (?:upper or lower division )?electives?|complete any (?:\d{4}|courses?))\b|\b(?:1000|2000)[- ]?(?:level)?,? (?:or (?:higher|above)|\+)|\b(?:1000|2000)\+|free elective/i.test(raw) && !subj.length && !/distribution|humanities|science|literature|anthropology|spanish|history/i.test(raw)) {
     return upper ? 'Upper-div elective' : lower ? 'Lower-div elective' : 'Free elective';
   }
   if (/^(?:complete|select|take) \d+ credits? of (?:upper|lower)[- ]division electives?$/i.test(s) || /^(?:upper|lower)[- ]division electives?(?: credits)?$/i.test(s)) return upper ? 'Upper-div elective' : 'Lower-div elective';
