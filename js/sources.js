@@ -149,6 +149,9 @@ export const DATA_SOURCES = [
   // how hard each class tends to be: RMP's professor ratings over UVU's sections (scripts/build-difficulty.mjs)
   { match: /^difficulty\.json$/, url: () => RMP_SCHOOL, date: (d) => d.fetched,
     records: (d) => Object.keys(d.courses || {}).slice(0, 50).map((k) => [k, k]), link: (code) => sourceLink('course', { code }) },
+  // one very short summary per class (scripts/build-class-info.mjs), made from the catalog's own descriptions
+  { match: /^class-info\.json$/, url: (d) => d.source, date: (d) => d.fetched,
+    records: (d) => Object.keys(d.courses || {}).slice(0, 50).map((k) => [k, k]), link: (code) => sourceLink('course', { code }) },
   // each semester's registration and class days (read by hand from UVU's semester pages)
   { match: /^uvu-dates\.json$/, url: (d) => d.source, date: (d) => d.checked,
     records: (d) => Object.entries(d.terms || {}), link: (t) => sourceLink('url', { url: t.url, label: 'UVU dates' }) },
