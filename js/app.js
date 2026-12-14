@@ -768,14 +768,22 @@ function wireZoom() {
     const [mx, my] = mid(e.touches);
     pinch = pinchStart(dist(e.touches), zoom.k, mx, my, chart.scrollLeft, chart.scrollTop);
     last = null;
+    // a redraw replaces group frames: a finger that began on one keeps sending its moves to the old frame, which
+    // no longer reach the chart, so they're heard there too
+    for (const { target: t } of e.touches) {
+      if (t === chart) continue;
+      t.addEventListener('touchmove', move, { passive: false });
+      for (const ev of ['touchend', 'touchcancel']) t.addEventListener(ev, (x) => { t.removeEventListener('touchmove', move); end(x); }, { once: true });
+    }
   }, { passive: true });
-  chart.addEventListener('touchmove', (e) => {
+  const move = (e) => {
     if (!pinch || e.touches.length !== 2) return;
     e.preventDefault(); // the page doesn't scroll or zoom; the chart does
     const [mx, my] = mid(e.touches);
     last = { d: dist(e.touches), mx, my };
     if (!frame) frame = requestAnimationFrame(draw);
-  }, { passive: false });
+  };
+  chart.addEventListener('touchmove', move, { passive: false });
   const end = (e) => {
     if (!pinch || e.touches.length >= 2) return;
     if (frame) { cancelAnimationFrame(frame); draw(); }
@@ -1486,7 +1494,7 @@ function renderClasses() {
     + x.rows.map((r) => {
       const i = clRows.push({ ...r, group: x.key }) - 1;
       const right = x.key === 'need' ? `<em class="when">${esc(r.when || '')}</em>` : gradeBadge(r.grade);
-      return `<li><button type="button" class="cl-row${r.src === 'tap' ? ' tap' : ''}" data-r="${i}">${/^[A-Z]{2,5} \d{4}/.test(r.label) ? `<b>${esc(r.label)}</b><span>${esc(shortTitle(shortData?.titles, r.title))}</span>` : `<b class="rq">${esc(reqLabel(r.label, r.unit || unitOf(r.key)))}</b>`}`
+      return `<li><button type="button" class="cl-row${r.src === 'tap' ? ' tap' : ''}" data-r="${i}">${/^[A-Z]{2,5} \d{4}/.test(r.label) ? `<b>${esc(r.label)}</b><span>${esc(shortTitle(shortData?.titles, r.title))}</span>` : `<b class="rq">${esc(reqLabel(r.label, r.unit || unitOf(r.key)))}${r.key?.startsWith('credit:') ? ` · ${esc(r.title)}` : ''}</b>`}`
         + `${r.src === 'tap' ? '<i>Tapped</i>' : ''}<em class="cr">${r.credits ?? ''}</em>${right}</button></li>`;
     }).join('')).join('') || '<li class="none">No classes</li>';
 }

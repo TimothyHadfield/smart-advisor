@@ -34,13 +34,12 @@ test('ECE 3780: planned in a Spring; its sheet has an "Offered" row linked to UV
   await row.click();
   await p.waitForSelector('#clsDlg[open]');
   const facts = await p.$$eval('#clsFacts dt', (dts) => dts.map((dt) => ({ k: dt.textContent, v: dt.nextElementSibling.textContent, a: [...dt.nextElementSibling.querySelectorAll('a')].map((a) => a.getAttribute('href')) })));
-  const off = facts.find((f) => f.k === 'Offered');
-  assert.ok(off, JSON.stringify(facts));
-  assert.match(off.v, /Spring only/);
+  // (2026-12-14: credits and seasons are pills in one line; "Counts for" sits behind More)
+  assert.match(await p.textContent('#clsMeta'), /Spring only/);
   // (2026-10-23: the sheet's sources are one small line under the rows; the class search is one of them)
   const src = await p.$$eval('#clsSrc a', (as) => as.map((a) => a.getAttribute('href')));
   assert.ok(src.some((h) => /userve\.uvu\.edu\/StudentRegistrationSsb/.test(h)), JSON.stringify(src));
-  assert.doesNotMatch(facts.find((f) => f.k === 'Counts for')?.v || '', /Usually/);
+  assert.doesNotMatch(await p.textContent('#clsMore'), /Usually/);
   assert.deepEqual(p.errors, []);
   await p.context().close();
 });

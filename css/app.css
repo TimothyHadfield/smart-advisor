@@ -1073,3 +1073,5 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .start .pick-list .st-go button { width: 100%; justify-content: center; padding: 12px; border-radius: 10px; font-size: 16px; font-weight: 700; }
 .start .pick-list .st-go .ok { background: var(--brand); color: #fff; }
 .start .pick-list .st-go .ghost { border: 1.5px solid var(--green); color: var(--green); }
+/* a finger's 40 px for the legend's switches and for the Explore row right under them */
+@media (pointer: coarse) and (max-width: 899px) { .legend { padding-bottom: 19px; } }

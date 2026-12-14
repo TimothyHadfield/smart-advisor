@@ -139,7 +139,7 @@ test('Classes: a score’s class sits in AP/CE, opens Outside credit, and isn’
   await p.click('#planSeg [data-v="classes"]');
   await p.waitForFunction(() => /Elective/.test(document.querySelector('#clList').textContent));
   const t = await p.$eval('#clList', (e) => e.innerText.replace(/\s+/g, ' '));
-  assert.match(t, /AP\/CE ?2 Elective AP Calculus BC 2 TR MATH 1210 Calculus I 4 TR/i);
+  assert.match(t, /AP\/CE ?2 Elective · AP Calculus BC 2 TR MATH 1210 Calc(?:ulus)? (?:I|1) 4 TR/i);
   assert.ok(!/Tapped/.test(t));
   await p.evaluate(() => [...document.querySelectorAll('#clList .cl-row')].find((b) => /MATH 1210/.test(b.textContent)).click());
   await p.waitForSelector('#crDlg[open]');

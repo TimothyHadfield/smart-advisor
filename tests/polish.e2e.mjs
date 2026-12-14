@@ -71,7 +71,7 @@ for (const laptop of [false, true]) {
       assert.equal(await p.$('#clsDlg[open]'), null, 'details closed');
     } else {
       // closing the details lets go
-      await p.click('#clsDlg button.ok');
+      await p.click('#clsDlg .row button.ok');
       await p.waitForFunction(() => !document.querySelector('#boxes .box.sel'));
     }
     assert.equal((await lit(p)).lines, 0, 'no lines lit once let go');
@@ -80,25 +80,25 @@ for (const laptop of [false, true]) {
   });
 }
 
-test('class panel: big text, short rows in order (credits, status, needs as chips, unlocks, offered), catalog text tucked away', async () => {
+test('class panel: big text, short rows in order (status, needs as chips, unlocks, professors), the rest behind More', async () => {
   const p = await page({ laptop: true });
   await p.click('.box[data-id="ECE 3250"]');
   await p.waitForSelector('#clsDlg[open]');
   await p.waitForFunction(() => !/…/.test(document.querySelector('#clsFacts').textContent)); // sections loaded
   const dts = await p.$$eval('#clsFacts dt', (ds) => ds.map((d) => d.textContent));
-  const order = ['Credits', 'Status', 'Needs', 'Unlocks', 'Offered', 'Counts for', 'Sections'];
+  const order = ['Status', 'Needs', 'Unlocks', 'Professors']; // (no Difficulty row: nothing known about this class, js/panel.js)
   assert.deepEqual(dts.filter((k) => order.includes(k)), order, JSON.stringify(dts));
   const row = async (k) => p.$$eval('#clsFacts dt', (ds, k) => ds.find((d) => d.textContent === k)?.nextElementSibling.textContent || '', k);
   assert.match(await row('Status'), /^Planned (Spring|Summer|Fall) 20\d\d Move$/);
   assert.match(await row('Needs'), /ECE 2250/);
   assert.match(await row('Needs'), /Program acceptance/);
-  assert.match(await row('Offered'), /^(Fall|Spring|Summer)( only| \/ )/);
+  assert.match(await p.textContent('#clsMeta'), /\d cr.*(Fall|Spring|Summer)/);
   // text 14px or more, the code bigger still
   const f = await p.evaluate(() => ({ dd: parseFloat(getComputedStyle(document.querySelector('#clsFacts dd')).fontSize), code: parseFloat(getComputedStyle(document.querySelector('#clsCode')).fontSize) }));
   assert.ok(f.dd >= 14 && f.code >= 20, JSON.stringify(f));
-  // the catalog's own words: closed under "Catalog text"; sources: one small line
+  // the catalog's own words: closed under "More"; sources: one small line
   assert.equal(await p.$eval('#clsRaw', (d) => d.open), false);
-  assert.match(await p.textContent('#clsRaw summary'), /Catalog text/);
+  assert.match(await p.textContent('#clsRaw summary'), /More/);
   assert.match(await p.textContent('#clsRawList'), /ECE 2250/);
   assert.equal(await p.$$eval('#clsFacts a.src', (as) => as.length), 0, 'no source arrows on the rows');
   assert.match(await p.textContent('#clsSrc'), /checked/);

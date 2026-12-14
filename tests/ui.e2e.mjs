@@ -176,7 +176,7 @@ test('EE 2025-26: Apply + Advanced Standing rows in the plan; ECE 4900\'s class 
   assert.match(facts, /Needs.*ECE 4730/);
   assert.match(facts, /Program acceptance/);
   assert.match(facts, /Advanced Standing/);
-  assert.match(facts, /Counts for.*Discipline Core Requirements/);
+  assert.match(await p.textContent('#clsMore'), /Counts for.*Discipline Core Requirements/);
   assert.match(await p.textContent('#clsRawList'), /University Advanced Standing/);
   assert.deepEqual(p.errors, []);
   await p.context().close();

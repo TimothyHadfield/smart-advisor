@@ -42,10 +42,10 @@ const frame = (p, title) => p.evaluate((title) => {
 
 test('a "choose N" requirement is a group titled with its count, holding its classes; it turns green once met', async () => {
   const p = await open('art-design-bs');
-  const T = 'Pick 9 cr · ART/ARTH Lower Division';
+  const T = 'Lower-div ART/ARTH';
   let f = await frame(p, T);
   assert.ok(f, 'group shown');
-  assert.equal(f.progress, '0 of 9 cr');
+  assert.equal(f.progress, '0 of 9');
   assert.equal(f.met, false);
   assert.equal(f.inside.length, 7);
   const before = f.bg;
@@ -57,7 +57,7 @@ test('a "choose N" requirement is a group titled with its count, holding its cla
     await p.waitForTimeout(120);
   }
   f = await frame(p, T);
-  assert.equal(f.progress, '9 of 9 cr');
+  assert.equal(f.progress, 'Done');
   assert.equal(f.met, true);
   assert.notEqual(f.bg, before, 'light green fill');
   // no "Choose N credits" placeholder box left for it
@@ -77,17 +77,17 @@ test('required classes with no lines sit in an "Also required" grid', async () =
   await p.context().close();
 });
 
-test('a long list shows "+N more", which opens its searchable class list', async () => {
+test('a long list shows "See all N", which opens its searchable class list', async () => {
   const p = await open('environmental-studies-bs', { desktop: true });
   const more = p.locator('.gmore').first();
   const label = await more.textContent();
-  const n = +label.match(/\+(\d+) more/)[1];
+  const n = +label.match(/See all (\d+)/)[1];
   await more.scrollIntoViewIfNeeded();
   await more.click();
   await p.waitForSelector('#geDlg[open]');
   const rows = await p.locator('#geList li button').count();
-  assert.equal(rows, n + 5);
-  assert.match(await p.locator('#geName').textContent(), /^Pick \d+ cr/);
+  assert.equal(rows, n);
+  assert.match(await p.locator('#geSub').textContent(), /^Choose \d+ credits/);
   assert.deepEqual(p.errors, []);
   await p.context().close();
 });
