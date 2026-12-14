@@ -89,6 +89,7 @@
       <div id="acctSettings" hidden><button type="button" id="acctDelete" class="danger wide">Delete account</button></div>
       <button type="button" id="acctSignOut" class="ghost wide" hidden>Sign out</button>
     </div>
+    <button type="button" class="pg-row pg-btn" data-st="sheet"><span>Starting out</span><b>›</b></button>
     <button type="button" class="pg-row pg-btn" id="pfCredit"><span>Outside credit</span><b id="pfCreditN"></b></button>
     <a id="pfAudit" class="ghost wide pf-audit" target="_blank" rel="noopener" hidden>View submitted audit</a>
     <p class="acct-msg" id="acctMsg"></p>
@@ -283,6 +284,27 @@
     <p class="src" id="crNote"></p>
     <p class="src" id="crSrc"></p>
     <div class="row"><button type="button" class="ghost" id="crBack" hidden>Back</button><button type="button" class="ghost" id="crAdd">Add a score</button><button type="button" class="ghost" id="crUndo" hidden>Undo</button><span></span><button value="ok" class="ok">Done</button></div>
+  </form>
+</dialog>
+<!-- new students: what counts for this kind of student (js/startui.js) -->
+<dialog id="stDlg" class="pick start">
+  <form method="dialog">
+    <div class="sec-head"><b>Starting out</b><span id="stSub"></span></div>
+    <div class="seg" id="stWho" role="group" aria-label="I’m a"><button type="button" data-who="hs">High school</button><button type="button" data-who="new">New</button><button type="button" data-who="transfer">Transfer</button><button type="button" data-who="current">Current</button></div>
+    <div class="seg" id="stKind" role="group" aria-label="Show" hidden><button type="button" data-k="ap">AP exams</button><button type="button" data-k="ce">CE classes</button></div>
+    <div class="st-in" id="stIn" hidden><select id="stSchool" aria-label="Your school"><option value="">Pick your school</option></select><textarea id="stCodes" rows="3" placeholder="Your classes: MATH 1050, ENGL 1010" aria-label="Your classes" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea></div>
+    <ul class="pick-list" id="stList"></ul>
+    <p class="src" id="stSrc"></p>
+    <div class="row"><button type="button" class="ghost" id="stAct" hidden></button><span></span><button value="ok" class="ok">Done</button></div>
+  </form>
+</dialog>
+<dialog id="cmpDlg" class="pick start">
+  <form method="dialog">
+    <div class="sec-head"><b>Compare majors</b><span id="cmpSub"></span></div>
+    <div class="cmp-find" id="cmpFind"><ul class="chosen" id="cmpChosen"></ul><input type="search" id="cmpQ" placeholder="Search majors" autocomplete="off" spellcheck="false" enterkeyhint="search"></div>
+    <ul class="pick-list" id="cmpList"></ul>
+    <p class="src" id="cmpSrc"></p>
+    <div class="row"><button type="button" class="ghost" id="cmpBack" hidden>Change majors</button><span></span><button type="button" class="ok" id="cmpGo">Compare</button></div>
   </form>
 </dialog>
 <dialog id="moveDlg" class="pick tracks move">

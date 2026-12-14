@@ -13,6 +13,7 @@ import { termInfo, defaultTerm, currentTermCode, groupSections, buildSchedules, 
 import * as P from './planner.js'; // optional planner extras (planPhases, requirementFor, pickTrack): used only when present
 import { registration, earnedCredits, weeklyEvents, buildICS } from './calendar.js';
 import { initMine } from './mineui.js';
+import { initStart } from './startui.js';
 import { saveAudit, loadAudit, auditURL } from './auditfile.js';
 // every outside fact links to its source (Tim, 2026-10-22): build each link with sourceLink(), never by hand
 import { sourceLink, linkHTML, sourceLine, programSources, checked, CATALOG } from './sources.js';
@@ -276,6 +277,7 @@ function tidyPlan() {
 // ---------- boot ----------
 async function boot() {
   showTab(startTab(NAV0, state.plan.programs, LINK));
+  wireStart();
   wireHome();
   wireProfile();
   wireSettings();
@@ -1279,8 +1281,7 @@ function renderHome() {
   // the profile circle (top right): the name's first letter once signed in
   $('pfInit').textContent = who ? (name || '').trim().charAt(0).toUpperCase() : '';
   if (none || !model || !lastPlan || !progParts.length) {
-    $('hmFacts').innerHTML = none ? '<div class="hm-first"><button type="button" class="ok hm-pick" data-pick>Pick your major</button>'
-      + (who ? '' : '<p class="hm-or">or <button type="button" data-signin-btn>Sign in</button></p>') + '</div>' : '';
+    $('hmFacts').innerHTML = none && starting ? starting.firstHTML(!!who) : '';
     for (const id of ['hmGoFlow', 'hmGoSched']) $(id).textContent = '';
     return;
   }
@@ -1309,9 +1310,23 @@ function renderHome() {
     g.gpa != null ? `<div><dt>GPA</dt><dd id="hmGpa">${g.gpa.toFixed(2)}</dd></div>` : '',
     `<div><dt>Graduation</dt><dd id="hmGrad">${esc(plan.graduation ? gradMonth(plan.graduation) || plan.graduation : 'All done')}</dd></div>`,
   ];
-  $('hmFacts').innerHTML = rows.join('');
+  $('hmFacts').innerHTML = rows.join('') + (starting?.nextHTML(hasAudit()) || '');
   $('hmGoFlow').textContent = `${nodes.length} classes`;
   $('hmGoSched').textContent = lastPlan.semesters[0]?.term || '';
+}
+let starting = null; // Home's first questions, the Starting out sheet and Compare majors (js/startui.js)
+// where a UVU class counts for the chosen programs, in a few words
+function spotOf(code) {
+  if (model.byCode[code]) return model.byCode[code].outside ? 'Needed before a class' : 'In your major';
+  if (inProgram(code)) return 'On one of your lists';
+  const box = geBoxFor(code, model.units.filter((u) => u.kind === 'placeholder'), listOf, realSet());
+  return box ? unitOf(box)?.label || 'Gen Ed' : 'Elective';
+}
+function wireStart() {
+  starting = initStart({ $, esc, DATA, state, save, openDlg, getJSON, toast, catalog, entry, loadCatalog, buildFor, renderHome, openCredit, addClass,
+    choose: (id) => { setPlan([id, ...state.plan.programs.slice(1).filter((x) => x !== id)], state.plan.catalogYear); loadPlan(); },
+    model: () => model, plan: () => lastPlan, program: () => (model ? progParts[0]?.program : null), diff: () => diffData,
+    has: (c) => realSet().has(c), spot: spotOf, openPlan: () => setTab('plan') });
 }
 function wireHome() {
   $('hmGo').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) setTab(b.dataset.go); });
@@ -3033,11 +3048,12 @@ function wireImport() {
       + `<span>${esc(r.role === 'year' ? r.label : shortName(r.label, 34))}</span>${r.role === 'year' ? '' : `<em>${r.role === 'major' ? 'Major' : 'Minor'}</em>`}</label></li>`).join('');
     $('impProg').hidden = !progRows.length;
     state.audit ??= {};
-    if (parsed.catalogYear) { state.audit[major()] = { catalogYear: parsed.catalogYear }; save(); }
+    if (parsed.catalogYear && major()) { state.audit[major()] = { catalogYear: parsed.catalogYear }; save(); }
     await rematch();
     step(2);
-    $('impGo').disabled = !found.rows.length && !progRows.some((r) => !r.same);
+    goOK();
   };
+  const goOK = () => { $('impGo').disabled = !target().ids.length || (!found.rows.length && !progRows.some((r) => !r.same)); };
   // the programs + year Apply would leave: a ticked major replaces the major, ticked minors are added
   const target = () => {
     const on = (i) => $('impProg').querySelector(`input[data-p="${i}"]`)?.checked;
@@ -3055,9 +3071,11 @@ function wireImport() {
   const rematch = async () => {
     const t = target();
     const m = JSON.stringify([t.ids, t.year]) === planSig() ? model : (await buildFor(t.ids, t.year))?.model || model;
-    found = matchAudit(parsed, m);
+    found = m ? matchAudit(parsed, m) : { rows: [] }; // (no major picked, and the audit's isn't one we know)
     const n = found.rows.filter((r) => r.status === 'taken').length, ip = found.rows.length - n;
-    $('impSum').innerHTML = `<b>Found ${n} taken, ${ip} in progress</b>`;
+    // (a new student with no major yet, and the audit's isn't ticked or isn't one we know: nowhere to put the classes)
+    $('impSum').innerHTML = t.ids.length ? `<b>Found ${n} taken, ${ip} in progress</b>` : '<b>Pick your major on Home first</b>';
+    goOK();
     const done = new Set(state.done[t.ids[0]] || []);
     $('impList').innerHTML = found.rows.map((r, i) => `<li><label><input type="checkbox" data-i="${i}" data-ip="${r.status === 'ip' ? 1 : 0}"${done.has(r.key) ? ' disabled' : ''} checked>`
       + `<span>${esc(r.label)}</span><i>${esc(r.title)}</i>${r.status === 'ip' ? '<em>IP</em>' : ''}${r.low ? `<em title="Below the requirement's minimum grade: the plan takes it again">${esc(r.grade)} · needs ${esc(r.min)}</em>` : ''}</label></li>`).join('');
