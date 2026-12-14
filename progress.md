@@ -1,7 +1,7 @@
 # Smart Advisor — progress (handoff for Claude)
 
 ## START HERE
-_Last updated 2026-12-01 (Tim's four 10-22 picks + outside credit built; rows in Status). Details of D27+ in Decisions; full texts in `docs/archive/progress-decisions-2026-10-23.md`._ For Claude only; Tim doesn't read this. Catch-up authorizes nothing: only "Authorized next steps" below is approved work._
+_Last updated 2026-12-14 (design pass + Starting out live at bd774d3; only the class summaries, branch `class-info`, still to merge)._ _Before that 2026-12-01 (Tim's four 10-22 picks + outside credit). Details of D27+ in Decisions; full texts in `docs/archive/progress-decisions-2026-10-23.md`._ For Claude only; Tim doesn't read this. Catch-up authorizes nothing: only "Authorized next steps" below is approved work._
 1. Read this file.
 2. Read `direction.md` (Tim's intent; overrules everything).
 3. Skim the last entries of `chat.md`. Previous long version of this file: `docs/archive/progress-2026-10-15.md`. Data endpoints: `docs/research.md`. Phase plan: `docs/phase1-plan.md`.
@@ -13,6 +13,9 @@ Public UVU advisor for any student: prereq flowchart + auto semester plan for al
 ## Status
 | Area | State | Notes |
 |---|---|---|
+| Design pass | live 2026-12-14 (bd774d3) | Class panel: pills (`#clsMeta`), summary (`#clsSum`), Difficulty, Needs, Unlocks, Professors; the rest behind More (`#clsMore`, `#clsRaw`). `js/panel.js` (pure: `difficultyOf`, `easiest`, `groupWords`). Group frames: name, "Choose N credits", "x of y", bar, "See all N"; Gen Ed "Choose" inside the box. Legend = semester pills. Plan and Classes rows use short names. Electives follow the catalog's sample plan (7b5a315). In e2e tests the panel's Done is `#clsDlg .row button.ok` (the first `.ok` is the hidden `#clsPick`). Tests `start.test.mjs`, `polish.e2e.mjs` |
+| Class summaries | builder running 12-14 | Branch `class-info` (worktree `wt/smart-advisor-info`) delivers `data/class-info.json` `{courses:{code: text}}`; `drawSummary` in app.js already reads it, and nothing shows until it is merged |
+| Starting out | live 2026-12-14 (bd774d3) | Home with no major: "I'm a" + "I know it / Not sure"; then one line on Home and the sheet `#stDlg` (also in the account menu). High school = AP + CE that count (`headStart`); New = early classes others wait for; Transfer = 10 Utah schools (`transferOf`), adds only classes UVU's guide is sure of, grade TR; Not sure = `#cmpDlg`, 2–5 majors. `js/start.js` + `js/incoming.js` (pure), `js/startui.js` (screens). Saved in `settings.intro`. Data `data/concurrent.json`, `data/transfer/` (weekly; evidence `docs/concurrent-evidence.md`, `docs/transfer-evidence.md`). Tests `start.*`, `incoming.test.mjs` |
 | Flowchart | live | `js/layout.js` layered (crossing reduction, elbows, separate tracks, labs folded, Gen Ed row below, semester colors, tap locks + cascade, grades red→green + Grades switch). Lines: D30/D31. Full row → archive c. Measure: `node scripts/chart-stats.mjs`; guard `tests/chart-crossings.test.mjs` |
 | Auto plan | live | `js/planner.js` `makePlan`; 866/866 program files pass `tests/planner-all.test.mjs` (≤cap, prereq order, all placed). Splits placeholders, bundles pre-or-co pairs, ignores self-prereqs, honors alts/tracks/repeats/crMax. First semester always future: `earliestStart` (after today's term; after audit's latest course-row term) |
 | Plan list | live | 2 cols `minmax(0,1fr)`; requirement rows show short labels (D27), hover title shows the full wording |
@@ -91,6 +94,9 @@ Public UVU advisor for any student: prereq flowchart + auto semester plan for al
 - (2026-10-23) "If their transcript says they got a grade in a class they've taken, make sure it keeps that grade locked for that class so the user can't change it at all."
 - (2026-10-23, UVU research) "This should be specifically about UVU and not just genaric college studying advice ... Don't study info about specific classes or professors yet, but I will want to explore that later ... It's better to overcollect now than undercollect."
 ## Traps / rules that bite
+- **The synced settings are full (20 of 20).** `firestore.rules` refuses a doc with more, so every save would fail: put a new setting inside an existing key (`settings.intro`). `tests/start.test.mjs` guards it.
+- A new module loaded at startup must be added to `STARTUP` in `js/fresh.js` (a test fails otherwise).
+- Old worktrees under `AppData\Local\Temp` lose files to Windows' cleanup: make a fresh one for a test snapshot, never reuse `wt/smart-advisor-suite`.
 - **Rerun `node scripts/build-short-titles.mjs` after every data refresh** (fetch-all, build-prereq-courses, new catalog year). A new title or requirement wording that has no fitting short name makes it exit 1 and lists it → add a hand name to `scripts/short-titles-hand.json`. `tests/short-titles.test.mjs` fails when `data/short-titles.json` is stale.
 - Never use `isolation: "worktree"` (it lands in the `Code Projects` root repo = Estimator_Quiz, under `.claude`). `git worktree remove` often "Permission denied" (OneDrive) → weekly sweep handles it.
 - Tim's real audit: `.claude/test/wolverine-track-audit.pdf` + `audit.txt` (gitignored; name, student ID, advisor email). Never commit, copy or screenshot it. Fixtures anonymized. Repro scripts use a fake audit (scratchpad `fakeaudit.txt`).
@@ -129,6 +135,9 @@ Public UVU advisor for any student: prereq flowchart + auto semester plan for al
 - D35 · 2026-10-23 · Fill my application: built from the audit, local only. **No auto-fill:** UVU's form is an Adobe Sign agreement created by UVU's own PHP; never call it. Full text → archive c.
 
 ## NOT verified
+- 12-14 pass: headless WebKit 393 + 1366, light + dark; never a real iPhone. `accounts.e2e` and `credit-sync.e2e` (emulators) not rerun with `settings.intro`.
+- Transfer: UVU's guide gives no credit hours and some of its UVU codes may be retired. Only 10 Utah schools; others get a link to the guide. CE list: UVU's 2026-27 PDF, read by hand, so a new year's list needs rereading.
+- Recommended before outreach, not asked for yet: a mistake report that needs no GitHub account, a privacy page, automatic refresh of program data.
 - Schedule (D32): headless WebKit only (393×659 + 1440×900, light + dark, synthetic audit). Real iPhone strip swipe not seen ("10:30–11:45" fits a 50-minute phone block in WebKit since D34); a past term's class outside the program needs `courses.json` (1 MB) for its title.
 - Real iPhone (all checks headless WebKit), real Google popup sign-in, dark mode.
 - Linked lecture/lab sections in schedule (none in live data); Copy CRNs on iPhone.

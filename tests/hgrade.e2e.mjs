@@ -98,6 +98,8 @@ for (const laptop of [false, true]) {
     // a class not taken: the picker lists every letter with its usual % and UVU's points (B+ = 3.4)
     await openBox(p, 'PHYS 2210');
     assert.ok(await p.isVisible('#clsHg'));
+    // (folded behind one line until tapped, 2026-12-14)
+    await p.click('#clsHg .hg-h');
     // Phys 1 + its lab: one grid for the class, one for the lab (Tim, 2026-11-19)
     assert.deepEqual(await p.$$eval('#clsHg .hg-grid', (g) => g.map((x) => x.querySelectorAll('[data-hg]').length)), [12, 12]);
     assert.deepEqual(await p.$$eval('#clsHg .hg-part', (g) => g.map((x) => x.textContent.replace(/\s+/g, ' '))), ['Class PHYS 2210', 'Lab PHYS 2215']);

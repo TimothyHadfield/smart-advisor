@@ -85,7 +85,7 @@ test('re-selecting an in-progress class in Explore is plain green (no IP), and n
   await p.waitForSelector('#clsDlg[open]');
   assert.equal(await p.$$eval('#clsGrades select', (x) => x.length), 0, 'no grade picker');
   assert.equal(await p.isVisible('#editDlg[open]'), false, 'not the grade editor');
-  await p.click('#clsDlg button.ok');
+  await p.click('#clsDlg .row button.ok');
   // Actual progress: everything personal is back
   await goTab(p, 'flow');
   await p.click('#exploreBtn');

@@ -36,9 +36,13 @@ export function droppedButNamed(key, oldCodes) {
   if (!lost.size) return [];
   const boxes = new Set(plan.semesters.flatMap((s) => s.items.filter((i) => i.kind === 'choice').map((i) => i.unitId)));
   const pickable = new Set(model.units.filter((u) => boxes.has(u.id)).flatMap((u) => (u.options || []).flatMap((o) => o.codes)));
+  // "MAT 1010 or higher": a math choice with only higher classes, planned in an earlier semester
+  const semOf = (f) => plan.semesters.findIndex((s) => s.items.some(f)), num = (c) => +c.match(/\d{4}/)[0];
+  const higher = (k, by) => new RegExp(`${k.replace(' ', '\\s*')} or higher`, 'i').test((model.program.courses[by]?.prereqText || '').replace(/\s+/g, ' ')) && model.units.find((u) => u.kind === 'choice' && u.options?.length
+    && u.options.every((o) => o.codes.every((c) => /^(MAT|MATH|STAT) /.test(c) && num(c) > num(k))) && semOf((i) => i.unitId === u.id) >= 0 && semOf((i) => i.unitId === u.id) < semOf((i) => (i.codes || []).includes(by)));
   const out = [];
   for (const by of have) for (const field of ['prereqs', 'precoreqs']) for (const clause of clauses(model.program.courses[by]?.[field])) {
-    for (const k of clause) if (lost.has(k)) out.push({ key, lost: k, by, field, clause: [...new Set(clause)], covered: clause.find((c) => have.has(c)) || (clause.find((c) => pickable.has(c)) && `${clause.find((c) => pickable.has(c))} in a choice box`) || null });
+    for (const k of clause) if (lost.has(k)) out.push({ key, lost: k, by, field, clause: [...new Set(clause)], covered: clause.find((c) => have.has(c)) || (higher(k, by) && `${higher(k, by).label} (or higher)`) || (clause.find((c) => pickable.has(c)) && `${clause.find((c) => pickable.has(c))} in a choice box`) || null });
   }
   const seen = new Set();
   return out.filter((r) => { const s = [r.lost, r.by, r.field, r.clause].join('|'); return !seen.has(s) && seen.add(s); });

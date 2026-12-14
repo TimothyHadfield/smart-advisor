@@ -71,7 +71,7 @@ for (const laptop of [false, true]) {
     assert.equal(await at(p, id), to.term);
     assert.equal((await stored(p)).settings.moves[EE][id], to.term);
     assert.ok((await p.textContent('#clsFacts')).includes(to.term), 'the open class shows its new semester');
-    await p.click('#clsDlg button.ok');
+    await p.click('#clsDlg .row button.ok');
     assert.ok(await p.$(`.sem li.moved[data-item="${id}"]`));
     await p.waitForTimeout(300);
     await shot(p, `move-after-${dev}`);
@@ -95,7 +95,7 @@ for (const laptop of [false, true]) {
     assert.equal(await p.$$eval('#moveList button:not(:disabled)', (l) => l.length), 1);
     await shot(p, `lock-sheet-${dev}`);
     await p.click('#moveDlg button.ok');
-    await p.click('#clsDlg button.ok');
+    await p.click('#clsDlg .row button.ok');
     // survives a reload
     await p.reload();
     await p.waitForSelector('.sem');

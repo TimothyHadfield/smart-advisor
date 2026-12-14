@@ -29,10 +29,9 @@
     </div>
   </section>
   <section class="panel flow" id="flowPanel" aria-label="Flowchart">
-    <div class="legend"><div class="lg-items" id="legendItems"><span class="sw done"></span>Taken</div><button type="button" class="lg-fit" id="fitBtn" aria-label="Fit to screen" title="Fit to screen" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><label class="lg-grades" title="Semester colors">Colors <input type="checkbox" id="setSemColors" role="switch" checked></label><label class="lg-grades">Grades <input type="checkbox" id="gradesOn" role="switch" checked></label></div>
-    <p class="noaud" data-noaud hidden>No audit loaded — <button type="button" data-upload>Upload</button><span data-signin> or <button type="button" data-signin-btn>Sign in</button></span></p>
-    <p class="noaud" id="noDates" hidden><button type="button" data-upload>Re-upload your audit</button> to see dates</p>
-    <p class="uvuchart" id="uvuChart" hidden><a target="_blank" rel="noopener"></a></p>
+    <div class="legend"><div class="lg-items" id="legendItems"></div>
+      <div class="lg-links"><p class="noaud" data-noaud hidden><button type="button" data-upload>Upload audit</button><span data-signin> or <button type="button" data-signin-btn>Sign in</button></span></p><p class="noaud" id="noDates" hidden><button type="button" data-upload>Re-upload audit</button><span> for dates</span></p><p class="uvuchart" id="uvuChart" hidden><a target="_blank" rel="noopener"></a></p></div>
+      <div class="lg-sw"><button type="button" class="lg-fit" id="fitBtn" aria-label="Fit to screen" title="Fit to screen" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><label class="lg-grades" title="Semester colors">Colors <input type="checkbox" id="setSemColors" role="switch" checked></label><label class="lg-grades">Grades <input type="checkbox" id="gradesOn" role="switch" checked></label></div></div>
     <div class="xbar" id="xbar"><button type="button" class="chip x-btn" id="exploreBtn" aria-pressed="false">Explore</button><button type="button" class="hyp-x" id="hypClear" aria-label="Clear explore" title="Clear explore" hidden>×</button><button type="button" class="chip hg-reset" id="hgReset" hidden>Reset grades</button><span class="x-gpa" id="xGpa" hidden></span><div class="seg lbl-seg" id="lblSeg" role="group" aria-label="Box labels"><button type="button" data-v="code">Code</button><button type="button" data-v="title">Title</button><button type="button" data-v="both" class="on">Both</button></div></div>
     <div class="chart" id="chart"><svg class="edges" id="edges"></svg><div class="boxes" id="boxes"></div></div>
     <button type="button" class="ok empty-pick" data-pick>Pick your program</button>
@@ -90,6 +89,7 @@
       <div id="acctSettings" hidden><button type="button" id="acctDelete" class="danger wide">Delete account</button></div>
       <button type="button" id="acctSignOut" class="ghost wide" hidden>Sign out</button>
     </div>
+    <button type="button" class="pg-row pg-btn" data-st="sheet"><span>Starting out</span><b>›</b></button>
     <button type="button" class="pg-row pg-btn" id="pfCredit"><span>Outside credit</span><b id="pfCreditN"></b></button>
     <a id="pfAudit" class="ghost wide pf-audit" target="_blank" rel="noopener" hidden>View submitted audit</a>
     <p class="acct-msg" id="acctMsg"></p>
@@ -193,13 +193,20 @@
   <div class="grab" aria-hidden="true"></div>
   <form method="dialog">
     <div class="cls-head"><p><b id="clsCode"></b><span id="clsShort"></span></p><span id="clsTitle"></span></div>
+    <p class="cls-meta" id="clsMeta"></p>
+    <p class="cls-sum" id="clsSum"></p>
+    <button type="button" class="ok wide" id="clsPick" hidden>Choose a class</button>
     <dl class="cls-facts" id="clsFacts"></dl>
     <label class="sw-row" id="clsTakenRow">Taken <input type="checkbox" id="clsTaken" role="switch"></label>
     <div class="cls-grades" id="clsGrades"></div>
     <div class="cls-hg" id="clsHg" hidden></div>
-    <details class="cls-raw" id="clsRaw"><summary>Catalog text</summary><dl id="clsRawList"></dl></details>
-    <p class="src" id="clsSrc"></p>
-    <div class="row"><a id="clsReport" class="ghost" target="_blank" rel="noopener">Report a mistake</a><span class="cls-r"><a id="clsCat" class="cls-cat" target="_blank" rel="noopener">Catalog ↗</a><button value="ok" class="ok">Done</button></span></div>
+    <details class="cls-raw" id="clsRaw"><summary>More</summary>
+      <dl class="cls-facts" id="clsMore"></dl>
+      <dl id="clsRawList"></dl>
+      <p class="src" id="clsSrc"></p>
+      <a id="clsReport" class="ghost" target="_blank" rel="noopener">Report a mistake</a>
+    </details>
+    <div class="row"><a id="clsCat" class="cls-cat" target="_blank" rel="noopener">Catalog ↗</a><button value="ok" class="ok">Done</button></div>
   </form>
 </dialog>
 <dialog id="matDlg" class="cls mat">
@@ -277,6 +284,27 @@
     <p class="src" id="crNote"></p>
     <p class="src" id="crSrc"></p>
     <div class="row"><button type="button" class="ghost" id="crBack" hidden>Back</button><button type="button" class="ghost" id="crAdd">Add a score</button><button type="button" class="ghost" id="crUndo" hidden>Undo</button><span></span><button value="ok" class="ok">Done</button></div>
+  </form>
+</dialog>
+<!-- new students: what counts for this kind of student (js/startui.js) -->
+<dialog id="stDlg" class="pick start">
+  <form method="dialog">
+    <div class="sec-head"><b>Starting out</b><span id="stSub"></span></div>
+    <div class="seg" id="stWho" role="group" aria-label="I’m a"><button type="button" data-who="hs">High school</button><button type="button" data-who="new">New</button><button type="button" data-who="transfer">Transfer</button><button type="button" data-who="current">Current</button></div>
+    <div class="seg" id="stKind" role="group" aria-label="Show" hidden><button type="button" data-k="ap">AP exams</button><button type="button" data-k="ce">CE classes</button></div>
+    <div class="st-in" id="stIn" hidden><select id="stSchool" aria-label="Your school"><option value="">Pick your school</option></select><textarea id="stCodes" rows="3" placeholder="Your classes: MATH 1050, ENGL 1010" aria-label="Your classes" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea></div>
+    <ul class="pick-list" id="stList"></ul>
+    <p class="src" id="stSrc"></p>
+    <div class="row"><button type="button" class="ghost" id="stAct" hidden></button><span></span><button value="ok" class="ok">Done</button></div>
+  </form>
+</dialog>
+<dialog id="cmpDlg" class="pick start">
+  <form method="dialog">
+    <div class="sec-head"><b>Compare majors</b><span id="cmpSub"></span></div>
+    <div class="cmp-find" id="cmpFind"><ul class="chosen" id="cmpChosen"></ul><input type="search" id="cmpQ" placeholder="Search majors" autocomplete="off" spellcheck="false" enterkeyhint="search"></div>
+    <ul class="pick-list" id="cmpList"></ul>
+    <p class="src" id="cmpSrc"></p>
+    <div class="row"><button type="button" class="ghost" id="cmpBack" hidden>Change majors</button><span></span><button type="button" class="ok" id="cmpGo">Compare</button></div>
   </form>
 </dialog>
 <dialog id="moveDlg" class="pick tracks move">

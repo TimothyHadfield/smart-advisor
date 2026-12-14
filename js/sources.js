@@ -20,6 +20,8 @@ export const uvuEmail = (uvid) => (/^\d{8}$/.test(String(uvid || '')) ? `${uvid}
 // UVU's limits on outside credit: the catalog's graduation page (UVU credits) and the CPL FAQ (prior learning)
 export const GRADUATION = `${CATALOG}/graduation/`;
 export const CPL_FAQ = 'https://www.uvu.edu/cpl/faq.html';
+// UVU's Transfer Guide (its lookup page; it has no link to one school or class)
+export const TRANSFER_GUIDE = 'https://userve.uvu.edu/BannerExtensibility/customPage/page/SZSTUTRANS';
 // CourseLeaf program page tabs
 const TAB = { requirements: '#requirementstextcontainer', plan: '#graduationplantextcontainer' };
 
@@ -161,6 +163,13 @@ export const DATA_SOURCES = [
   // what AP, IB, CLEP and DSST scores give (scripts/build-outside-credit.mjs), from UVU's four tables
   { match: /^outside-credit\.json$/, url: (d) => d.source, date: (d) => d.read,
     records: (d) => (d.exams || []).map((x) => [x.id, x]), link: (x) => sourceLink('url', { url: x.url || x.rows?.[0]?.url, label: 'UVU table' }) },
+  // UVU classes taken in high school (scripts/build-concurrent.mjs): UVU's CE course list and prerequisites
+  { match: /^concurrent\.json$/, url: (d) => d.source, date: (d) => d.read,
+    records: (d) => (d.rules || []).map((r) => [r.text, r]), link: (r) => sourceLink('url', { url: r.url, label: 'UVU concurrent enrollment' }) },
+  // what classes from other Utah schools become at UVU (scripts/build-transfer.mjs), from UVU's Transfer Guide
+  { match: /^transfer\/index\.json$/, url: (d) => d.about, date: (d) => d.read,
+    records: (d) => (d.schools || []).map((s) => [s.id, s]), link: (s) => (s.read ? sourceLink('url', { url: TRANSFER_GUIDE, label: 'UVU Transfer Guide' }) : null) },
+  { match: /^transfer\/[a-z]+\.json$/, url: (d) => d.source, date: (d) => d.read },
   // short class names / requirement labels (scripts/build-short-titles.mjs), made from the catalog's own titles
   { match: /^short-titles\.json$/, url: () => `${CATALOG}/search/`, date: (d) => d.generated },
 ];

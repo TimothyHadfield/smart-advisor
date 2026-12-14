@@ -149,7 +149,7 @@ test('class sheet: pick a grade; outside Explore its Taken switch marks the actu
   await p.waitForSelector('#clsDlg[open]');
   assert.equal(await p.$$eval('#clsGrades select', (x) => x.length), 1);
   await p.selectOption('#clsGrades select[data-code="ECE 1000"]', 'B-');
-  await p.click('#clsDlg button.ok');
+  await p.click('#clsDlg .row button.ok');
   assert.equal(await p.textContent('.box[data-id="ECE 1000"] .gr'), 'B-');
   // a Still need row's sheet, outside Explore: the Taken switch adds the class to the actual ones (grade picker)
   await goTab(p, 'plan');
@@ -164,7 +164,7 @@ test('class sheet: pick a grade; outside Explore its Taken switch marks the actu
   const s = await stored(p);
   assert.ok(s.done[EE].includes('PHYS 2210'));
   assert.equal(s.settings.src[EE]['PHYS 2210'], 'added');
-  await p.click('#clsDlg button.ok');
+  await p.click('#clsDlg .row button.ok');
   await goTab(p, 'flow');
   assert.equal(await pressed(p, 'PHYS 2210'), true);
   // Explore: no grades; untap + tap there keeps the grade
@@ -183,7 +183,7 @@ test('no audit loaded: one line on the flowchart and in Classes, linked to Uploa
   const p = await page({ plan: { programs: [EE], catalogYear: null }, done: { [EE]: ['ENGL 1010'] } });
   await p.goto(APP);
   await p.waitForSelector('.box[data-id="MATH 1210"]');
-  assert.match(await p.textContent('#flowPanel .noaud'), /No audit loaded — Upload or Sign in/);
+  assert.match(await p.textContent('#flowPanel .noaud'), /Upload audit or Sign in/);
   assert.equal(await p.isVisible('#flowPanel .noaud'), true);
   await p.click('#flowPanel .noaud [data-upload]');
   await p.waitForSelector('#importDlg[open]');

@@ -83,7 +83,7 @@ for (const laptop of [false, true]) {
     await p.waitForSelector('#clsDlg[open]');
     assert.equal(await pressed(p, 'PHYS 2210'), false, 'not marked taken by the tap');
     assert.equal(await p.textContent('#clsCode'), 'PHYS 2210');
-    assert.match(await p.textContent('#clsFacts'), /Credits/);
+    assert.match(await p.textContent('#clsMeta'), /\d cr/);
     assert.ok(await p.isVisible('#clsTakenRow'), 'marking taken stays a control in the details');
     if (laptop) {
       // the right-side section (over the plan), the flowchart still usable beside it

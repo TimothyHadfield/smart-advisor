@@ -57,6 +57,14 @@ jobs:
         run: |
           node scripts/build-outside-credit.mjs && node --test tests/credit.test.mjs || { echo "::warning::Outside credit not refreshed; the old data/outside-credit.json stays."; git checkout -- data/outside-credit.json; }
 
+      - name: Refresh UVU's Transfer Guide and concurrent enrollment list
+        # Both scripts refuse an incomplete read (the CE one also stops when UVU posts a new list); a failure or a
+        # failed test keeps the old files.
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          node scripts/build-transfer.mjs && node scripts/build-concurrent.mjs && node --test tests/incoming.test.mjs || { echo "::warning::Transfer guide / CE list not refreshed; the old files stay."; git checkout -- data/transfer data/concurrent.json; }
+
       - name: Test data shape
         run: |
           node tests/sections.test.mjs
@@ -64,7 +72,7 @@ jobs:
 
       - name: Commit changed data
         run: |
-          git add data/sections data/rmp.json data/seasons.json data/difficulty.json data/outside-credit.json
+          git add data/sections data/rmp.json data/seasons.json data/difficulty.json data/outside-credit.json data/transfer data/concurrent.json
           if git diff --cached --quiet; then
             echo "No data changes."
             exit 0

@@ -80,8 +80,9 @@ test('week grid: short titles by default, Code / Both in the schedule controls, 
   assert.ok(!/^[A-Z]{2,5} \d{4}$/.test(row.big) && /^[A-Z]{2,5} \d{4}$/.test(row.small), JSON.stringify(row));
   assert.ok(row.lines >= 4 && row.lnSize >= 14 && row.border === '1px', JSON.stringify(row));
   const cl = await p.$eval('#scList', (el) => el.innerText);
+  // (a class whose sections are all full has no CRN)
   // each class's exact days and time, from UVU's row for its CRN (the sections are refetched every week)
-  const rows = await p.$$eval('#scList .sc-row', (l) => l.map((e) => [e.querySelector('.crn').textContent.replace(/\D/g, ''), e.querySelector('.when').textContent]));
+  const rows = await p.$$eval('#scList .sc-row', (l) => l.filter((e) => e.querySelector('.crn')).map((e) => [e.querySelector('.crn').textContent.replace(/\D/g, ''), e.querySelector('.when').textContent]));
   const clock = (t) => `${(+t.slice(0, 2) + 11) % 12 + 1}${t.slice(2) === '00' ? '' : `:${t.slice(2)}`}`;
   const uvu = rows.map(([crn]) => SECTIONS.find((x) => x.crn === crn));
   assert.ok(rows.length >= 4 && uvu.every((x) => x && x.days && x.start), JSON.stringify(rows));

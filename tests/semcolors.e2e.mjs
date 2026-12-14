@@ -35,7 +35,7 @@ const look = (p) => p.evaluate(() => {
     boxS: planned.filter((b) => [...b.classList].some((c) => /^s\d$/.test(c))).length,
     readyBg: ready && getComputedStyle(ready).backgroundColor,
     bgs: new Set(planned.filter((b) => !b.classList.contains('locked')).map((b) => getComputedStyle(b).backgroundColor)).size,
-    chips: document.querySelectorAll('#legendItems .sw').length,
+    chips: document.querySelectorAll('#legendItems .lp').length,
     legend: document.getElementById('legendItems').textContent,
     semS: [...document.querySelectorAll('#sems .sem')].filter((d) => [...d.classList].some((c) => /^s\d$/.test(c))).length,
     sems: document.querySelectorAll('#sems .sem').length,

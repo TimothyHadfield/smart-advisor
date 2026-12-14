@@ -14,7 +14,9 @@ import { normEntries } from './credit.js';
 // moves / locks = the plan's moved classes {[program]: {item id: term}} and locked semesters {[program]: {term: [item ids]}}
 // credit = AP / IB / CLEP / DSST scores [{id, s}] (js/credit.js); what they give is never saved
 // name = the student's own display name (Profile), labels = flowchart box labels 'code' | 'title' | 'both' (labelsHand: picked by hand)
-const SETTINGS = ['max', 'summers', 'start', 'grades', 'sched', 'lastTerm', 'tracks', 'hypo', 'src', 'when', 'semColors', 'name', 'labels', 'labelsHand', 'hgrade', 'agrade', 'moves', 'locks', 'credit'];
+// intro = what the student said on Home: { who, maybe: [majors being compared], school, codes } (js/start.js)
+// firestore.rules allows 20 keys: this list is full, so a new setting goes inside one of these
+export const SETTINGS = ['max', 'summers', 'start', 'grades', 'sched', 'lastTerm', 'tracks', 'hypo', 'src', 'when', 'semColors', 'name', 'labels', 'labelsHand', 'hgrade', 'agrade', 'moves', 'locks', 'credit', 'intro'];
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const strList = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
 const strMap = (v) => (isObj(v) ? Object.fromEntries(Object.entries(v).filter(([, g]) => typeof g === 'string')) : {});

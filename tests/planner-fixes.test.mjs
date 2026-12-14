@@ -107,3 +107,38 @@ test('"SW 4800 or SW 4850" coreqs: one is enough; a repeatable course listed twi
   assert.deepEqual(pl.warnings, []);
   assert.deepEqual(pl.semesters.map((s) => s.items.map((x) => x.code).sort().join(' + ')), ['SW 4800 + SW 4810R', 'SW 4810R + SW 4850']);
 });
+
+// Psychology BS, seen 2026-12-14: eighteen "upper-division elective" boxes filled the first two years, because
+// every piece of the 52 credits took the semester of the sample plan's first "Elective" row.
+test('a requirement the sample plan repeats is spread the way the sample plan spreads it, its upper-division part last', () => {
+  const E = 'Complete 24 credits of electives, including 6 credits of upper-division';
+  const row = (label, credits = 3) => ({ label, credits });
+  const pl = plan({ ...prog([
+    course('AA 1010'), course('AA 1020'), course('AA 1030'), course('AA 1040'), course('AA 1050'), course('AA 1060'), course('AA 1070'), course('AA 1080'),
+    { type: 'placeholder', area: 'Elective Requirements', label: E, credits: 24 },
+  ], Object.fromEntries([1010, 1020, 1030, 1040, 1050, 1060, 1070, 1080].map((n) => [`AA ${n}`, { credits: 3 }]))),
+  gradPlan: [
+    { label: 'Semester 1', items: [{ code: 'AA 1010', credits: 3 }, { code: 'AA 1020', credits: 3 }, { code: 'AA 1030', credits: 3 }, { code: 'AA 1040', credits: 3 }, row(E)] },
+    { label: 'Semester 2', items: [{ code: 'AA 1050', credits: 3 }, { code: 'AA 1060', credits: 3 }, { code: 'AA 1070', credits: 3 }, { code: 'AA 1080', credits: 3 }, row(E)] },
+    { label: 'Semester 3', items: [1, 2, 3, 4, 5, 6].map(() => row(E)) },
+  ] }, new Set(), 15);
+  const n = pl.semesters.map((s) => s.items.filter((x) => x.unitId === 'ph:8').length);
+  assert.deepEqual(n, [1, 1, 5, 1]);
+  // (and any class fills the first 18 credits: the box isn't "upper-division only")
+  assert.equal(buildModel(prog([{ type: 'placeholder', area: 'Elective Requirements', label: E, credits: 24 }], {})).units[0].free, 'any');
+  const el = pl.semesters.flatMap((s) => s.items).filter((x) => x.unitId === 'ph:8');
+  assert.deepEqual(el.map((x) => !!x.upper), [false, false, false, false, false, false, true, true]);
+});
+
+test('"MAT 1010 or higher" is covered by the degree’s own math choice of higher classes, not by an extra class', () => {
+  const p = (text) => prog([
+    { type: 'choice', area: 'General Education Requirements', label: 'Math GE', pick: { count: 1 }, credits: 3, options: [{ codes: ['MAT 1030'], credits: 3 }, { codes: ['STAT 1040'], credits: 3 }] },
+    course('PSY 3110', 4),
+  ], { 'PSY 3110': { credits: 4, prereqs: 'MAT 1010', prereqText: text }, 'MAT 1030': { credits: 3 }, 'STAT 1040': { credits: 3 } });
+  const extraCourses = { 'MAT 1010': { title: 'Intermediate Algebra', credits: 4 } };
+  const run = (text) => makePlan(buildModel(p(text), { extraCourses }), new Set(), { start: START, maxCredits: 16 });
+  const a = run('MAT 1010 or higher');
+  assert.equal(semOf(a, 'MAT 1010'), -1);
+  assert.ok(a.semesters.findIndex((s) => s.items.some((x) => x.unitId === 'choice:0')) < semOf(a, 'PSY 3110'));
+  assert.ok(semOf(run('MAT 1010'), 'MAT 1010') >= 0); // the plain sentence still asks for it
+});

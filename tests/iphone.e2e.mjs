@@ -134,7 +134,7 @@ test('iPhone: a tapped class opens a bottom sheet that leaves the class in view;
   await p.waitForTimeout(800); // slide-up + the chart scrolling the class above it
   const r = await p.evaluate(() => {
     const d = document.querySelector('#clsDlg'), b = document.querySelector('.box[data-id="ECE 3250"]').getBoundingClientRect(), s = d.getBoundingClientRect();
-    const ok = d.querySelector('button.ok').getBoundingClientRect();
+    const ok = d.querySelector('.row button.ok').getBoundingClientRect();
     return { modal: d.matches(':modal'), boxTop: b.top, boxBottom: b.bottom, sheetTop: s.top, sheetBottom: s.bottom, H: innerHeight, font: parseFloat(getComputedStyle(document.querySelector('#clsFacts')).fontSize), ok: [ok.top, ok.bottom, ok.height] };
   });
   assert.equal(r.modal, false, 'the chart stays usable behind the sheet');

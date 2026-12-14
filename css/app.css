@@ -970,3 +970,109 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .credit #crSeg[hidden] { display: none; }
 .load .src { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
 @media (pointer: coarse) { .sem-heavy::after { content: ""; position: absolute; top: 50%; left: -3px; right: -5px; height: 41px; transform: translateY(-50%); } }
+
+/* ---------- design pass 2026-12-14 ---------- */
+/* legend: each semester is one colored pill; links and switches beside it (two lines on a phone, not four) */
+.legend { height: auto; min-height: 34px; flex-wrap: wrap; gap: 6px 14px; padding: 8px 16px 6px; }
+.lg-items { flex: 0 1 auto; flex-wrap: wrap; gap: 4px; overflow: visible; }
+.lp { padding: 1px 7px; border: 1.5px solid var(--sb, var(--line)); border-radius: 999px; background: var(--sf, none); color: var(--fg); font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.lp.done { background: var(--done-bg); border-color: var(--done-bg); color: #fff; }
+.lp.ip { border-style: dashed; border-color: var(--done-bg); }
+.lp-or { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; }
+.lg-items .lp-or .sw-or { margin-left: 0; }
+.lg-links { display: flex; align-items: center; gap: 4px 14px; min-width: 0; }
+.lg-links .noaud, .lg-links .uvuchart { padding: 0; }
+.lg-sw { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+@media (max-width: 899px) {
+  .legend { gap: 8px 10px; }
+  .lg-items { flex: 1 0 100%; }
+  .legend .lg-links .noaud [data-signin] { display: none; }
+}
+/* the hover label is as wide as its words, centered on its box */
+.hint { transform: translateX(-50%); overflow: visible; padding: 0 5px; }
+/* group frames: what to do, how far along, then the classes */
+.gframe { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 16px 15px 3px; align-content: start; gap: 0 8px; padding: 5px 9px 0; background: color-mix(in srgb, var(--fg) 2.5%, var(--panel)); }
+.gframe > b { font-size: 13px; line-height: 16px; }
+.gframe small { font-size: 12px; line-height: 15px; color: var(--muted); grid-row: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gframe .gp { line-height: 16px; font-weight: 700; }
+.gframe .gbar { grid-row: 3; grid-column: 1 / -1; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.gframe .gbar i { display: block; width: var(--gpct, 0%); height: 100%; background: var(--done-bg); }
+.gframe.listed:hover { border-color: var(--green); }
+.sec span { margin-left: 8px; font-weight: 600; }
+/* a Gen Ed box's "Choose" sits inside the box */
+.box .gl { position: relative; bottom: auto; right: auto; display: block; width: auto; height: auto; margin-top: 1px; padding: 0; border: 0; background: none; color: inherit; font-size: 11px; line-height: 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; opacity: 1; }
+.box .gl::after { inset: -4px -26px -8px; }
+.box .gl:active { background: none; color: var(--green); }
+.box.done .gl { display: none; }
+/* plan rows with both names */
+.sem li small { font-size: 11px; color: var(--muted); }
+.cl-row b.rq { flex: 1; width: auto; }
+/* class panel: name, the facts in one line, what it's about, then short rows; the rest behind More */
+.cls-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; font-size: 13px; }
+.cls-meta > span { padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 7%, var(--panel)); font-weight: 600; }
+.cls-meta .cw { font-weight: 400; color: var(--muted); }
+.cls-meta:empty, .cls-sum:empty, .cls-facts:empty, .cls-raw dl:empty { display: none; }
+.cls-sum { margin: 0; font-size: 15px; line-height: 1.4; }
+.dif { display: inline-flex; align-items: center; gap: 3px; }
+.dif i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--dc); }
+.dif b { margin-left: 4px; }
+.dif.d1 { --dc: #2e8b57; } .dif.d2 { --dc: #b8860b; } .dif.d3 { --dc: #c0392b; }
+.dif.d1 i:nth-child(1), .dif.d2 i:nth-child(-n+2), .dif.d3 i { background: var(--dc); }
+.ez { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 14px; }
+.hg-h { width: 100%; min-height: 40px; align-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.hg-h em { padding: 0 7px; border: 1px dashed var(--edge); border-radius: 6px; font-style: normal; font-weight: 700; }
+.hg-h i { font-style: normal; color: var(--muted); transition: transform .15s; }
+.hg-h[aria-expanded="true"] i { transform: rotate(180deg); }
+.cls-raw .cls-facts { margin: 6px 0; }
+.cls-raw .ghost { display: inline-block; margin: 8px 0 4px; }
+#clsPick[hidden] { display: none; }
+.gframe .gp { grid-row: 2; grid-column: 2; font-weight: 600; line-height: 15px; }
+.gframe > b { grid-column: 1 / -1; }
+.mat-txt summary { cursor: pointer; color: var(--green); font-weight: 600; }
+.mat-txt[open] summary { margin-bottom: 4px; }
+@media (max-width: 899px) {
+  /* one line of pills that slides, then links and switches on one line; Fit floats on the chart's corner */
+  .lg-items { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px; flex-basis: calc(100% + 32px); }
+  .lp, .lp-or { flex: none; }
+  .lg-links .uvuchart a span, .lg-links #noDates span { display: none; }
+  .lg-links .uvuchart a { display: inline-block; } .lg-links .uvuchart a::first-letter { text-transform: uppercase; }
+  .lg-links { gap: 10px; } .lg-sw { gap: 10px; }
+  .flow { position: relative; }
+  .legend .lg-fit { position: absolute; right: 12px; bottom: 12px; z-index: 5; width: 40px; height: 40px; margin: 0; background: var(--panel); box-shadow: 0 1px 6px rgba(0,0,0,.18); }
+}
+.ez li { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: baseline; }
+.ez i { font-style: normal; font-weight: 700; color: var(--green); }
+
+/* ---------- starting out (Home's first questions, the sheet, Compare majors) ---------- */
+.hm-q { margin: 18px 0 8px; color: var(--muted); font-size: 15px; font-weight: 600; }
+.hm-first > .hm-q:first-child { margin-top: 0; }
+.st-who, .st-maj { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 420px; margin: 0 auto; }
+.st-who button { min-height: 46px; padding: 8px 6px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--fg); font-size: 15px; font-weight: 600; cursor: pointer; }
+.st-who button.on { border-color: var(--brand); background: var(--brand); color: #fff; }
+.st-who button:active { transform: scale(.97); }
+.st-maj .hm-pick { padding: 13px 8px; }
+.hm-pick.ghost { border: 1.5px solid var(--green); background: none; color: var(--green); }
+.st-up { display: block; width: 100%; max-width: 420px; margin: 18px auto 0; }
+.hm-list > div.hm-next:not(.hm-prog):not(.hm-first) { flex: 1 1 100%; padding: 0; border: 0 !important; border-top: 1px solid var(--line) !important; }
+.hm-next button { width: 100%; min-height: 48px; border: 0; background: none; color: var(--green); font-size: 16px; font-weight: 700; cursor: pointer; }
+.start .src { margin: 0; color: var(--muted); font-size: 12px; }
+.start .src:empty, .start .row [hidden], .start .seg[hidden], .start [id="stIn"][hidden], .start .cmp-find[hidden] { display: none; }
+.st-in, .cmp-find { display: grid; gap: 8px; }
+.st-in select, .st-in textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; font-size: 16px; resize: none; }
+.st-in textarea:disabled { opacity: .5; }
+.st-row { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+.st-row > span { flex: 1; min-width: 0; }
+.st-row b { display: block; font-size: 14px; line-height: 1.3; }
+.st-row i { color: var(--fg); font-style: normal; font-weight: 400; }
+.st-row small { display: block; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.st-row em, .start .pick-list button em { flex: none; margin-left: auto; font-style: normal; font-size: 13px; font-weight: 700; color: var(--green); }
+.st-row em.t-el, .st-row em.lv2 { color: var(--muted); } .st-row em.t-ask { color: var(--warn); } .st-row em.t-no, .st-row em.lv3 { color: var(--bad); }
+.st-row summary { width: fit-content; color: var(--green); font-weight: 600; cursor: pointer; }
+.start .cl-h { border-bottom: 1px solid var(--line); }
+.start .pick-list button:disabled { color: var(--muted); cursor: default; }
+.st-go { display: grid; gap: 8px; padding: 16px 4px 4px; }
+.start .pick-list .st-go button { width: 100%; justify-content: center; padding: 12px; border-radius: 10px; font-size: 16px; font-weight: 700; }
+.start .pick-list .st-go .ok { background: var(--brand); color: #fff; }
+.start .pick-list .st-go .ghost { border: 1.5px solid var(--green); color: var(--green); }
+/* a finger's 40 px for the legend's switches and for the Explore row right under them */
+@media (pointer: coarse) and (max-width: 899px) { .legend { padding-bottom: 19px; } }

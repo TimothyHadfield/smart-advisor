@@ -59,7 +59,7 @@ test('an audit grade is locked: no picker on the class sheet or in Classes, show
   await p.click('#clsGrades');
   await p.keyboard.press('ArrowDown');
   assert.equal(await grade(p, 'MATH 1210'), 'A');
-  await p.click('#clsDlg button.ok');
+  await p.click('#clsDlg .row button.ok');
   // Classes: the edit sheet shows the grade as text; Taken | Current can't change it either
   await classesView(p);
   await p.click('#clList .cl-row:has(b:text-is("MATH 1220"))');
@@ -86,7 +86,7 @@ test('a grade the student set stays editable and can be cleared back to no grade
   assert.equal(await grade(p, 'ECE 1000'), 'A-');
   await p.selectOption('#clsGrades select[data-code="ECE 1000"]', '');
   assert.equal(await grade(p, 'ECE 1000'), '');
-  await p.click('#clsDlg button.ok');
+  await p.click('#clsDlg .row button.ok');
   assert.equal(await p.$eval('.box[data-id="ECE 1000"]', (b) => b.querySelector('.gr')?.textContent || ''), '', 'no grade on the box');
   // and in Classes
   await classesView(p);

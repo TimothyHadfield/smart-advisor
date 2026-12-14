@@ -61,7 +61,9 @@ test('hover: prereq lines + needed-by lines in two colours, others dimmed, label
   const hint = await rect(p, '#hint');
   const text = await p.textContent('#hint');
   assert.match(text, /^Planned (Jan|May|Aug) 20\d\d$/);
-  assert.ok(hint.l >= before.l - 0.5 && hint.r <= before.r + 0.5, `label inside the box's left/right (${JSON.stringify(hint)} vs ${JSON.stringify(before)})`);
+  // (2026-12-14: as wide as its words, centered on the box, so it is never cut off)
+  const mid = (a) => (a.l + a.r) / 2;
+  assert.ok(Math.abs(mid(hint) - mid(before)) < 1, `label centered on the box (${JSON.stringify(hint)} vs ${JSON.stringify(before)})`);
   assert.ok(hint.b <= before.t + 0.5, 'label above the box');
   assert.deepEqual(await rect(p, box('ECE 2250')), before, 'box did not move or resize');
   // taken: month + grade; in progress: Now
@@ -69,7 +71,7 @@ test('hover: prereq lines + needed-by lines in two colours, others dimmed, label
   await p.waitForTimeout(100);
   assert.equal(await p.textContent('#hint'), 'Aug 2025 · A');
   const m = await rect(p, box('MATH 1210')), h = await rect(p, '#hint');
-  assert.ok(h.l >= m.l - 0.5 && h.r <= m.r + 0.5, 'label inside the box\'s left/right');
+  assert.ok(Math.abs(mid(h) - mid(m)) < 1, 'label centered on the box');
   assert.ok(h.b <= m.t + 0.5 || h.t >= m.b - 0.5, 'label above or below, never beside');
   await p.hover(box('ECE 1000'));
   await p.waitForTimeout(100);
