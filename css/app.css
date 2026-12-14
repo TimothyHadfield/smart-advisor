@@ -1035,6 +1035,7 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
   .lg-items { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px; flex-basis: calc(100% + 32px); }
   .lp, .lp-or { flex: none; }
   .lg-links .uvuchart a span, .lg-links #noDates span { display: none; }
+  .lg-links .uvuchart a { display: inline-block; } .lg-links .uvuchart a::first-letter { text-transform: uppercase; }
   .lg-links { gap: 10px; } .lg-sw { gap: 10px; }
   .flow { position: relative; }
   .legend .lg-fit { position: absolute; right: 12px; bottom: 12px; z-index: 5; width: 40px; height: 40px; margin: 0; background: var(--panel); box-shadow: 0 1px 6px rgba(0,0,0,.18); }
@@ -1052,7 +1053,7 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .st-maj .hm-pick { padding: 13px 8px; }
 .hm-pick.ghost { border: 1.5px solid var(--green); background: none; color: var(--green); }
 .st-up { display: block; width: 100%; max-width: 420px; margin: 18px auto 0; }
-.hm-list > div.hm-next:not(.hm-prog):not(.hm-first) { flex: 1 1 100%; padding: 0; border: 0; border-top: 1px solid var(--line); }
+.hm-list > div.hm-next:not(.hm-prog):not(.hm-first) { flex: 1 1 100%; padding: 0; border: 0 !important; border-top: 1px solid var(--line) !important; }
 .hm-next button { width: 100%; min-height: 48px; border: 0; background: none; color: var(--green); font-size: 16px; font-weight: 700; cursor: pointer; }
 .start .src { margin: 0; color: var(--muted); font-size: 12px; }
 .start .src:empty, .start .row [hidden], .start .seg[hidden], .start [id="stIn"][hidden], .start .cmp-find[hidden] { display: none; }

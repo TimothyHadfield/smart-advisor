@@ -372,7 +372,7 @@ async function loadPlan() {
   // UVU's own flowchart for this major (opens UVU's PDF in a new tab); hidden when the department has none.
   // Set before the chart is laid out, so the chart never jumps when it appears.
   $('uvuChart').hidden = !official;
-  if (official) { const a = $('uvuChart').firstElementChild; a.href = official.url; a.title = official.label; a.innerHTML = esc(`${official.label} ↗`).replace(/ official| \([^)]*\)/g, '<span>$&</span>'); }
+  if (official) { const a = $('uvuChart').firstElementChild; a.href = official.url; a.title = official.label; a.innerHTML = esc(`${official.label} ↗`).replace(/^UVU(?:'|’|&#39;)s(?= )| official| \([^)]*\)/g, '<span>$&</span>'); }
   progParts = parts;
   fillProfile();
   syncURL();
