@@ -16,6 +16,7 @@ import { initMine } from './mineui.js';
 import { saveAudit, loadAudit, auditURL } from './auditfile.js';
 // every outside fact links to its source (Tim, 2026-10-22): build each link with sourceLink(), never by hand
 import { sourceLink, linkHTML, sourceLine, programSources, checked, CATALOG } from './sources.js';
+import { difficultyOf, easiest, groupWords } from './panel.js';
 import { urlPrograms, programsFromLink, urlWithPrograms, isFirstVisit, clearTaken, undoClear, pickLabel, issueURL, tracksOf, milestonesOf, needsOf, advisorLink, gatedNeed, officialChart } from './uistate.js';
 import { viewSet, hypoFrom, normHypo, boxGrade, gpa, gpaPair, classGroups, geBoxFor, statusOf, auditLock, GRADES, HYPO_GRADES, POINTS } from './classes.js';
 import { matricSides, matricFacts, codeStatus } from './matric.js';
@@ -369,7 +370,7 @@ async function loadPlan() {
   // UVU's own flowchart for this major (opens UVU's PDF in a new tab); hidden when the department has none.
   // Set before the chart is laid out, so the chart never jumps when it appears.
   $('uvuChart').hidden = !official;
-  if (official) { const a = $('uvuChart').firstElementChild; a.href = official.url; a.textContent = `${official.label} ↗`; }
+  if (official) { const a = $('uvuChart').firstElementChild; a.href = official.url; a.title = official.label; a.innerHTML = esc(`${official.label} ↗`).replace(/ official| \([^)]*\)/g, '<span>$&</span>'); }
   progParts = parts;
   fillProfile();
   syncURL();
@@ -465,21 +466,22 @@ function buildBoxes() {
     const f = document.createElement('div');
     f.className = 'gframe' + (g.kind === 'pick' && g.unit.kind === 'choice' ? ' listed' : '');
     f.dataset.gf = g.id;
-    f.innerHTML = `<b>${esc(g.title)}</b><span class="gp"></span>`;
+    const words = groupWords(g, g.unit && shortData?.labels?.[g.unit.label]);
+    f.innerHTML = `<b>${esc(words.head)}</b><span class="gp"></span><small>${esc(words.sub)}</small><i class="gbar"><i></i></i>`;
     const listed = g.kind === 'pick' && g.unit.kind === 'choice';
     if (listed) f.addEventListener('click', (e) => { if (!e.target.closest('.box') && !chartDragged(e)) openGroupList(g); });
     host.appendChild(f);
     if (g.more.length) {
       const m = document.createElement('button');
       m.type = 'button'; m.className = 'gmore'; m.dataset.gm = g.id;
-      m.textContent = `+${g.more.length} more`;
+      m.textContent = `See all ${g.unit.options.length}`;
       m.addEventListener('click', (e) => { if (!chartDragged(e)) openGroupList(g); });
       host.appendChild(m);
     }
     if (g.inChart) {
       const c = document.createElement('div');
       c.className = 'ginc'; c.dataset.gi = g.id;
-      c.textContent = `+${g.inChart} in chart`;
+      c.textContent = `${g.inChart} more above`;
       host.appendChild(c);
     }
     if (g.kind === 'wide') wideText.set(g.items[0], g.text);
@@ -493,7 +495,9 @@ function buildBoxes() {
     // course code and its short name ("Calc 3"); Gen Ed / elective boxes: their short label ("ART/ARTH
     // elective"). The full catalog wording stays on the class sheet and is what a screen reader reads.
     const full = flex ? (wideText.get(n.id) ?? n.label) : n.title;
-    const short = flex ? reqLabel(full, n) : boxName(shortData?.titles, n, model.program.courses);
+    let short = flex ? reqLabel(full, n) : boxName(shortData?.titles, n, model.program.courses);
+    // (the "+Lab" tag already says it: "College Phys 1 + Lab" + "+Lab")
+    if (!flex && (labs.length || optionCode(n, model.program.courses).more === '+Lab')) short = short.replace(/\s*\+\s*Lab$/, '');
     const hidden = short !== full ? `<span class="vh">${esc(full)}</span>` : '';
     // an option of several classes: "ACC 1110 + 1120", or "BIOL 1610 +Lab" (js/shortnames.js optionCode)
     const oc = n.kind === 'option' && (n.codes || []).length > 1 ? optionCode(n, model.program.courses) : null;
@@ -509,7 +513,7 @@ function buildBoxes() {
     // a Gen Ed box with a class list: the class taken (line 2) and a small list button on its bottom edge
     if (flex && listOf(n)) {
       b.classList.add('has-list');
-      b.insertAdjacentHTML('beforeend', '<i class="pk"></i><span class="gl" role="button" aria-label="Class list"><svg viewBox="0 0 12 10" width="11" height="9" aria-hidden="true"><path d="M1 1.5h10M1 5h10M1 8.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>');
+      b.insertAdjacentHTML('beforeend', '<i class="pk"></i><span class="gl" role="button" aria-label="Choose a class">Choose</span>');
     }
     b.addEventListener('click', (e) => {
       if (pressed.fired) { pressed.fired = false; return; } // a long press opened the class sheet
@@ -600,7 +604,7 @@ function drawHover() {
   if (!text) return;
   hint.textContent = text;
   const at = placeHint({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }, { h: 14, gap: 2, top: $('chart').scrollTop / zoom.k });
-  hint.style.cssText = `left:${at.left}px;top:${at.top}px;width:${at.width}px`;
+  hint.style.cssText = `left:${at.left + at.width / 2}px;top:${at.top}px;min-width:${at.width}px`;
 }
 // the semester a taken box's class was taken in (from the imported audit; '' unknown)
 function boxTerm(n, completed) {
@@ -638,7 +642,7 @@ function layout() {
   fitBtn.hidden = zoom.mode !== 'free' && zoom.fitK >= zoom.widthK - 0.001;
   fitBtn.setAttribute('aria-pressed', zoom.mode === 'fit');
   const dx = Math.max(0, Math.round((W / k - g.width) / 2));
-  const totalW = Math.max(W / k, Math.ceil(g.width)), totalH = Math.max(H / k, Math.ceil(g.height));
+  const totalW = Math.max(W / k, Math.ceil(g.width)), totalH = Math.max(H / k, Math.ceil(g.height) + (touchUI() && zoom.fitK < zoom.widthK ? 56 / k : 0)); // (room under the last row for the floating Fit button)
   const frames = [];
   for (const el of $('boxes').children) {
     if (el.dataset.sec) {
@@ -902,9 +906,14 @@ function refresh() {
     const f = $('boxes').querySelector(`.gframe[data-gf="${CSS.escape(g.id)}"]`);
     if (!f) continue;
     const p = groupProgress(g, completed, (id) => byId.has(id) && nodeDone(byId.get(id), completed));
-    f.querySelector('.gp').textContent = p.text;
+    f.querySelector('.gp').textContent = p.met ? 'Done' : p.text.replace(/ cr$/, '');
+    const [have, need] = (p.text.match(/[\d.]+/g) || [0, 0]).map(Number);
+    f.style.setProperty('--gpct', `${p.met ? 100 : need ? Math.round(have / need * 100) : 0}%`);
     f.classList.toggle('met', p.met);
   }
+  const gen = nodes.filter((n) => /general\s+education/i.test(n.area || '') && !grp.grouped.has(n.id));
+  const genHead = $('boxes').querySelector('.sec[data-sec="gen"]');
+  if (genHead) genHead.innerHTML = `Gen Ed<span>${gen.filter((n) => nodeDone(n, completed)).length} of ${gen.length}</span>`;
   // audits imported before 2026-10-18 kept no semesters (nothing saved holds them): ask for a re-upload.
   // An import since then always leaves settings.when (even {}), so this line never comes back after it.
   $('noDates').hidden = !(undated && !state.settings.when && hasAudit());
@@ -928,7 +937,7 @@ const listOf = (n) => genEdList(n, gened, { aas: /-aas$/.test(major() || ''), co
 // a requirement group's class list: the Gen Ed list sheet, titled like the group ("Pick 2 · Math electives")
 function openGroupList(g) {
   openGenEd(g.unit);
-  if (geNode === g.unit) $('geName').textContent = g.title;
+  if (geNode === g.unit) { const w = groupWords(g, shortData?.labels?.[g.unit.label]); $('geName').textContent = w.head; $('geSub').textContent = w.sub === 'From this list' ? '' : w.sub; }
 }
 const shortCode = (codes) => codes.map((c, i) => (i ? c.split(' ').pop() : c)).join(' + '); // "HIST 2700 + 2710"
 function classOfBox(n, completed) {
@@ -1187,11 +1196,20 @@ const shortTerm = (t) => { const [season, year] = t.split(' '); return `${season
 function renderLegend(plan, anyIP) {
   // a dotted line = one of several prerequisites is enough (shown when the chart has one)
   const anyOr = !!graph?.edges.some((e) => e.or);
-  $('legendItems').innerHTML = '<span class="sw done"></span>Taken' + (anyIP ? '<span class="sw ip"></span>Current' : '')
-    + (anyOr ? '<svg class="sw-or" viewBox="0 0 16 4" width="16" height="4" aria-hidden="true"><path d="M0 2H16"/></svg>Any one' : '')
-    + (semCls(0) ? plan.semesters.map((s, i) => `<span class="sw${semCls(i)}"></span>${shortTerm(s.term)}`).join('') : '');
+  $('legendItems').innerHTML = '<span class="lp done">Taken</span>' + (anyIP ? '<span class="lp ip">Current</span>' : '')
+    + (semCls(0) ? plan.semesters.map((s, i) => `<span class="lp${semCls(i)}">${shortTerm(s.term)}</span>`).join('') : '')
+    + (anyOr ? '<span class="lp-or"><svg class="sw-or" viewBox="0 0 16 4" width="16" height="4" aria-hidden="true"><path d="M0 2H16"/></svg>Any one</span>' : '');
 }
 
+// a plan row's name, per Labels (Title: "Calc 3", Code: "MATH 2210", Both)
+function itemName(it) {
+  if (it.kind !== 'course' && it.kind !== 'option') return esc(it.upper ? 'Upper-div elective' : reqLabel(it.label, unitOf(it.unitId) || it.unit));
+  const codes = it.codes?.length ? it.codes : [it.code].filter(Boolean), view = labelsNow();
+  const name = it.kind === 'option' ? boxName(shortData?.titles, { kind: 'option', codes, title: it.title }, model.program.courses) : shortTitle(shortData?.titles, it.title);
+  const code = codes.length ? shortCode(codes) : it.label;
+  if (view === 'code' || !name) return esc(code);
+  return view === 'title' ? esc(name) : `${esc(code)} <small>${esc(name)}</small>`;
+}
 function renderPlan(plan) {
   const n = plan.semesters.length;
   const first = progParts[0]?.program || model.program;
@@ -1227,7 +1245,7 @@ function renderPlan(plan) {
   const rowsAt = (i) => stones.filter((m) => m.at === i).map((m) => `<div class="apply" data-gate="${esc(m.gate)}"><span>${STONE[m.gate] || esc(m.gate)}</span>${m.gate === 'admission' ? advA(progParts[0]?.id) + aplA(progParts[0]?.id) : ''}</div>`).join('');
   $('sems').innerHTML = plan.semesters.map((s, i) => rowsAt(i) + `
     <div class="sem${semCls(i)}"><h3><button type="button" class="sem-go" data-term="${esc(s.term)}" title="Open in Schedule">${s.term}</button>${heavyOf(s, plan) ? `<button type="button" class="sem-heavy" data-heavy="${esc(s.term)}" title="${heavyOf(s, plan).length} hard classes">Heavy</button>` : ''}<span>${s.credits}</span>${sandbox() ? '' : `<button type="button" class="sem-lock${s.locked ? ' on' : ''}" data-lock="${esc(s.term)}" aria-pressed="${!!s.locked}" aria-label="Lock ${esc(s.term)}" title="${s.locked ? 'Unlock' : 'Lock'}">${PADLOCK(s.locked)}</button>`}</h3><ul>${s.items.filter((it) => !milestone(it)).map((it) =>
-      `<li class="${it.kind === 'course' ? '' : 'ph'}${it.moved ? ' moved' : ''}" data-unit="${esc(it.unitId)}" data-sem="${i}" data-item="${esc(it.id)}" title="${esc([it.label, it.title, it.offered].filter(Boolean).join(' · '))}"><span>${esc(it.kind === 'course' ? it.label : reqLabel(it.label, unitOf(it.unitId) || it.unit))}</span><span>${it.credits}</span></li>`).join('')}</ul></div>`).join('')
+      `<li class="${it.kind === 'course' ? '' : 'ph'}${it.moved ? ' moved' : ''}" data-unit="${esc(it.unitId)}" data-sem="${i}" data-item="${esc(it.id)}" title="${esc([it.label, it.title, it.offered].filter(Boolean).join(' · '))}"><span>${itemName(it)}</span><span>${it.credits}</span></li>`).join('')}</ul></div>`).join('')
     + [...plan.unmet.map((u) => `${reqLabel(u.label, null)} can’t ${u.lock ? 'stay' : 'go'} in ${u.term}: ${u.why}`), ...plan.warnings].map((w) => `<div class="warn">${esc(w)}</div>`).join('');
 }
 // the plan's milestone rows [{ at, gate }] (Apply, Advanced Standing): the plan screen draws them, Home
@@ -1453,7 +1471,7 @@ function renderClasses() {
     + x.rows.map((r) => {
       const i = clRows.push({ ...r, group: x.key }) - 1;
       const right = x.key === 'need' ? `<em class="when">${esc(r.when || '')}</em>` : gradeBadge(r.grade);
-      return `<li><button type="button" class="cl-row${r.src === 'tap' ? ' tap' : ''}" data-r="${i}"><b>${esc(r.label)}</b><span>${esc(r.title)}</span>`
+      return `<li><button type="button" class="cl-row${r.src === 'tap' ? ' tap' : ''}" data-r="${i}">${/^[A-Z]{2,5} \d{4}/.test(r.label) ? `<b>${esc(r.label)}</b><span>${esc(shortTitle(shortData?.titles, r.title))}</span>` : `<b class="rq">${esc(reqLabel(r.label, r.unit || unitOf(r.key)))}</b>`}`
         + `${r.src === 'tap' ? '<i>Tapped</i>' : ''}<em class="cr">${r.credits ?? ''}</em>${right}</button></li>`;
     }).join('')).join('') || '<li class="none">No classes</li>';
 }
@@ -1914,6 +1932,15 @@ function toast(text, undo) {
 // Uses whatever the data has: title, credits, prereq text, grade minimum (minGrade), the requirement it
 // fills (planner requirementFor, or the requirement's src / name), the catalog page.
 let clsNode = null;
+// the one-line summary (data/class-info.json, written from the catalog's descriptions), loaded with the first panel
+let infoData = null, infoLoad = null;
+function drawSummary(code) {
+  const el = $('clsSum');
+  el.textContent = (code && infoData?.courses?.[code]) || '';
+  if (!code || infoData) return;
+  infoLoad ??= getJSON(`${DATA}/class-info.json`).then((d) => { infoData = d; if (!d) infoLoad = null; });
+  infoLoad.then(() => { if (infoData && $('clsDlg').dataset.code === code) el.textContent = infoData.courses?.[code] || ''; });
+}
 function reqOf(u) {
   if (!u) return null;
   const g = u.kind === 'option' ? unitOf(u.group) : u;
@@ -1944,7 +1971,7 @@ function openClass({ node, item, peek = false }) {
   $('clsCode').textContent = code || short || label;
   $('clsShort').textContent = code && short && short !== full ? short : '';
   $('clsTitle').textContent = code ? full : (label !== (short || label) ? label : full);
-  const rows = []; // [label, html]
+  const rows = [], more = []; // [label, html]; more = behind "More"
   const chip = (k, st) => {
     const n = boxOf(k);
     const tag = st === 'done' ? ' is-done' : '';
@@ -1955,7 +1982,17 @@ function openClass({ node, item, peek = false }) {
   // 1. credits (+ its folded lab)
   const credits = item?.credits ?? (u?.kind === 'choice' ? (u.pick?.credits ?? u.credits) : u?.credits);
   const labs = (node?.labs || u?.labs || []).map((l) => l.label);
-  if (credits != null) rows.push(['Credits', `${esc(String(credits))}${labs.length ? ` <span class="cw">+ lab ${esc(labs.join(', '))}</span>` : ''}`]);
+  const min = opt?.minGrade ?? req?.minGrade ?? c.minGrade;
+  // the semesters it runs in (data/seasons.json, from UVU's class search over the last 3 years)
+  const off = code ? offeredText(seasonTable(seasonsData), [code]) : '';
+  $('clsMeta').innerHTML = [
+    credits != null && `${credits} credit${credits === 1 ? '' : 's'}${labs.length ? ` + lab <span class="cw">${esc(labs.join(', '))}</span>` : ''}`,
+    esc(off), min && `Needs ${esc(min)} or higher`,
+  ].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
+  drawSummary(code);
+  // how hard it tends to be, and why (the same points as a Heavy semester: js/panel.js)
+  const dif = code ? difficultyOf([code, ...(node?.labs || u?.labs || []).map((l) => l.code)], diffData, credits) : null;
+  if (dif) rows.push(['Difficulty', `<span class="dif d${dif.level}"><i></i><i></i><i></i><b>${dif.word}</b></span> <span class="cw">${esc(dif.why.join(' · '))}</span>`]);
   // 2. status: taken (+ grade), in progress, planned for a term, or not yet
   const isDone = clsNode ? nodeDone(clsNode, done) : !!code && done.has(code);
   const grade = isDone && clsNode && !sandbox() ? boxGrade(clsNode, done, grades) : isDone && code ? grades[code] || '' : '';
@@ -1985,13 +2022,8 @@ function openClass({ node, item, peek = false }) {
     // 4. unlocks: the program's classes that need this one
     const un = unlocksOf(code, model.program.courses).filter((k) => boxOf(k));
     if (un.length) rows.push(['Unlocks', `<span class="chips">${un.slice(0, 10).map((k) => chip(k, stOf(k))).join('')}${un.length > 10 ? `<span class="cw">+${un.length - 10}</span>` : ''}</span>`]);
-    // 5. the semesters it runs in (data/seasons.json, from UVU's class search over the last 3 years)
-    const off = offeredText(seasonTable(seasonsData), [code]);
-    if (off) rows.push(['Offered', esc(off)]);
   }
   // what it counts for (the requirement, short) + the grade it needs to count
-  const min = opt?.minGrade ?? req?.minGrade ?? c.minGrade;
-  if (min) rows.push(['Min grade', `${esc(min)} or higher`]);
   let why = null;
   try { why = P.requirementFor ? P.requirementFor(model, code || u?.id) : null; } catch { why = null; }
   const src = opt?.src || req?.src || null;
@@ -2000,11 +2032,20 @@ function openClass({ node, item, peek = false }) {
     || [g ? `${g.label} · ${pickLabel(g.pick)}` : kind === 'placeholder' ? u?.label : null, req?.area].filter(Boolean).join(' — ');
   // the part of the degree it counts toward, short ("Discipline Core Requirements"; a pick-one: its group)
   const countsFor = g ? `${reqLabel(g.label, g)} · ${pickLabel(g.pick)}` : req?.area || '';
-  if (countsFor && countsFor.trim() && countsFor !== short) rows.push(['Counts for', esc(countsFor) + (part && progParts.length > 1 ? ` <span class="cw">${esc(shortName(part.program.name, 30))}</span>` : '')]);
-  if (kind !== 'course' && kind !== 'option' && g?.options?.length) rows.push(['Options', `<span class="chips">${g.options.slice(0, 12).map((o) => (o.code ? chip(o.code, stOf(o.code)) : `<span class="ck">${esc(o.label)}</span>`)).join('')}${g.options.length > 12 ? `<span class="cw">+${g.options.length - 12} more</span>` : ''}</span>`]);
+  if (countsFor && countsFor.trim() && countsFor !== short) more.push(['Counts for', esc(countsFor) + (part && progParts.length > 1 ? ` <span class="cw">${esc(shortName(part.program.name, 30))}</span>` : '')]);
+  // a "choose one" or Gen Ed box: its class list, and the classes students rate easiest
+  const listNode = kind !== 'course' && kind !== 'option' && clsNode && listOf(clsNode) ? clsNode : null;
+  const all = listNode ? listOf(listNode).groups.flatMap((x) => x.courses) : [];
+  $('clsPick').hidden = !listNode;
+  if (listNode) $('clsPick').textContent = `${isDone ? 'Change the class' : 'Choose a class'} (${new Set(all.map((x) => x.code)).size})`;
+  const easy = listNode && !isDone ? easiest(all, diffData) : [];
+  if (easy.length) rows.push(['Rated easiest', `<ul class="ez">${easy.map((x) => `<li><i>${x.d.toFixed(1)}</i><span><b>${esc(x.code)}</b> ${esc(shortTitle(shortData?.titles, x.title) || '')}</span></li>`).join('')}</ul>`]);
+  if (!listNode && kind !== 'course' && kind !== 'option' && g?.options?.length) rows.push(['Options', `<span class="chips">${g.options.slice(0, 12).map((o) => (o.code ? chip(o.code, stOf(o.code)) : `<span class="ck">${esc(o.label)}</span>`)).join('')}${g.options.length > 12 ? `<span class="cw">+${g.options.length - 12} more</span>` : ''}</span>`]);
   // 6. this term's sections and professors (filled in once the class list has loaded)
-  if (code) rows.push(['Sections', '<span class="secs" id="clsSecs"><span class="cw">…</span></span>']);
-  $('clsFacts').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('');
+  if (code) rows.push(['Professors', '<span class="secs" id="clsSecs"><span class="cw">…</span></span>']);
+  const dl = (list) => list.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('');
+  $('clsFacts').innerHTML = dl(rows);
+  $('clsMore').innerHTML = dl(more);
   // the catalog's own words, kept behind "Catalog text" (nothing is lost)
   const raw = [];
   if (full && code) raw.push(['Title', full]);
@@ -2018,7 +2059,6 @@ function openClass({ node, item, peek = false }) {
   if (why?.offered) raw.push(['Seasons', why.offered]);
   if (kind === 'placeholder' && u?.title && u.title !== label) raw.push(['Note', u.title]);
   $('clsRawList').innerHTML = raw.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
-  $('clsRaw').hidden = !raw.length;
   $('clsRaw').open = false;
   // where it all comes from, one small line: the class's catalog entry (prerequisites: today's catalog for an
   // older catalog year, js/curprereqs.js), the program's requirements, the class search (seasons, sections)
@@ -2030,6 +2070,7 @@ function openClass({ node, item, peek = false }) {
     preSrc && { ...preSrc, label: 'Catalog (prerequisites)', text: 'Prerequisites' },
     progSrc && { ...progSrc, text: shortName(part.program.name, 30) },
     code && seasonsData && { ...sourceLink('seasons', { seasons: seasonsData }), text: 'Class search' },
+    (dif || easy.length) && diffData && { ...sourceLink('ratings', { rmp: diffData }), text: 'Ratings' },
   ].filter(Boolean);
   $('clsSrc').innerHTML = sourceLine(links);
   $('clsCat').href = courseSrc?.url || progSrc?.url || `${CATALOG}/`;
@@ -2174,7 +2215,6 @@ function openMatric({ peek = false } = {}) {
   const list = (codes) => `<span class="mts">${codes.map(mark).join('')}</span>`;
   const label = (id) => { const n = nodes.find((x) => x.id === id); return n?.code || n?.label || id; };
   const rows = [];
-  rows.push(['Catalog', esc(f.text || NOT_IN)]);
   rows.push(['GPA', esc(f.gpa ? `${f.gpa} or higher` : NOT_IN)]);
   rows.push(['Grade', esc(f.minGrade ? `${f.minGrade} or higher in these classes` : NOT_IN)]);
   if (f.before.length) {
@@ -2189,12 +2229,14 @@ function openMatric({ peek = false } = {}) {
   rows.push(['Deadline', esc(f.deadline || NOT_IN)]);
   const adv = advA(part?.id) + aplA(part?.id);
   if (adv) rows.push(['Advisor', adv]);
+  // the catalog's own paragraph, last and folded (the rows above are its facts)
+  rows.push(['Catalog', f.text ? `<details class="mat-txt"><summary>Full text</summary>${esc(f.text)}</details>` : esc(NOT_IN)]);
   $('matProg').textContent = part?.program.name || '';
   // each catalog fact links to the catalog page (its own words highlighted when the browser can); source line below
   const progSrc = sourceLink('program', { program: part?.program, tab: 'requirements' });
   const factSrc = sourceLink('url', { url: f.url || progSrc?.url, label: progSrc?.label || 'Catalog' });
   const fromCat = new Set(['Catalog', 'GPA', 'Grade', 'Before', 'Needs it', 'Deadline']);
-  $('matFacts').innerHTML = rows.map(([k, v]) => { const s = fromCat.has(k) ? linkHTML(factSrc, '') : ''; return `<dt>${esc(k)}</dt><dd>${v}${s ? ' ' + s : ''}</dd>`; }).join('');
+  $('matFacts').innerHTML = rows.map(([k, v]) => { const s = fromCat.has(k) ? linkHTML(factSrc, '') : ''; const at = v.search(/<span class="mts">|<\/summary>/); return `<dt>${esc(k)}</dt><dd>${s && at > 0 ? `${v.slice(0, at)} ${s}${v.slice(at)}` : `${v}${s ? ' ' + s : ''}`}</dd>`; }).join('');
   $('matSrc').innerHTML = progSrc ? `${linkHTML(progSrc, part.program.name)} · ${esc(progSrc.label)}${progSrc.date ? ` · <span class="src-d">${checked(progSrc.date)}</span>` : ''}` : '';
   $('matCat').href = f.url || progSrc?.url || `${CATALOG}/`;
   $('matReport').href = issueURL(progIssue({ code: 'Matriculation' }));
@@ -2344,7 +2386,7 @@ function drawClsGrades() {
 // the class sheet's hypothetical-grade picker: each letter with its usual % and UVU grade points; tap again = none
 // A box with a folded lab: one picker for the class, one for the lab (Tim, 2026-11-19: "be able to choose a
 // hypothetical grade for the lab in the side menu aswell")
-let hgParts = [];
+let hgParts = [], hgOpen = false;
 function drawClsHg() {
   const el = $('clsHg'), n = clsNode;
   hgParts = model && n ? gradeParts(n).filter(hgradeOk) : [];
@@ -2358,8 +2400,10 @@ function drawClsHg() {
     return `${name ? `<div class="hg-part">${name}</div>` : ''}<div class="hg-grid" role="group" aria-label="Hypothetical grade${name ? ` ${esc(u.code || '')}` : ''}">${HYPO_GRADES.map(([g, pct]) => `<button type="button" data-p="${i}" data-hg="${g}" aria-pressed="${g === cur}"${g === cur ? ' class="on"' : ''} style="--gh:${gradeInfo(g).hue}">`
       + `<b>${g}</b><span>${pct}%</span><small>${POINTS[g].toFixed(1)}</small></button>`).join('')}</div>`;
   };
-  el.innerHTML = `<div class="hg-h"><b>Hypothetical grade</b><span>GPA ${gpaText(now)}${hypo ? ` → <b>${gpaText(hypo)}</b>` : ''}</span></div>`
-    + hgParts.map(grid).join('')
+  // (folded until tapped: the letters take a third of a phone; it stays the way it was left)
+  const set = hgParts.map(hgradeOf).filter(Boolean).join(' / ');
+  el.innerHTML = `<button type="button" class="hg-h" aria-expanded="${hgOpen}"><b>Hypothetical grade</b>${set ? `<em>${esc(set)}</em>` : ''}<span>GPA ${gpaText(now)}${hypo ? ` → <b>${gpaText(hypo)}</b>` : ''}</span><i aria-hidden="true">▾</i></button>`;
+  if (hgOpen) el.innerHTML += hgParts.map(grid).join('')
     + `<p class="hg-note">% is typical; each syllabus sets its own · ${linkHTML(sourceLink('gpa'), 'Grade points')}</p>`;
 }
 function wireClassSheet() {
@@ -2383,6 +2427,7 @@ function wireClassSheet() {
   });
   // a hypothetical grade: tap a letter to try it, tap it again for none
   $('clsHg').addEventListener('click', (e) => {
+    if (e.target.closest('.hg-h')) { hgOpen = !hgOpen; drawClsHg(); return; }
     const b = e.target.closest('button[data-hg]');
     const u = b && hgParts[+b.dataset.p];
     if (!u || !hgradeOk(u)) return;
@@ -2399,6 +2444,7 @@ function wireClassSheet() {
   dlg.addEventListener('click', (e) => {
     if (e.target === dlg) { dlg.close(); return; }
     // a class chip (Needs, Unlocks, Options): open that class
+    if (e.target.closest('#clsPick') && clsNode) { openGenEd(clsNode); return; }
     const b = e.target.closest('button[data-open]');
     if (!b) return;
     const n = boxOf(b.dataset.open);
@@ -2632,6 +2678,17 @@ function drawWeek(s) {
   // (again whenever the grid changes size: the phone's Filters opening, turning the phone)
   if (!fitBlocks.watch) { fitBlocks.watch = new ResizeObserver(() => fitBlocks()); fitBlocks.watch.observe($('scWeek')); }
 }
+// a name with a word wider than its column ("Intermed|iate"): that word shortened, else the class code
+const LONG_WORDS = { Intermediate: 'Interm.', Introduction: 'Intro', Organization: 'Org.', Communication: 'Comm', Communications: 'Comm', Environmental: 'Environ.', Engineering: 'Engr', Programming: 'Program.', Interpersonal: 'Interp.', Anthropology: 'Anthro', Developmental: 'Develop.', International: 'Intl.', Psychology: 'Psych', Architecture: 'Arch.', Management: 'Mgmt', Mathematics: 'Math', Differential: 'Diff.', Institutions: 'Instit.' };
+function wordsFit(el, name, code) {
+  const ctx = (wordsFit.ctx ??= document.createElement('canvas').getContext('2d'));
+  const cs = getComputedStyle(el);
+  ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const ok = (t) => t.split(/\s+/).every((w) => ctx.measureText(w).width <= el.clientWidth);
+  if (!el.clientWidth || ok(name)) return name;
+  const cut = name.split(' ').map((w) => (ok(w) ? w : LONG_WORDS[w] || w)).join(' ');
+  return ok(cut) ? cut : code;
+}
 // a short block keeps one line of title + the time; a tiny one keeps the time only (the time always wins)
 function fitBlocks() {
   const cut = (el) => { const t = el.querySelector('.wtm'); return t.offsetTop + t.offsetHeight > el.clientHeight + 1; };
@@ -2639,6 +2696,9 @@ function fitBlocks() {
     el.classList.remove('short', 'tiny', 'snug');
     // a long time ("10:30–11:45") in a narrow phone column: slightly smaller digits so it's never cut off
     const t = el.querySelector('.wtm');
+    const nm = el.querySelector('.wt');
+    if (nm.dataset.full == null) nm.dataset.full = nm.textContent;
+    nm.textContent = wordsFit(nm, nm.dataset.full, el.querySelector('.wc').textContent);
     if (t.scrollWidth > t.clientWidth + 0.5) el.classList.add('snug');
     if (cut(el)) el.classList.add('short');
     if (cut(el)) el.classList.add('tiny');

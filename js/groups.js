@@ -144,7 +144,7 @@ export function groupProgress(g, completed, doneOf = () => false) {
 
 // ---------- pixels ----------
 // sizes: the chart's { boxW, boxH, pad, gapMin, head, fitW? }. Group boxes keep the chart's box size, 8 px apart.
-export const GROUP = { gap: 8, inset: 8, title: 22, between: 10, top: 6 };
+export const GROUP = { gap: 8, inset: 8, title: 46, between: 10, top: 6 };
 export function placeGroups(chart, groups, sizes = {}, sections = []) {
   const out = { ...chart, boxes: new Map(chart.boxes), edges: chart.edges.map((e) => ({ ...e, pts: e.pts.map((p) => p.slice()) })), heads: chart.heads.map((h) => ({ ...h })), frames: new Map(), more: new Map(), inChart: new Map() };
   if (!groups.length) return out;
