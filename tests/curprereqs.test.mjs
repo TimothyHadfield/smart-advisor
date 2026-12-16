@@ -79,6 +79,16 @@ test('Digital Cinema AAS 2025-26: a lab the 2025-26 catalog has no entry for tak
   assert.deepEqual(program.courses, forCatalogYear(dc, { current, currentPC, yearPC }).program.courses, 'the classes it had an entry for are untouched');
 });
 
+test('Digital Cinema AAS 2025-26: DCPR 2400 stays a "Needed first" box when the lecture and its lab both name it', () => {
+  const dc = FIX('digital-cinema-production-aas.2025-2026.json');
+  const { program, extraCourses } = forCatalogYear(dc, { current: { ...current, ...FIX('dcpr-current.json') }, currentPC, yearPC });
+  const model = buildModel(program, { ...opts, extraCourses });
+  assert.equal(dc.courses['DCPR 2400'], undefined, 'outside the 2025-26 program');
+  const box = model.units.find((u) => u.id === 'DCPR 2400');
+  assert.ok(box?.outside, 'DCPR 2410 and DCPR 2410L do not each leave it to the other');
+  assert.deepEqual(box.neededFor, ['DCPR 2410', 'DCPR 2410L']);
+});
+
 test('a required class with no entry in the older year: current prerequisite fields only, never over an entry that exists', () => {
   const cur = {
     'A 1000': { title: 'A', credits: 3, prereqs: null },

@@ -273,7 +273,8 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts) {
   const progCourses = units.filter((u) => u.kind === 'course').flatMap((u) => u.codes);
   const covered = (x, dep) => {
     const [subj, num] = [x.split(' ')[0], courseLevel(x)];
-    return progCourses.some((c) => !dep.codes.includes(c) && c.split(' ')[0] === subj && courseLevel(c) > num && beneathOf(c).has(x));
+    // (the class's own lab or lecture is not a higher class: DCPR 2410 and DCPR 2410L both need DCPR 2400)
+    return progCourses.some((c) => !dep.codes.includes(c) && !(dep.planCoreqs || []).includes(c) && c.split(' ')[0] === subj && courseLevel(c) > num && beneathOf(c).has(x));
   };
   const MATHS = /^(MAT|MATH|STAT) /;
   const mathAbove = (known, dep) => {
