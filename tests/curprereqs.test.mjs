@@ -53,6 +53,64 @@ test('"Needed first" list: current entries win, old-only codes stay, newly named
   assert.equal(out['D 1000'].title, 'D', 'no longer offered: kept');
 });
 
+// UVU's catalog gave the Digital Cinema labs full entries in December 2026; the 2025-26 catalog has none for
+// them. tests/fixtures/refresh/: digital-cinema-production-aas.2025-2026.json = the shipped 2025-26 program
+// file; dcpr-current.json = every DCPR class as the 2026-12-15 refresh read it (the shape of data/courses.json).
+const FIX = (f) => JSON.parse(readFileSync(new URL('./fixtures/refresh/' + f, import.meta.url), 'utf8'));
+
+test('Digital Cinema AAS 2025-26: a lab the 2025-26 catalog has no entry for takes its prerequisites from the current catalog', () => {
+  const dc = FIX('digital-cinema-production-aas.2025-2026.json');
+  const labs = FIX('dcpr-current.json');
+  for (const k of ['DCPR 2410L', 'DCPR 2800L']) {
+    assert.ok(dc.requirements.some((r) => r.type === 'course' && r.code === k), `${k} is required`);
+    assert.equal(dc.courses[k], undefined, `the 2025-26 file has no entry for ${k}`);
+    assert.ok(labs[k].prereqs, `the current catalog names prerequisites for ${k}`);
+  }
+  const { program, extraCourses } = forCatalogYear(dc, { current: { ...current, ...labs }, currentPC, yearPC });
+  const model = buildModel(program, { ...opts, extraCourses });
+  const lab = model.program.courses['DCPR 2410L'];
+  assert.deepEqual(lab?.prereqs, { and: ['DCPR 2400', 'DCPR 1800'] });
+  assert.deepEqual(lab.coreqs, ['DCPR 2410']);
+  assert.equal(lab.prereqsCurrent, true, 'its prerequisites link to the current catalog');
+  const into = (code) => flowEdges(model).filter((e) => e.to === code).map((e) => e.from).sort();
+  assert.ok(into('DCPR 2410L').includes('DCPR 1800'), `lines into DCPR 2410L: ${into('DCPR 2410L')}`);
+  assert.deepEqual(into('DCPR 2800L'), ['DCPR 1010', 'DCPR 1610', 'DCPR 1800']);
+  assert.deepEqual(program.requirements, dc.requirements, 'requirements stay from the catalog year');
+  assert.deepEqual(program.courses, forCatalogYear(dc, { current, currentPC, yearPC }).program.courses, 'the classes it had an entry for are untouched');
+});
+
+test('a required class with no entry in the older year: current prerequisite fields only, never over an entry that exists', () => {
+  const cur = {
+    'A 1000': { title: 'A', credits: 3, prereqs: null },
+    'A 1000L': { title: 'A Lab', credits: 1, prereqs: 'B 1000', prereqText: 'B 1000', coreqs: ['A 1000'], coreqText: 'A 1000' },
+    'B 1000': { title: 'B', credits: 3, prereqs: null },
+    'C 2000': { title: 'C', credits: 3, prereqs: 'Z 1000', prereqText: 'Z 1000' },
+    'Z 1000': { title: 'Z', credits: 3, prereqs: null },
+    'E 1000': { title: 'E', credits: 3, prereqs: 'B 1000', coreqs: ['E 1000L'] },
+    'F 1000': { title: 'F', credits: 2, prereqs: null },
+  };
+  const prog = {
+    courses: { 'A 1000': { title: 'A (old)', credits: 4, prereqs: null } },
+    requirements: [
+      { type: 'course', code: 'A 1000', alts: [] },
+      { type: 'course', code: 'A 1000L', alts: ['C 2000'] },
+      { type: 'placeholder', label: 'Elective' },
+      { type: 'choice', label: 'Pick one', options: [{ codes: ['E 1000'] }, { codes: ['F 1000'], alts: ['GONE 1000'] }] },
+    ],
+  };
+  const oldYear = { 'E 1000': { title: 'E (old)', credits: 3, prereqs: null } };
+  const out = mergePrereqCourses(prog, oldYear, {}, cur);
+  assert.deepEqual(out['A 1000L'], { prereqs: 'B 1000', prereqText: 'B 1000', coreqs: ['A 1000'], coreqText: 'A 1000', prereqsCurrent: true }, 'no title or credits: the older year had none');
+  assert.deepEqual(out['C 2000'], { prereqs: 'Z 1000', prereqText: 'Z 1000', prereqsCurrent: true }, 'an alternative too');
+  assert.deepEqual(out['F 1000'], { prereqs: null, prereqsCurrent: true }, 'a class in a pick list too');
+  assert.equal(out['Z 1000'].title, 'Z', 'an outside class it names becomes a "Needed first" entry');
+  assert.equal(out['B 1000'].title, 'B');
+  assert.deepEqual(out['E 1000'], { title: 'E', credits: 3, prereqs: 'B 1000' }, 'already in the "Needed first" list: left as it was');
+  assert.equal(out['A 1000'], undefined, 'has its own entry');
+  assert.equal(out['GONE 1000'], undefined, 'not in the current catalog either');
+  assert.deepEqual(mergePrereqCourses(prog, oldYear, {}, null), oldYear, 'current catalog not loaded: nothing added');
+});
+
 test('prereqSig ignores formatting only (key order, null vs missing)', () => {
   assert.equal(prereqSig({ prereqs: { or: ['A', 'B'] }, coreqs: [] }), prereqSig({ prereqs: { or: ['A', 'B'] }, prereqText: null }));
   assert.notEqual(prereqSig({ prereqs: null }), prereqSig({ prereqs: 'ECE 4730' }));

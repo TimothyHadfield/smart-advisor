@@ -55,14 +55,23 @@ const codesIn = (e) => (!e ? [] : typeof e === 'string' ? [e] : (e.and || e.or |
 
 // the "Needed first" catalog (prereq-courses.json) for a program re-based on current prereqs:
 // the current file's entries; the old year's entries for codes it lacks (current prereqs when the course
-// is still offered); and any outside prereq the current prereqs now name that neither file holds
+// is still offered); and any outside prereq the current prereqs now name that neither file holds.
+// A class the program requires that its own catalog year has no entry for (DCPR 2410L in 2025-26: the
+// catalog gave the lab an entry later) gets its prerequisite fields from the current catalog here too.
 export function mergePrereqCourses(program, oldYear, currentFile, current) {
   const out = {};
   for (const [k, c] of Object.entries(oldYear || {})) out[k] = current?.[k] ? neededEntry(current[k]) : c;
   Object.assign(out, currentFile || {});
   const own = program?.courses || {};
-  if (current) for (const c of Object.values(own)) {
+  if (!current) return out;
+  const outside = (c) => {
     for (const k of [...codesIn(c.prereqs), ...codesIn(c.precoreqs), ...(c.byMajor || []).flatMap((m) => codesIn(m.read))]) if (!own[k] && !out[k] && current[k]) out[k] = neededEntry(current[k]);
+  };
+  Object.values(own).forEach(outside);
+  for (const r of program?.requirements || []) {
+    for (const k of r.type === 'course' ? [r.code, ...(r.alts || [])] : (r.options || []).flatMap((o) => [...(o.codes || []), ...(o.alts || [])])) {
+      if (!own[k] && !out[k] && current[k]) outside(out[k] = currentPrereqsOf({}, current[k]));
+    }
   }
   return out;
 }
