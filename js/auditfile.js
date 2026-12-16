@@ -41,6 +41,10 @@ export async function saveAudit(src) {
 export async function loadAudit() {
   try { return (await tx('readonly', (s) => s.get(KEY))) || null; } catch { return null; }
 }
+/** Forget the saved audit (sign out, Delete account: the file names the student, so it goes with their classes). */
+export async function clearAudit() {
+  try { await tx('readwrite', (s) => s.delete(KEY)); return true; } catch { return false; }
+}
 /** A blob: URL that shows it (PDF as itself, pasted text as plain text). */
 export function auditURL(rec) {
   if (!rec) return '';

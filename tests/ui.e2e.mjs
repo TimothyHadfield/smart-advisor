@@ -120,7 +120,11 @@ test('tap a plan row: the class sheet with credits, catalog link and a report li
   await p.waitForSelector('#clsDlg[open]');
   assert.match(await p.textContent('#clsDlg'), /Calculus I/);
   assert.match(await p.getAttribute('#clsCat', 'href'), /catalog\.uvu\.edu\/search\/\?P=MATH%201210/);
-  assert.match(await p.getAttribute('#clsReport', 'href'), /github\.com\/TimothyHadfield\/smart-advisor\/issues\/new\?/);
+  // "Report a mistake" opens the site's own sheet (tests/report.e2e.mjs sends one), never GitHub
+  await p.click('#clsReport');
+  await p.waitForSelector('#rptDlg[open]');
+  assert.match(await p.textContent('#rptCtx'), /Electrical Engineering.*MATH 1210/);
+  await p.click('#rptCancel');
   assert.match(await p.textContent('#sum'), /Unofficial plan/);
   assert.deepEqual(p.errors, []);
   await p.context().close();

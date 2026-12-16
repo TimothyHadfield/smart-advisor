@@ -82,19 +82,7 @@ export function pickLabel(pick) {
 
 export const courseURL = (code) => sourceLink('course', { code })?.url || null; // js/sources.js builds every outside link
 
-// a prefilled GitHub issue on the public repo (no email shown anywhere)
-export function issueURL({ program = '', programId = '', year = '', code = '', title = '' } = {}) {
-  const what = [code, title].filter(Boolean).join(' ');
-  const t = `Mistake: ${[program || programId, code].filter(Boolean).join(' · ')}`;
-  const body = [
-    `Program: ${program}${programId ? ` (${programId}${year ? `, catalog ${year}` : ''})` : ''}`,
-    what ? `Class: ${what}` : '',
-    '',
-    'What is wrong:',
-    '',
-  ].filter((l, i) => l || i > 1).join('\n');
-  return `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(t)}&body=${encodeURIComponent(body)}`;
-}
+// ("Report a mistake" was a prefilled GitHub issue until 2026-12-15; it is the site's own sheet now: js/report.js)
 
 // ---------- plan phases (admission programs) ----------
 // The semester index the "Apply" row goes before, or -1. Reads whichever the planner provides:
