@@ -110,14 +110,16 @@ test('Delete what’s saved on this device: two taps, then the plan, the audit f
 });
 
 test('emulator account: sign out forgets the audit file; Delete account removes the saved plan, the sign-in and this device’s copy', async () => {
-  const who = [`claude-test-privacy-${Date.now()}`, 'claude-test@example.com', 'Claude Test']; // a new made-up account each run
+  const who = [`claude-test-privacy-${Date.now()}`, `claude-test-${Date.now()}@example.com`, 'Claude Test']; // a new made-up account each run
   const p = await page();
   await p.goto(APP + '?emu');
   await p.waitForFunction(() => window.__saEmuSignIn);
   await p.evaluate((w) => window.__saEmuSignIn(...w), who);
   await p.waitForFunction(() => document.getElementById('profile').classList.contains('in'));
-  const uid = await until(() => p.evaluate(() => JSON.parse(localStorage.getItem('smart-advisor:owner'))?.uid));
-  assert.ok(await until(() => remote(uid), 30000), 'the account holds the plan'); // (the first save waits a moment; a busy laptop takes longer)
+  // (the database's first answer can take 10 s on a busy laptop; the device is the account's only after it)
+  const uid = await until(() => p.evaluate(() => JSON.parse(localStorage.getItem('smart-advisor:owner'))?.uid), 30000);
+  assert.ok(uid, 'signed in, and the database answered');
+  assert.ok(await until(() => remote(uid), 30000), 'the account holds the plan');
   assert.ok((await signIns()).includes(uid));
 
   // sign out: the device forgets the classes and the audit file; the account keeps its copy
