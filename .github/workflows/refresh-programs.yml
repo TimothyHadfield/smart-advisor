@@ -1,0 +1,88 @@
+# Monthly refresh of the current catalog year's programs and classes from UVU's public catalog pages.
+# scripts/refresh-programs.mjs reads robots.txt first, then the pages robots may read, one request a second.
+# The site changes only when the catalog changed AND the refresh's own checks AND the whole test suite pass.
+# A failed or suspicious read (many programs gone, a new catalog year, a program that stops parsing, a failed test)
+# changes nothing and leaves a note: an issue titled "Program refresh needs a look" plus this run's summary.
+# Semester dates (data/uvu-dates.json) stay by hand; the note reminds when they are about to run out.
+# Free on public repos. Manual run: Actions tab -> "Refresh programs" -> Run workflow.
+name: Refresh programs
+
+on:
+  schedule:
+    - cron: '43 10 3 * *' # the 3rd of each month, 10:43 UTC (about 4 am in Utah)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: refresh-data # never at the same time as the weekly class-times refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      FETCH_UA: 'Mozilla/5.0 (compatible; catalog-reader)'
+      GH_TOKEN: ${{ github.token }}
+      NOTE: /tmp/refresh-note.md # (the runner context can't be read here: GitHub refused the file, 12-15)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Read UVU's catalog and compare
+        id: read
+        timeout-minutes: 60
+        run: node scripts/refresh-programs.mjs --note "$NOTE"
+
+      - name: Run the tests on the new data
+        id: tests
+        if: steps.read.outputs.result == 'changed'
+        continue-on-error: true
+        run: node --test tests/*.test.mjs
+
+      - name: Put the data back (nothing changed, the read was refused, or a test failed)
+        if: always() && !(steps.read.outputs.result == 'changed' && steps.tests.outcome == 'success')
+        run: |
+          git checkout -- data
+          git clean -fdq data
+
+      - name: Commit the changed data
+        if: steps.read.outputs.result == 'changed' && steps.tests.outcome == 'success'
+        run: |
+          git add data/programs data/courses.json data/catalogs.json data/prereq-courses.json data/short-titles.json data/minors.json data/2025-2026/prereq-courses.json data/2025-2026/minors.json
+          if git diff --cached --quiet; then
+            echo "No data changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh programs from UVU's catalog ($(date -u +%Y-%m-%d))"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Leave a note when a person is needed
+        if: always() && (steps.read.outputs.result == 'refused' || steps.read.outputs.remind == 'yes' || steps.read.outcome == 'failure' || steps.tests.outcome == 'failure')
+        run: |
+          [ -f "$NOTE" ] || echo "### Program refresh: the run stopped before it could finish. Nothing was changed on the site." > "$NOTE"
+          if [ "${{ steps.tests.outcome }}" = "failure" ]; then
+            printf '\n- The tests failed on the new data, so nothing was changed on the site.\n' >> "$NOTE"
+          fi
+          printf '\nRun: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$NOTE"
+          n=$(gh issue list --state open --search 'in:title "Program refresh needs a look"' --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body-file "$NOTE"
+          else
+            gh issue create --title "Program refresh needs a look" --body-file "$NOTE"
+          fi
+
+      - name: Mark the run failed when nothing could be changed
+        if: always() && (steps.read.outputs.result == 'refused' || steps.read.outcome == 'failure' || steps.tests.outcome == 'failure')
+        run: exit 1

@@ -112,6 +112,9 @@ async function main() {
   // XML so parser fixes reach data/courses.json too
   const offline = flag('--offline');
   if (offline) setOffline(true);
+  // --subject-pages: classes from the subject pages (/courses/ece/), every one read again, and never the course
+  // API (robots.txt disallows it to robots). What the unattended refresh uses: scripts/refresh-programs.mjs
+  const subjects = flag('--subject-pages') ? new Map() : null;
   if (flag('--index-only')) { await buildIndex(); return; }
   const archive = year !== 'current';
   const base = archive ? `${CATALOG}/archives/${year}` : CATALOG;
@@ -129,8 +132,8 @@ async function main() {
 
   const coursesFile = join(dataDir, 'courses.json');
   let store = {};
-  if (!offline) try { store = JSON.parse(await readFile(coursesFile, 'utf8')); } catch {}
-  if (!pagesOnly) await checkTypos({ base, cacheDir, delay });
+  if (!offline && !subjects) try { store = JSON.parse(await readFile(coursesFile, 'utf8')); } catch {}
+  if (!pagesOnly) await checkTypos({ base, cacheDir, delay, subjects });
   const report = [];
   const index = [];
   const used = new Set();
@@ -144,7 +147,7 @@ async function main() {
     try {
       const { prog, req } = await buildProgram(html, {
         id: p.id, name: p.name, url: p.url, catalogYear: edition,
-        getCourse: (code) => { used.add(code); return fetchCourse(code, { base, cacheDir, delay, store }); },
+        getCourse: (code) => { used.add(code); return fetchCourse(code, { base, cacheDir, delay, store, subjects }); },
       });
       // cross-listed codes that borrowed their twin's entry go into the shared course data too
       for (const [k, c] of Object.entries(prog.courses)) if (c?.crossListed && !store[k]) store[k] = c;

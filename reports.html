@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#275d38">
+<meta name="robots" content="noindex">
+<title>Mistake reports · Smart Advisor</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head><body class="doc">
+<!-- The mistake reports students sent, for the site's owner (js/inbox.js). Anyone else sees an empty page:
+     the database refuses to hand the reports to any other sign-in (firestore.rules). -->
+<main>
+  <a class="doc-back" href="./">‹ Smart Advisor</a>
+  <h1>Mistake reports</h1>
+  <p class="doc-sub" id="rpState" role="status">Loading…</p>
+  <p><button type="button" class="ok" id="rpSign" hidden>Sign in</button><button type="button" class="ghost" id="rpOut" hidden>Sign out</button></p>
+  <ul class="rp-list" id="rpList"></ul>
+</main>
+<script type="module" src="js/inbox.js"></script>
+</body></html>

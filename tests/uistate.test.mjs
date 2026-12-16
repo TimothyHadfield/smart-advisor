@@ -1,7 +1,7 @@
 // js/uistate.js: ?p= links vs the saved plan, first visit, Clear taken + Undo, labels, links, Apply row.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { urlPrograms, programsFromLink, urlWithPrograms, isFirstVisit, clearTaken, undoClear, pickLabel, courseURL, issueURL, applyIndex, tracksOf, milestonesOf, needsOf } from '../js/uistate.js';
+import { urlPrograms, programsFromLink, urlWithPrograms, isFirstVisit, clearTaken, undoClear, pickLabel, courseURL, applyIndex, tracksOf, milestonesOf, needsOf } from '../js/uistate.js';
 
 const group = (id) => (/minor/.test(id) ? 'minor' : 'major');
 const SAVED = ['electrical-engineering-bs', 'mathematics-minor'];
@@ -61,12 +61,7 @@ test('labels and links', () => {
   assert.equal(pickLabel({ count: 2 }), 'Pick 2');
   assert.equal(pickLabel({ credits: 6 }), 'Pick 6 cr');
   assert.equal(courseURL('ECE 2250'), 'https://catalog.uvu.edu/search/?P=ECE%202250');
-  const u = new URL(issueURL({ program: 'Nursing, B.S.', programId: 'nursing-bs', year: '2026-2027', code: 'NURS 2300', title: 'Foundations' }));
-  assert.equal(u.origin + u.pathname, 'https://github.com/TimothyHadfield/smart-advisor/issues/new');
-  assert.match(u.searchParams.get('title'), /Nursing, B\.S\. · NURS 2300/);
-  assert.match(u.searchParams.get('body'), /nursing-bs, catalog 2026-2027/);
-  assert.match(u.searchParams.get('body'), /Class: NURS 2300 Foundations/);
-  assert.doesNotMatch(u.href, /@/, 'no email');
+  // (the mistake report is the site's own sheet since 2026-12-15: tests/report.test.mjs)
 });
 
 test('applyIndex reads the planner phases in any of its shapes; none -> -1', () => {

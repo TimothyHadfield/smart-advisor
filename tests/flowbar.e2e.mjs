@@ -162,14 +162,14 @@ for (const [saved, hand, want] of [['both', undefined, 'title'], ['both', true, 
 test('settings live next to what they change: flowchart and schedule controls in the open, the gear only site-wide', async () => {
   const FLOW = ['exploreBtn', 'lblSeg', 'gradesOn', 'setSemColors', 'fitBtn'];
   const SCHED = ['setDays', 'setAfter', 'setBefore', 'setMode', 'setGaps', 'setRmp', 'setMain', 'setWait'];
-  const GEAR = ['setStart', 'setMax', 'setSummer', 'importBtn', 'clearDone', 'setVer'];
+  const GEAR = ['setStart', 'setMax', 'setSummer', 'importBtn', 'clearDone', 'setVer', 'setReport'];
   for (const laptop of [false, true]) {
     const p = await page(SEED, { laptop });
     const inside = (ids, sel) => p.evaluate(([ids, sel]) => ids.filter((id) => !document.getElementById(id)?.closest(sel)), [ids, sel]);
     assert.deepEqual(await inside(FLOW, '#flowPanel'), [], 'flowchart controls next to the flowchart');
     assert.deepEqual(await inside(SCHED, '#schedPanel'), [], 'schedule controls next to the schedule');
     assert.deepEqual(await inside(GEAR, '#settings'), [], 'site-wide ones in the gear');
-    assert.equal(await p.$eval('#settings', (d) => d.querySelectorAll('input, select, button:not(.ok)').length), 5, 'nothing else in the gear');
+    assert.equal(await p.$eval('#settings', (d) => d.querySelectorAll('input, select, button:not(.ok)').length), 6, 'nothing else in the gear');
     // the flowchart's controls: out in the open at the phone's width, at most two short lines, no sideways scroll
     for (const id of ['exploreBtn', 'lblSeg', 'gradesOn', 'setSemColors']) assert.ok(await p.isVisible(`#${id}`), id);
     const rows = await p.evaluate(() => new Set(['#exploreBtn', '#lblSeg', '#gradesOn', '#setSemColors'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top / 20))).size);

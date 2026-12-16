@@ -93,6 +93,7 @@
     <button type="button" class="pg-row pg-btn" id="pfCredit"><span>Outside credit</span><b id="pfCreditN"></b></button>
     <a id="pfAudit" class="ghost wide pf-audit" target="_blank" rel="noopener" hidden>View submitted audit</a>
     <p class="acct-msg" id="acctMsg"></p>
+    <p class="pf-note"><a href="privacy.html">Privacy</a></p>
   </div>
 </dialog>
 <dialog id="settings">
@@ -103,6 +104,16 @@
     <button type="button" id="importBtn" class="ghost wide">Import audit</button>
     <div class="row"><button type="button" id="clearDone" class="ghost">Clear taken</button><button value="ok" class="ok">Done</button></div>
     <p class="ver" id="setVer"></p>
+    <p class="ver set-links"><a href="privacy.html">Privacy</a> · <button type="button" id="setReport">Report a mistake</button></p>
+  </form>
+</dialog>
+<!-- report a mistake (js/reportui.js): what's wrong, sent with where the student was; no name, no GitHub -->
+<dialog id="rptDlg" class="rpt">
+  <form method="dialog">
+    <div class="sec-head"><b>Report a mistake</b><span id="rptCtx"></span></div>
+    <textarea id="rptText" rows="4" placeholder="What’s wrong?" aria-label="What’s wrong?" autocomplete="off"></textarea>
+    <p class="hand-msg" id="rptMsg" role="status"></p>
+    <div class="row"><button type="button" id="rptCancel" class="ghost">Cancel</button><button type="button" id="rptSend" class="ok">Send</button></div>
   </form>
 </dialog>
 <dialog id="importDlg" class="imp">
@@ -204,9 +215,8 @@
       <dl class="cls-facts" id="clsMore"></dl>
       <dl id="clsRawList"></dl>
       <p class="src" id="clsSrc"></p>
-      <a id="clsReport" class="ghost" target="_blank" rel="noopener">Report a mistake</a>
     </details>
-    <div class="row"><a id="clsCat" class="cls-cat" target="_blank" rel="noopener">Catalog ↗</a><button value="ok" class="ok">Done</button></div>
+    <div class="row"><button type="button" id="clsReport" class="ghost">Report a mistake</button><span class="cls-r"><a id="clsCat" class="cls-cat" target="_blank" rel="noopener">Catalog ↗</a><button value="ok" class="ok">Done</button></span></div>
   </form>
 </dialog>
 <dialog id="matDlg" class="cls mat">
@@ -216,7 +226,7 @@
     <dl class="cls-facts" id="matFacts"></dl>
     <button type="button" id="matApply" class="ghost mat-apply" hidden>Fill my application</button>
     <p class="src" id="matSrc"></p>
-    <div class="row"><a id="matReport" class="ghost" target="_blank" rel="noopener">Report a mistake</a><span class="cls-r"><a id="matCat" class="cls-cat" target="_blank" rel="noopener">Catalog ↗</a><button value="ok" class="ok">Done</button></span></div>
+    <div class="row"><button type="button" id="matReport" class="ghost">Report a mistake</button><span class="cls-r"><a id="matCat" class="cls-cat" target="_blank" rel="noopener">Catalog ↗</a><button value="ok" class="ok">Done</button></span></div>
   </form>
 </dialog>
 <dialog id="appDlg" class="cls mat app">

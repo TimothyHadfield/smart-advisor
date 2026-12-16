@@ -7,8 +7,8 @@
 // Google sign-in uses signInWithPopup, never redirect (redirect breaks on iOS Safari + GitHub Pages).
 import { mergeDocs, decide, sameDoc } from './sync.js';
 
-const SDK = 'https://www.gstatic.com/firebasejs/10.14.1';
-const CONFIG = {
+export const SDK = 'https://www.gstatic.com/firebasejs/10.14.1';
+export const CONFIG = {
   apiKey: 'AIzaSyAJ4aWUczMGfJgVyvD0WLdk0HmiEFPVUnY',
   authDomain: 'smart-advisor-th.firebaseapp.com',
   projectId: 'smart-advisor-th',
@@ -17,7 +17,7 @@ const CONFIG = {
   appId: '1:9736275579:web:ab75635f941892172784de',
 };
 // local testing against the emulators (firebase.json ports): http://localhost:<port>/?emu
-const EMU = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('emu');
+export const EMU = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('emu');
 // whose data the local copy is: {uid, dirty} (dirty = edits not yet on the server). Absent = a guest's.
 const OWNER = 'smart-advisor:owner';
 const WRITE_MS = 800;
@@ -45,7 +45,15 @@ export function initAccount(h) {
   if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 300);
   addEventListener('pagehide', () => { if (timer) flush(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && timer) flush(); });
-  return { changed };
+  return { changed, report };
+}
+
+// A mistake report (js/report.js): one small doc in reports/, from anyone, signed in or not. Nothing about
+// the account goes with it. Rejects when Firebase didn't load, the rules refuse it, or it takes too long.
+async function report(doc) {
+  if (!fb) throw new Error('offline');
+  const write = fb.F.addDoc(fb.F.collection(fb.db, 'reports'), { ...doc, at: fb.F.serverTimestamp() });
+  await Promise.race([write, new Promise((_, no) => setTimeout(() => no(new Error('slow')), 10000))]);
 }
 
 async function load() {

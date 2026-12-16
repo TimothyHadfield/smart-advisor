@@ -92,7 +92,10 @@ Where the prerequisite sits on the program's own page:
 
 ## What changes
 
-- `js/planner.js` only (the plan; the flowchart, taps and the data are untouched).
+- `js/planner.js` only (the plan; the flowchart, taps and the data are untouched). Code names: `pushPick` (a
+  named pick, `kind: 'option'`), `picks` / `must`, `boxOf` + `gives` (a box counts as its classes from the next
+  semester), `planReq` (the plan's strict `evalReq`; the exported one, used by taps, is unchanged), `needHalf`,
+  `nameNow` / `crNow` / `altCoOk` (the "A or B" row).
 - Rule 3 (forced pick): a pick list's option that a planned class cannot do without becomes a named row of the
   plan, in the list's place, with its own prerequisites, and comes first.
 - Rule 4: a class whose prerequisite can only be met from a pick list waits for that box.

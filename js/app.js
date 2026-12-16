@@ -14,11 +14,12 @@ import * as P from './planner.js'; // optional planner extras (planPhases, requi
 import { registration, earnedCredits, weeklyEvents, buildICS } from './calendar.js';
 import { initMine } from './mineui.js';
 import { initStart } from './startui.js';
-import { saveAudit, loadAudit, auditURL } from './auditfile.js';
+import { saveAudit, loadAudit, clearAudit, auditURL } from './auditfile.js';
 // every outside fact links to its source (Tim, 2026-10-22): build each link with sourceLink(), never by hand
 import { sourceLink, linkHTML, sourceLine, programSources, checked, CATALOG } from './sources.js';
 import { difficultyOf, easiest, groupWords } from './panel.js';
-import { urlPrograms, programsFromLink, urlWithPrograms, isFirstVisit, clearTaken, undoClear, pickLabel, issueURL, tracksOf, milestonesOf, needsOf, advisorLink, gatedNeed, officialChart } from './uistate.js';
+import { urlPrograms, programsFromLink, urlWithPrograms, isFirstVisit, clearTaken, undoClear, pickLabel, tracksOf, milestonesOf, needsOf, advisorLink, gatedNeed, officialChart } from './uistate.js';
+import { initReport } from './reportui.js';
 import { viewSet, hypoFrom, normHypo, boxGrade, gpa, gpaPair, classGroups, geBoxFor, statusOf, auditLock, GRADES, HYPO_GRADES, POINTS } from './classes.js';
 import { matricSides, matricFacts, codeStatus } from './matric.js';
 import { auditExtras, answerSheet, sheetText, splitName, niceDate } from './application.js';
@@ -95,6 +96,8 @@ const account = initAccount({
     defaults();
     tidyPlan();
     try { localStorage.removeItem(KEY); } catch {}
+    // the submitted audit file names the student: it leaves this device with their classes (sign out, Delete account)
+    clearAudit().then(refreshAuditLink);
     if (planSig() !== was) loadPlan(); else redraw();
   },
 });
@@ -281,6 +284,7 @@ async function boot() {
   wireHome();
   wireProfile();
   wireSettings();
+  wireReport();
   wireFlowBar();
   renderLabels();
   wireImport();
@@ -1231,7 +1235,7 @@ function renderPlan(plan) {
   $('sum').innerHTML = (plan.graduation
     ? `<b>Graduate ${plan.graduation}</b><span>${plan.creditsLeft} credits · ${n} semester${n === 1 ? '' : 's'}</span>`
     : `<b>All done</b>`)
-    + `<p class="caveat">Unofficial plan — confirm with ${advA(progParts[0]?.id, 'your advisor', 'sumAdvisor') || 'your advisor'}. <a href="${esc(issueURL(progIssue()))}" target="_blank" rel="noopener" id="sumReport">Report a mistake</a></p>`
+    + `<p class="caveat">Unofficial plan — confirm with ${advA(progParts[0]?.id, 'your advisor', 'sumAdvisor') || 'your advisor'}. <button type="button" class="lnk" id="sumReport">Report a mistake</button></p>`
     // where the requirements come from: each program's catalog page (requirements tab), the sample plan, the date read
     + `<p class="src">${programSources(progParts)}</p>`
     // (its source = the catalog link on the line above, and the Matriculation sheet's ↗ links)
@@ -1350,10 +1354,20 @@ function aplA(id) {
   const url = advisors && id ? advisors[id]?.admissionUrl : null;
   return url ? ` · <a class="adv apl" href="${esc(url)}" target="_blank" rel="noopener">How to apply</a>` : '';
 }
-// the program-level "Report a mistake" issue
+// "Report a mistake" (js/reportui.js): where the student is, sent with their words. No name, nothing they took.
 function progIssue(extra = {}) {
   const p = progParts[0];
   return { program: progParts.map((x) => x.program.name).join(' + '), programId: progParts.map((x) => x.id).join('+'), year: p?.year || p?.program.catalogYear || '', ...extra };
+}
+// the class the open panel shows ({ code, title }), set by openClass
+let clsIssue = {};
+let reportMistake = () => {};
+function wireReport() {
+  reportMistake = initReport({ $, openDlg, toast, send: (doc) => account.report(doc), context: () => progIssue({ page: tabNow() }) });
+  $('clsReport').addEventListener('click', () => reportMistake({ ...clsIssue, page: 'class' }));
+  $('matReport').addEventListener('click', () => reportMistake({ code: 'Matriculation', page: 'matriculation' }));
+  $('sum').addEventListener('click', (e) => { if (e.target.closest('#sumReport')) reportMistake({ page: 'plan summary' }); });
+  $('setReport').addEventListener('click', () => { $('settings').close(); reportMistake({ page: 'settings' }); });
 }
 
 // ---------- Explore (right above the flowchart) ----------
@@ -2097,7 +2111,7 @@ function openClass({ node, item, peek = false }) {
   ].filter(Boolean);
   $('clsSrc').innerHTML = sourceLine(links);
   $('clsCat').href = courseSrc?.url || progSrc?.url || `${CATALOG}/`;
-  $('clsReport').href = issueURL(progIssue({ code: code || u?.label || '', title: code ? c.title || '' : '' }));
+  clsIssue = { code: code || u?.label || '', title: code ? c.title || '' : '' };
   $('clsTakenRow').hidden = !clsNode;
   if (clsNode) $('clsTaken').checked = nodeDone(clsNode, doneSet());
   drawClsGrades();
@@ -2262,7 +2276,6 @@ function openMatric({ peek = false } = {}) {
   $('matFacts').innerHTML = rows.map(([k, v]) => { const s = fromCat.has(k) ? linkHTML(factSrc, '') : ''; const at = v.search(/<span class="mts">|<\/summary>/); return `<dt>${esc(k)}</dt><dd>${s && at > 0 ? `${v.slice(0, at)} ${s}${v.slice(at)}` : `${v}${s ? ' ' + s : ''}`}</dd>`; }).join('');
   $('matSrc').innerHTML = progSrc ? `${linkHTML(progSrc, part.program.name)} · ${esc(progSrc.label)}${progSrc.date ? ` · <span class="src-d">${checked(progSrc.date)}</span>` : ''}` : '';
   $('matCat').href = f.url || progSrc?.url || `${CATALOG}/`;
-  $('matReport').href = issueURL(progIssue({ code: 'Matriculation' }));
   // "Fill my application": programs with an application page (data/advisors.json); none in Explore (D24)
   $('matApply').hidden = !(advisors?.[part?.id]?.admissionUrl) || sandbox();
   // laptop, on the Flowchart: in the right-side section like a class's details (a hover previews it there)
