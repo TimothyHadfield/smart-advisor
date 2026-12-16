@@ -1149,6 +1149,9 @@ function planOnce(model, completed, opts) {
     // the cohort runs block by block (the catalog's semesters), one block per term
     const cohortNow = Math.min(Infinity, ...todo.filter((x) => x.cohort != null).map((x) => x.cohort));
     const cap = term.season === 'Summer' ? summerMax : maxCredits;
+    // the other half of "A or B" is named only once its own "prerequisite or corequisite" classes are behind it
+    // (the row carries A's; EXSC 3270 went in a semester before ZOOL 2420)
+    const altCoOk = (it, c) => c === it.code || evalReq(stripCodes(courses[c]?.precoreqs ?? null, it.codes), before, inProgram);
     const avail = (it) => {
       if ((isLocked || pinOf.has(it.id)) && !pinnedNow(it)) return false;
       if (it.after && !placed.has(it.after)) return false;
@@ -1157,7 +1160,7 @@ function planOnce(model, completed, opts) {
       if (it.needHalf && !anySeason && seasons && !offeredIn(seasons, [it.needHalf], term.season)) return false;
       // "A or B": one that runs this season must also have its own prereqs met (MUSC 3415 or 3416, 3416 needs 3415)
       if (!anySeason && seasons && it.kind === 'course' && it.codes.length > 1 && it.altPrereqs && !it.after && !(it.repeat > 1) && !it.needHalf
-        && !it.codes.some((c) => offeredIn(seasons, [c], term.season) && evalReq(it.altPrereqs[c], before, inProgram))) return false;
+        && !it.codes.some((c) => offeredIn(seasons, [c], term.season) && evalReq(it.altPrereqs[c], before, inProgram) && altCoOk(it, c))) return false;
       if (early && first(it) === 2 && it.cohort == null && it.planSem < 99 && it.planSem - planBase > semesters.length + EARLY_SLACK) return false;
       if (isAdm(it) && !open) return false;
       if (isStd(it) && !hasStanding) return false;
@@ -1194,7 +1197,7 @@ function planOnce(model, completed, opts) {
     // "A or B" where A needs B, or A doesn't run this season: the one this semester would name (null = as is)
     const nameNow = (it) => {
       if (!(it.kind === 'course' && it.codes.length > 1 && !it.after && !(it.repeat > 1) && !it.needHalf)) return null;
-      const preOk = (c) => !it.altPrereqs || evalReq(it.altPrereqs[c], before, inProgram);
+      const preOk = (c) => (!it.altPrereqs || evalReq(it.altPrereqs[c], before, inProgram)) && altCoOk(it, c);
       const runs = (c) => !seasons || offeredIn(seasons, [c], term.season);
       if (preOk(it.code) && runs(it.code)) return null;
       return it.codes.find((c) => preOk(c) && runs(c)) || (preOk(it.code) ? null : it.codes.find(preOk)) || null;

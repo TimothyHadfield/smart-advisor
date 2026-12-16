@@ -100,6 +100,10 @@ Where the prerequisite sits on the program's own page:
 - A corequisite that is only an option of a pick list is NOT named (tried: a 1-credit lab named out of "choose
   any five" made Zoology BS a semester longer). It stays the student's pick (coreq-box, 7 files).
 - A class with a row of its own always beats a box: "A or B" with A a row still waits for A.
+- Found through `moves-all` on the way (plans with moves and locks only; no default plan changed): an "A or B"
+  row that gets named B counts B's credits before it goes in (ECE 3710 3 cr -> STAT 2050 4 cr made 19 of 18),
+  and B is named only once B's own "prerequisite or corequisite" classes are behind it (EXSC 3270 before
+  ZOOL 2420).
 - `tests/check-order.mjs` + `tests/lib/order.mjs`: the checker; `tests/class-order.test.mjs`: the guard (the
   clear kinds stay at 0, the hand-checked programs keep their order).
 
