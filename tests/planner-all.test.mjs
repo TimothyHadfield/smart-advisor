@@ -15,6 +15,7 @@ import { allPrograms, checkPlan, START, CAP } from './lib/plans.mjs';
 // Programs allowed over the semester bound because the catalog data itself forces it: id -> reason.
 const ALLOW = {
   'military-science-minor': 'MILS 1200 -> 1210 -> 2200 -> 2210 -> 3200 -> 3210: a six-course chain, one per semester',
+  'client-accounting-and-advisory-services-undergraduate-certificate': 'ACC 2110 -> ACC 2250 -> ACC 3250 -> ACC 4250: a four-course chain, one per semester',
   // admission cohorts that follow the catalog's own part-time sample plan (6-7 terms for 30 credits)
   'education-higher-leadership-med': 'cohort runs the catalog sample plan: 6 terms for 30 credits',
   'mathematics-education-ms': 'cohort runs the catalog sample plan: 7 terms for 30 credits',
