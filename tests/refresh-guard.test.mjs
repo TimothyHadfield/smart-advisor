@@ -45,6 +45,7 @@ test('the scheduled refresh reads only what robots.txt allows, slowly, under a p
   const ua = (yml.match(/FETCH_UA:\s*'?([^'\n]+)/) || [])[1] || '';
   assert.ok(ua && !/smart|advisor|github|hadfield|@/i.test(ua), 'the user agent names no person or project');
   assert.match(yml, /schedule:/);
+  assert.doesNotMatch(yml, /\$\{\{\s*runner\./, 'GitHub refuses a workflow whose job env reads the runner context');
   assert.doesNotMatch(yml, /git add (-A|\.)(\s|$)/m);
   assert.match(yml, /node --test tests\/\*\.test\.mjs/, 'the tests run before anything is committed');
   // fetch-program's course API is still there for a hand run; the subject-page reader must not fall back to it

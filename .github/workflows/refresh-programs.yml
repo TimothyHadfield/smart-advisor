@@ -27,7 +27,7 @@ jobs:
     env:
       FETCH_UA: 'Mozilla/5.0 (compatible; catalog-reader)'
       GH_TOKEN: ${{ github.token }}
-      NOTE: ${{ runner.temp }}/refresh-note.md
+      NOTE: /tmp/refresh-note.md # (the runner context can't be read here: GitHub refused the file, 12-15)
     steps:
       - uses: actions/checkout@v4
         with:
