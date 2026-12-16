@@ -54,6 +54,46 @@ for (const [id, first, then] of ORDER) {
   });
 }
 
+// UVU's map for English Creative Writing has the "Choose 3" list (ENGL 3420 / 3430 / 3440 / 3450) from semester 4
+// and the "Choose 1" list (ENGL 4420 / 4440 / 4450) in semester 7, the capstone ENGL 4490 in semester 8: 8
+// semesters. The capstone waits for the "Choose 1" list, and every class of that list waits for the "Choose 3"
+// list: that first list must come early enough too (it sat behind every free elective, and the capstone ran
+// alone in a ninth semester).
+for (const id of ['current/english-creative-writing-emphasis-ba', 'current/english-creative-writing-emphasis-bs', '2025-2026/english-creative-writing-emphasis-ba', '2025-2026/english-creative-writing-emphasis-bs']) {
+  test(`${id}: 8 semesters as UVU's map, the capstone after its list`, () => {
+    const f = app.programs.find((p) => p.key === id);
+    const { model, plan } = planOf(f);
+    assert.equal(plan.semesters.length, 8);
+    assert.equal(plan.warnings.length, 0);
+    const list = model.units.find((u) => u.kind === 'choice' && u.options.some((o) => o.codes.includes('ENGL 4420')));
+    const first = model.units.find((u) => u.kind === 'choice' && u.options.some((o) => o.codes.includes('ENGL 3420')));
+    const termsOf = (u) => plan.semesters.filter((s) => s.items.some((it) => it.unitId === u.id)).map((s) => ti(s.term));
+    assert.ok(Math.max(...termsOf(list)) < ti(semOf(plan, 'ENGL 4490')), 'ENGL 4490 after the list that holds ENGL 4420 / 4440 / 4450');
+    assert.ok(Math.min(...termsOf(first)) < Math.min(...termsOf(list)), 'ENGL 3420 ... list starts before the ENGL 4420 ... list');
+    assert.ok(ti(semOf(plan, 'ENGL 2250')) < Math.min(...termsOf(first)), 'ENGL 2250 before the ENGL 3420 ... list');
+    assert.ok(ti(semOf(plan, 'ENGL 3090')) < ti(semOf(plan, 'ENGL 4490')), 'ENGL 3090 before ENGL 4490');
+  });
+}
+
+// PHYS 2010 needs "MATH 1050 or higher" (catalog). Forensic Science AS holds MATH 1050 only inside the Quantitative
+// Literacy pick "MATH 1080, or MATH 1050 and MATH 1060"; UVU's map takes MATH 1080 (Precalculus, "an accelerated
+// version of MATH 1050 and MATH 1060") in semester 2 and PHYS 2010 in semester 4: 4 semesters, 61 credits.
+for (const yr of ['current', '2025-2026']) {
+  test(`${yr}/forensic-science-as: MATH 1080 named as in UVU's map, 4 semesters, 61 credits`, () => {
+    const f = app.programs.find((p) => p.key === `${yr}/forensic-science-as`);
+    const { plan } = planOf(f);
+    const rows = plan.semesters.flatMap((s) => s.items);
+    assert.ok(semOf(plan, 'MATH 1080'), 'MATH 1080 has a row of its own');
+    assert.ok(!rows.some((it) => ['MATH 1050', 'MATH 1060'].includes(it.label)), 'MATH 1050 / MATH 1060 are not named');
+    assert.deepEqual(rows.find((it) => it.label === 'MATH 1080').codes, ['MATH 1080'], 'the row is MATH 1080 only');
+    assert.equal(plan.semesters.length, 4);
+    assert.equal(rows.reduce((a, it) => a + it.credits, 0), 61);
+    assert.ok(ti(semOf(plan, 'MATH 1080')) < ti(semOf(plan, 'PHYS 2010')), 'PHYS 2010 after MATH 1080');
+    assert.ok(ti(semOf(plan, 'MATH 1080')) < ti(semOf(plan, 'CHEM 1210')), 'CHEM 1210 after MATH 1080');
+    assert.ok(ti(semOf(plan, 'CHEM 1210')) < ti(semOf(plan, 'CHEM 1220')), 'CHEM 1220 after CHEM 1210');
+  });
+}
+
 // UVU's own semester map starts Pre-Engineering AS with CHEM 1210 in semester 1 (its prerequisite: "MATH 1050 ...
 // or appropriate placement scores"), and fits the degree in 4 semesters. The plan must not hold CHEM 1210 back
 // for the elective list that merely offers MATH 1050 (that made a fifth semester with one class in it).
