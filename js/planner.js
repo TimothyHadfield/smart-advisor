@@ -283,8 +283,9 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts) {
   const added = new Map();
   // codes: the alternatives (any one will do); group: every outside code of that "or" (MATH 1050 + 1060 or
   // MATH 1080): the box stands for all of them, so a missing one is no longer assumed done
-  const need = (codes, dep, group = codes) => {
-    if (codes.some((c) => covered(c, dep))) return;
+  const skipped = []; // left to a higher class of the program ("covered")
+  const need = (codes, dep, group = codes, force = false) => {
+    if (!force && codes.some((c) => covered(c, dep))) { skipped.push([codes, dep, group]); return; }
     // (developmental classes below 1000, MAT 0920, are left to placement)
     const known = codes.filter((c) => courses[c] && courseLevel(c) >= 1000);
     if (!known.length) return;
@@ -300,6 +301,7 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts) {
       if (dep.planSem < 99) ge.u.planSem = Math.min(ge.u.planSem, Math.max(0, dep.planSem - 1));
       return;
     }
+    if (force) return; // (only a Gen Ed box is named this way; no new "Needed first" box)
     let x = known.map((c) => added.get(c)).find(Boolean);
     if (!x) {
       const key = known[0];
@@ -330,6 +332,13 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts) {
     if (plain.length) need(plain, dep, codesOf(e)); else walk(e.or[0], dep);
   };
   for (const u of units.filter((x) => x.kind === 'course')) walk(u.prereqs, u);
+  // "Covered by a higher class" only holds when that class brought the lower one into the plan. When every class
+  // that needs it points at another (ASL 3050, 3060, 3510 ... all need ASL 2020G), nobody did: the Gen Ed box
+  // whose list holds it is then planned first and names it (UVU's own map: ASL 2020G in semester 1).
+  {
+    const planned = (c) => added.has(c) || geBoxes.some((b) => (b.u.suggest || []).includes(c));
+    for (const [codes, dep, group] of skipped.filter(([codes]) => !codes.some(planned))) need(codes, dep, group, true);
+  }
   const extra = [...new Set(added.values())];
   // a lecture and its lab both from outside (CHEM 1210 + CHEM 1215) still go together, both ways
   for (const x of extra) {
@@ -1010,6 +1019,15 @@ function planOnce(model, completed, opts) {
   // what an item gives the classes after it: its own codes, or (a box) the classes it may be
   const gives = (x) => x.codes || x.boxCodes || [];
   if (boxOf.size) {
+    // A class UVU's own semester map starts in semester 1, whose prerequisite a placement score also meets
+    // (CHEM 1210 in Pre-Engineering AS: "MATH 1050 ... or appropriate placement scores"), does not wait for a
+    // pick list that merely offers the lower class: nothing comes before semester 1, so UVU's map itself starts
+    // a new student there. (A class with a row of its own in the plan is still waited for.)
+    const boxOnly = [...boxOf.keys()];
+    for (const x of todo) {
+      if (!(x.kind === 'course' || x.kind === 'option') || x.planSem !== 0 || x.outside || !x.prereqs) continue;
+      if (courses[x.code ?? x.codes?.[0]]?.prereqNonCourse) x.prereqs = stripCodes(x.prereqs, boxOnly);
+    }
     const named = new Set([...done, ...planCodes]);
     const lead = new Map(); // unit id -> its first piece
     for (const it of todo) if (it.boxCodes?.length && !lead.has(it.unit.id)) lead.set(it.unit.id, it);

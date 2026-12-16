@@ -26,6 +26,7 @@ const CODE = /[A-Z]{2,5} \d{4}[A-Z]{0,2}/g;
 export const KINDS = {
   'order-class': 'a class is placed in the same or an earlier semester than a class it needs first',
   'order-box': 'a class is placed before (or with) the box that holds the class it needs first',
+  'uvu-first-semester': 'in semester 1 as in UVU\'s own semester map; the class it needs is only an option of a box, and a placement score also meets it',
   'box-earlier-assumed': 'the class it needs is one option of a box placed earlier; the plan does not say to pick it',
   'box-earlier-named': 'the class it needs is in a box placed earlier, and the box names it ("X (needed for Y)")',
   'other-half': 'the plan names A of an "A or B" row, the later class asks for B',
@@ -111,6 +112,9 @@ export function checkOrder(model, plan, ctx = {}) {
     for (const c of codes) first(boxAt, c, it.t);
   }
   const inPlan = (k) => namedAt.has(k) || altAt.has(k) || altOutAt.has(k) || boxAt.has(k) || hintAt.has(k);
+  // the classes UVU's published semester map puts in its semester 1, and the plan's own first semester
+  const mapFirst = new Set((model.program.gradPlan?.[0]?.items || []).flatMap((x) => [x.code, ...(x.alts || [])]).filter(Boolean));
+  const firstT = Math.min(...items.map((x) => x.t));
   const V = (kind, it, c, detail) => out.push({ kind, code: c, term: it.term, detail });
   // lim: the last term index that still counts (t - 1 for a prerequisite, t for "prerequisite or concurrent")
   const req = (it, c, e, lim, word) => {
@@ -138,7 +142,10 @@ export function checkOrder(model, plan, ctx = {}) {
     };
     if (ev(e, T4) !== false) return say(leaves(e).filter((k) => !T4(k) && !inPlan(k)).every((k) => level(k) < 1000) ? 'placement-below-1000' : 'outside-not-planned');
     const T6 = (k) => T4(k) || boxAt.has(k) || hintAt.has(k);
-    say(ev(e, T6) !== false ? 'order-box' : 'order-class');
+    const box = ev(e, T6) !== false;
+    // UVU's own semester map starts this class in semester 1 and its prerequisite sentence allows a placement
+    // score: the plan starts it there too (only for a prerequisite that sits in a box, never a named class)
+    say(box && word === 'needs' && it.t === firstT && mapFirst.has(c) && fact(c).prereqNonCourse ? 'uvu-first-semester' : box ? 'order-box' : 'order-class');
   };
   const seen = new Set();
   for (const it of named.slice().sort((a, b) => a.t - b.t)) for (const c of it.codes) {

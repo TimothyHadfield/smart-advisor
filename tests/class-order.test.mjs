@@ -9,9 +9,9 @@ const app = await loadAll(process.env.ORDER_JS || undefined);
 const plans = new Map();
 const planOf = (f) => { if (!plans.has(f.key)) { const model = f.model(); plans.set(f.key, { model, plan: app.plan(model) }); } return plans.get(f.key); };
 
-// Known and listed: the prerequisite sits only in a Gen Ed line of the program ("Humanities Distribution ...
-// ASL 2020G recommended"), which the plan keeps as one unnamed row. (ASL Secondary Education BA, both years.)
-const KNOWN = { 'current/asl-secondary-education-ba': 4, '2025-2026/asl-secondary-education-ba': 4 };
+// None left. (Until 12-15 ASL Secondary Education BA, both years, had 4 each: ASL 2020G sits only in a Gen Ed
+// line, "Humanities Distribution ... ASL 2020G recommended"; that box is now planned first and names it.)
+const KNOWN = {};
 
 test('every default plan: no class before what it needs, no corequisite later (clear kinds)', () => {
   const bad = {};
@@ -51,5 +51,19 @@ for (const [id, first, then] of ORDER) {
     assert.ok(a, `${first} has a row of its own`);
     assert.ok(b, `${then} has a row of its own`);
     assert.ok(ti(a) < ti(b), `${first} in ${a}, ${then} in ${b}`);
+  });
+}
+
+// UVU's own semester map starts Pre-Engineering AS with CHEM 1210 in semester 1 (its prerequisite: "MATH 1050 ...
+// or appropriate placement scores"), and fits the degree in 4 semesters. The plan must not hold CHEM 1210 back
+// for the elective list that merely offers MATH 1050 (that made a fifth semester with one class in it).
+for (const yr of ['current', '2025-2026']) {
+  test(`${yr}/pre-engineering-as: CHEM 1210 in the first semester, 4 semesters, as UVU's map`, () => {
+    const f = app.programs.find((p) => p.key === `${yr}/pre-engineering-as`);
+    const { plan } = planOf(f);
+    assert.ok(plan.semesters[0].items.some((it) => it.label === 'CHEM 1210'), `CHEM 1210 is in ${semOf(plan, 'CHEM 1210')}`);
+    assert.equal(plan.semesters.length, 4);
+    assert.ok(ti(semOf(plan, 'CHEM 1210')) < ti(semOf(plan, 'ENGR 2160')), 'ENGR 2160 after CHEM 1210');
+    assert.ok(ti(semOf(plan, 'MATH 1210')) < ti(semOf(plan, 'PHYS 2210')), 'PHYS 2210 after MATH 1210');
   });
 }
