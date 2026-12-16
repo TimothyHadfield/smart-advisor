@@ -11,7 +11,8 @@ import { applyReadings } from './lib/readings.mjs';
 export { nameChoices, linkPlan, fillCredits, spliceCore, admissionInfo, splitPlanPairs, altCredits };
 
 const CATALOG = 'https://catalog.uvu.edu';
-const UA = 'SmartAdvisor/1.0 (student project; github.com/TimothyHadfield/smart-advisor)';
+// FETCH_UA: the scheduled refresh (.github/workflows/refresh-programs.yml) reads under a plain name
+const UA = process.env.FETCH_UA || 'SmartAdvisor/1.0 (student project; github.com/TimothyHadfield/smart-advisor)';
 
 // ---------- small HTML helpers ----------
 export function decode(s) {
@@ -816,6 +817,17 @@ export function parseCourseXml(xml, self = null) {
   return out;
 }
 
+// Every class on one subject's catalog page, as { code: the same entry parseCourseXml gives }.
+export function parseSubjectPage(html) {
+  const out = {};
+  for (const block of html.split(/<div class="courseblock">/).slice(1)) {
+    const code = text((block.match(/detail-code[^>]*>([\s\S]*?)<\/span>/) || [, ''])[1]).replace(/\.$/, '');
+    if (!/^[A-Z]{2,5} \d{3,4}[A-Z]{0,3}$/.test(code) || code in out) continue;
+    out[code] = parseCourseXml(`<course code="${code}"><![CDATA[${block.replace(/\]\]>/g, '')}]]></course>`, code);
+  }
+  return out;
+}
+
 // ---------- fetching ----------
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let OFFLINE = false;
@@ -842,8 +854,23 @@ export async function get(url, cacheDir, key, delay) {
 // One course from the catalog's course API. `base` is the catalog root for a catalog year
 // (archives live at /archives/<year>/ and have their own course API with that year's text).
 // `store` (optional) is a shared { code: course|null } map so each course is fetched once.
-export async function fetchCourse(code, { base = CATALOG, cacheDir = null, delay = 400, store = null } = {}) {
+// `subjects` (optional Map): read the class from its subject's catalog page instead (/courses/ece/, one request
+// per subject). The unattended refresh uses this: catalog.uvu.edu/robots.txt disallows /ribbit/ (the course API)
+// to robots and allows the subject pages, which print the same blocks.
+export async function fetchCourse(code, { base = CATALOG, cacheDir = null, delay = 400, store = null, subjects = null } = {}) {
   if (store && code in store) return store[code];
+  if (subjects) {
+    const subj = code.split(' ')[0];
+    if (!subjects.has(subj)) {
+      let page = {};
+      try { page = parseSubjectPage(await get(`${base}/courses/${subj.toLowerCase()}/`, cacheDir, `subject-${subj}.html`, delay)); }
+      catch (e) { if (!/HTTP 404/.test(e.message)) throw e; } // no page for this subject: its classes have no entry
+      subjects.set(subj, page);
+    }
+    const c = subjects.get(subj)[code] ?? null;
+    if (store) store[code] = c;
+    return c;
+  }
   const key = `course-${code.replace(/\s/g, '_')}.xml`;
   let xml;
   try { xml = await get(`${base}/ribbit/?page=getcourse.rjs&code=${encodeURIComponent(code)}`, cacheDir, key, delay); }
