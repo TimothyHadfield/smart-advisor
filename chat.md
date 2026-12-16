@@ -190,6 +190,12 @@ _One entry per session, newest at the bottom, capped at 60 KB. Older entries are
 - **Verified:** checker on the old code 175 clear findings in 74 files, new code 8 in 2 (ASL Secondary Education BA, listed); `--mutate reverse` lights 4,849; 117 plans changed, 15 longer (13 by a semester, 2 by a year), 0 new over the credit limit; `tests/class-order.test.mjs` 9 of 12 fail on the old code, 12 pass now; unit suite green before the push. Catalog facts read from the live 2026-2027 pages by a helper agent.
 - **Open (Tim):** see progress.md NOT verified (outside prerequisites, unnamed boxes, pre-engineering's fifth semester).
 
+## 2026-12-15 · Class order, second pass (builder `order2`)
+- **Asked (manager):** check the 15 plans that got later against UVU's catalog, every engineering plan against UVU's semester map, the 8 ASL findings, the doc's unchecked "hand-checked" claims.
+- **Found:** each program file already holds UVU's map (`gradPlan`). Pre-Engineering AS: UVU starts CHEM 1210 in semester 1 (live page re-read), so the fifth semester was the planner's doing. ASL: `covered()` cancelled itself out. English Creative Writing (9 vs 8) and Forensic Science AS (5 vs 4, MATH 1080 in UVU's map) are too long and NOT fixed. Engineering: no broken prerequisite; Electrical / Computer / Software BS run 9 semesters vs UVU's 8 from the "Needed first" math, Mechanical / Civil 10 vs 8 with the 16-credit limit.
+- **Built:** two general rules in `js/planner.js` (a semester-1 class of UVU's map with a placement route does not wait for a pick list; an uncovered Gen Ed option is named first), checker kind `uvu-first-semester`, tests seen failing first. 6 plans changed, none later; clear findings 8 -> 0.
+- **Open (Tim):** math placement for engineering plans (progress.md NOT verified).
+
 ## 2026-12-15 · Trust slice (builder `trust`, manager's wave)
 - **Asked (manager, from Tim's go to work on Smart Advisor):** before other students see the site: a mistake report that needs no GitHub, a privacy page with a working delete path, an automatic program refresh that can't break the site.
 - **Built:** Report a mistake sheet → Firestore `reports` (no name; rule: create only, capped; owner reads at `reports.html`); `privacy.html` + "Delete what's saved on this device"; sign-out and Delete account now also remove the stored audit file (they left it before); monthly `refresh-programs.yml`.

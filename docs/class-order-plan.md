@@ -150,7 +150,13 @@ Later, and why (each is the rule at work):
   a fifth semester. The weakest of the set (a student placed into MATH 1210 has MATH 1050 covered).
 - 2025-2026 operations-management certificate: a class waits for its box.
 
-Hand-checked plans (catalog facts above): Graphic Design AAS (ART 1400 Fall 2027, ART 1410 Spring 2028, ART 1420
+**Corrected by the second pass below**: Pre-Engineering AS is back to 4 semesters, the ASL findings are gone
+(clear findings 0), and the reasons given above for Operations Management, GIS and English are replaced there.
+
+Hand-checked plans (catalog facts above; **only the first six were read against the catalog** — the English,
+Spanish, Zoology and Dance entries were "the plan ran and graduation / warnings were unchanged", not a catalog
+check; the second pass below read English and Spanish against the catalog, Zoology and Dance are still NOT
+checked against it): Graphic Design AAS (ART 1400 Fall 2027, ART 1410 Spring 2028, ART 1420
 Fall 2028, ART 2400 Spring 2029); Computer Science BS (CS 1400 -> CS 1410 -> CS 2420 / CS 2370; CS 2810 before
 CS 2600); Accounting minor and certificate (ACC 2110 -> ACC 2120); Client Accounting certificate (ACC 2110 ->
 ACC 2250 -> ACC 3250 -> ACC 4250); Cybersecurity BS (MATH 1050 named in semester 1, before CS 2300); Forensic
@@ -161,6 +167,58 @@ new warnings); ASL Secondary Education BA (the known exception).
 Saved plans: nothing stored is touched. A saved move or lock is applied as before. One case is new: a saved
 move of a list piece ("choice:4#0") whose row is now a named class no longer finds its row and is ignored
 without a word, as any unknown saved id is today.
+
+## Second pass (2026-12-15, branch order2): the later plans against UVU's own semester maps
+
+Every program file carries UVU's published semester map (`gradPlan`, read from the program's catalog page
+2026-10-18). Each later plan was laid against it; prerequisite sentences re-read from the live catalog 12-15
+(`catalog.uvu.edu/search/?P=<class>`, browser user-agent, 1 request / 1.5 s): CHEM 1210, MATH 1050, MATH 1210,
+ENGR 2160, ENGL 4490, SPAN 4110, SPAN 4120, ACC 2120, ACC 2250, GEOG 4100, ASL 3060 / 3150R / 3510 / 3530,
+ASL 2020G: all equal to the site's data. The Pre-Engineering AS page's map was re-read live the same day.
+
+| plan (later than before) | UVU's map | ours | verdict |
+|---|---|---|---|
+| pre-engineering-as (both years) | 4 semesters; **CHEM 1210 in semester 1**, MATH 1210 in 2, no MATH 1050 anywhere | was 5 | **planner too strict, fixed**: 4 semesters again |
+| accounting certificate | 2 semesters (9 / 7) | 2 (9 / 7), the same rows | forced (ACC 2110 before ACC 2120); equals UVU's map |
+| client accounting certificate | 4 semesters (3 / 3 / 3 / 3) | the same | forced (ACC 2110 -> 2250 -> 3250 -> 4250); equals UVU's map |
+| accounting minor | 4 semesters | 3 | forced (ACC 2110 before ACC 2120); still shorter than UVU's map |
+| 2025-26 operations management certificate | 4 semesters (3 / 6 / 6 / 6) | the same, row for row | equals UVU's map: the math pick first, MGMT 2240 / 2340 ("MATH 1050, 1055 or 1090 ... or placement") after |
+| spanish-english translation certificate (both years) | 3 semesters: pick / SPAN 4110 + LANG 4500 / SPAN 4120 | 3 semesters with a gap: Fall, Spring, the next Spring | forced from a Fall start: SPAN 4110 needs SPAN 3050 or 3030 + 3040, SPAN 4120 needs SPAN 4110 and ran in Spring only (3 of 3 sampled terms) |
+| GIS certificate | 2 semesters, SURV 2100 or GEOG 4100 in 2 | 3 | from the three "Needed first" classes the plan adds (MAT 1010, EGDT 1400, EGDT 1600): they fill semester 1, the elective box (EGDT 1040, which SURV 2100 needs) lands in 2, SURV 2100 runs in Spring only and GEOG 4100 in Fall only. UVU's map ignores SURV 2100's own prerequisites. Goes away with Tim's call on "Needed first" |
+| english creative writing BA / BS (both years) | 8 semesters: ENGL 4420/4440/4450 in 7, ENGL 4490 in 8 | 9, ENGL 4490 alone in the 9th | **planner too strict, NOT fixed**: the "Choose 3" and "Choose 1" lists are placed in semesters 7 and 8 behind free electives, though UVU's map has them from semester 4. The capstone's wait is right; the lists should come earlier |
+| forensic science AS (both years) | 4 semesters, 61 credits: **MATH 1080** in 2, CHEM 1210 in 3, PHYS 2010 in 4 | 5 semesters, 63 credits: MATH 1050 + MATH 1060 named | **NOT fixed**: PHYS 2010's prerequisite names MATH 1050, so the plan picks the "MATH 1050 & MATH 1060" option; UVU's map takes MATH 1080 (Pre-calculus, 5 credits) for the same line. The plan should follow the option UVU's map names |
+
+Fixes (js/planner.js, general rules, each with a test seen failing first):
+- **A class UVU's map starts in semester 1, whose prerequisite sentence allows a placement score
+  (`prereqNonCourse`), does not wait for a pick list that merely offers the lower class.** A class with a row of
+  its own is still waited for. Changes 2 of 866 plans (Pre-Engineering AS, both years), both a semester sooner.
+  The checker counts these as `uvu-first-semester` (2), not as a clear finding.
+- **ASL 2020G**: `covered()` ("a higher class of the program already brings the lower one in") cancelled itself
+  out: ASL 3050, 3060, 3510 ... each pointed at another. When nobody brought the class in and a Gen Ed box of the
+  program lists it, that box is planned first and names it ("ASL 2020G (needed for ...)"), as UVU's map does
+  (ASL 2020G in semester 1). No new "Needed first" box is made this way. Changes 4 plans (ASL Secondary
+  Education BA and Spanish Education BA, both years), none later.
+
+Checker after the second pass: order-class 0, **order-box 0 (was 2 / 8)**, coreq-later 0, uvu-first-semester
+2 / 2, box-earlier-assumed 112 / 213, box-earlier-named 13 / 33, the rest unchanged. **Clear findings 8 -> 0.**
+Against the code before the first pass: 117 of 866 plans changed, **13 graduate later** (was 15), 1 sooner, 0 over
+the credit limit, 0 more warnings.
+
+### Engineering plans against UVU's maps (default plan: Fall start, 16 credits, no summers)
+
+Compared by script (each class named in UVU's map: its semester there and in ours) for 16 files: Electrical,
+Computer, Mechanical, Civil, Software BS, Pre-Engineering AS (both years), Electrical and Computer AAS,
+Engineering Design Technology AAS / AS, Mechatronics BS and both AAS, the three pre-engineering APE emphases.
+No engineering plan breaks a prerequisite (0 clear findings in all 16). Every difference is one of:
+- **Math placement (Tim's call, below).** UVU's maps start Calculus I (MATH 1210) in semester 1; ours adds the
+  "Needed first" MATH 1050 / MATH 1060 box and starts Calculus in semester 2, which shifts the math - physics -
+  ECE chain one semester. Electrical BS **9 semesters vs UVU's 8**, Computer BS 9 vs 8, Software BS 9 vs 8,
+  Electrical and Computer AAS 5 vs 4. This was so before 12-15 (accuracy wave 2, 10-18).
+- **The 16-credit limit.** UVU's Mechanical map has two 18-credit semesters, Civil three 17s, Mechatronics BS a
+  19 and a 17: Mechanical BS and Civil BS **10 semesters vs 8**, Mechatronics BS 10 vs 8 (math shift + limit).
+- Engineering Design Technology AAS 5 vs 4 (UVU's map has an 18), AS 4 vs 4; Mechatronics AAS (both) 5 vs 4
+  (MATH 1050 is in our semester 2, UVU's 1; cause not traced); the three pre-engineering APE emphases 5 vs 5.
+- Pre-Engineering AS: 4 vs 4 after the fix; MATH 1220 is in our semester 3, UVU's 4 (earlier, allowed).
 
 ## What does not change (Tim's calls, listed in the report)
 
