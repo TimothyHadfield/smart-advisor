@@ -23,6 +23,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { get, text, decode, fetchCourse, buildProgram, setOffline, checkTypos } from './fetch-program.mjs';
 import { fillCredits } from './lib/post.mjs';
+import { keepDate } from './lib/refresh-guard.mjs';
 export { fillCredits };
 
 const CATALOG = 'https://catalog.uvu.edu';
@@ -153,10 +154,11 @@ async function main() {
       for (const [k, c] of Object.entries(prog.courses)) if (c?.crossListed && !store[k]) store[k] = c;
       const warn = checkProgram(prog);
       const status = !req.items.length ? 'failed' : warn.length ? 'warn' : 'ok';
-      if (status !== 'failed') await writeFile(join(progDir, `${p.id}.json`), JSON.stringify(prog, null, 1) + '\n');
+      const fileText = programText(prog, await readFile(join(progDir, `${p.id}.json`), 'utf8').catch(() => ''));
+      if (status !== 'failed') await writeFile(join(progDir, `${p.id}.json`), fileText);
       if (warn.length) report.push({ id: p.id, url: p.url, status, reason: warn.join('; ') });
       index.push({ ...p, department: department(html), credits: req.total, status, ...(status !== 'failed' ? { file: `${p.id}.json` } : {}) });
-      if (!archive && p.id === 'electrical-engineering-bs') await writeFile(join(progDir, 'ee-bs.json'), JSON.stringify({ ...prog, id: 'ee-bs' }, null, 1) + '\n');
+      if (!archive && p.id === 'electrical-engineering-bs') await writeFile(join(progDir, 'ee-bs.json'), JSON.stringify({ ...JSON.parse(fileText), id: 'ee-bs' }, null, 1) + '\n');
     } catch (e) {
       report.push({ id: p.id, url: p.url, status: 'failed', reason: `parse: ${e.stack.split('\n').slice(0, 2).join(' ')}` });
       index.push({ ...p, department: department(html), status: 'failed' });
@@ -179,6 +181,10 @@ async function main() {
   const c = countBy(index);
   console.log(`done: ${JSON.stringify(c)}; ${Object.keys(store).length} courses in store`);
 }
+
+// One program's file. `oldText` = the stored file: a program that reads the same as before keeps the day it was
+// last read as different, so its file does not change (scripts/lib/refresh-guard.mjs keepDate).
+export const programText = (prog, oldText = '') => JSON.stringify(keepDate(prog, oldText.replace(/\r\n/g, '\n')), null, 1) + '\n';
 
 const countBy = (index) => index.reduce((a, p) => ((a[p.status] = (a[p.status] || 0) + 1), a), {});
 

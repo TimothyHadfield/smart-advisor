@@ -14,6 +14,7 @@ import { foldLabs } from '../js/layout.js';
 import { groupNodes, shortName as groupName } from '../js/groups.js';
 import { ruleShort, fitsBox, reqShort, fitsReq } from './lib/short-titles.mjs';
 import { forCatalogYear } from '../js/curprereqs.js';
+import { keepDate } from './lib/refresh-guard.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const read = (p) => { try { return JSON.parse(readFileSync(ROOT + p, 'utf8')); } catch { return null; } };
@@ -138,7 +139,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     labels: req.labels,
     names: req.names,
   };
-  writeFileSync(ROOT + 'data/short-titles.json', JSON.stringify(doc, null, 1) + '\n');
+  // the same names as before keep the day they were built: the file then does not change (the program refresh
+  // runs this every month and would otherwise publish a new date and nothing else)
+  let was = '';
+  try { was = readFileSync(ROOT + 'data/short-titles.json', 'utf8'); } catch {}
+  writeFileSync(ROOT + 'data/short-titles.json', JSON.stringify(keepDate(doc, was, 'generated'), null, 1) + '\n');
   console.log(`data/short-titles.json: ${counts.titles} box titles (${counts.hand} hand, ${counts.rule} rule, ${counts.unchanged} already short); ${req.counts.labels} requirement labels (${req.counts.labelHand} hand)`);
   const all = [...bad, ...req.bad];
   if (all.length) { console.error(`${all.length} short names don't fit; add hand names in scripts/short-titles-hand.json:\n` + all.join('\n')); process.exit(1); }

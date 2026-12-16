@@ -51,6 +51,9 @@ jobs:
       - name: Put the data back (nothing changed, the read was refused, or a test failed)
         if: always() && !(steps.read.outputs.result == 'changed' && steps.tests.outcome == 'success')
         run: |
+          echo "What the read would have changed (for whoever looks at a refused run):"
+          git status --short data | head -n 60
+          git diff --stat -- data | tail -n 1
           git checkout -- data
           git clean -fdq data
 
