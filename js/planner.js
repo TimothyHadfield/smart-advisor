@@ -787,7 +787,27 @@ function rulesPlan(model, completed, opts) {
   best.unmet.push(...dropped);
   return { plan: best, used: { ...opts, ...keep } };
 }
+// evalReq for the plan: "A or (B and C)" with B and C from outside the program and A in it waits for A, as
+// "A or B" does (evalReq's "and" of outside classes counted as done, which let CS 2600 go before CS 2810).
+// The flowchart's taps keep evalReq as it is.
+const looseReq = evalReq; // the flowchart's reading, for the "coreqs apart" note at the end of a plan
+// A class that only a pick list holds (isBox) is a weaker answer than a class with a row of its own: "A or B"
+// with A a row of the plan still waits for A, whatever the list before it may have been ('t' / 'f' = met / not
+// met by a box).
+function planReq(expr, done, inProgram, isBox) {
+  if (!expr) return true;
+  const ev = (e) => {
+    if (typeof e === 'string') { const b = isBox?.(e); return done.has(e) ? (b ? 't' : true) : inProgram(e) ? (b ? 'f' : false) : null; }
+    const v = (e.and || e.or).map(ev);
+    if (e.and) return v.includes(false) ? false : v.includes('f') ? 'f' : v.includes(null) ? null : v.includes('t') ? 't' : true;
+    return v.includes(true) ? true : v.includes(false) ? false : v.includes('t') ? 't' : v.includes('f') ? 'f' : null;
+  };
+  const r = ev(expr);
+  return r !== false && r !== 'f';
+}
 function planOnce(model, completed, opts) {
+  let boxCode = null; // set once the plan's boxes are known
+  const evalReq = (expr, done, inProgram) => planReq(expr, done, inProgram, boxCode);
   const maxCredits = opts.maxCredits ?? 16;
   const summers = opts.summers ?? false;
   let term = opts.start ?? defaultStartTerm();
@@ -830,6 +850,71 @@ function planOnce(model, completed, opts) {
     }
     return prev;
   };
+  // ----- classes a planned class can't do without (docs/class-order-plan.md) -----
+  // must: every class named as a plain prerequisite or "prerequisite or corequisite" ("A and B", never one side
+  // of "A or B"). (A corequisite that only a pick list holds stays the student's pick: a lab named out of
+  // "choose any five" made plans longer.)
+  const mustOf = (e) => (!e ? [] : typeof e === 'string' ? [e] : e.and ? e.and.flatMap(mustOf) : []);
+  const must = new Set();
+  const addMust = (x) => { for (const c of [...mustOf(x.planPrereqs), ...mustOf(x.planPrecoreqs)]) must.add(c); };
+  for (const u of units) if (u.kind === 'course' && !unitDone(u, completed)) addMust(u);
+  // One of them that is only an option of a pick list ("Complete 9 credits from the following": ART 1400, which
+  // the required ART 1410 needs) is named in the plan as one of that list's picks, with its own prerequisites,
+  // the way UVU's sample plans do. Not inside a track (the chosen track names its own classes).
+  const picks = new Map(); // group id -> [option]
+  {
+    const groups = units.filter((u) => u.kind === 'choice' && !unitDone(u, completed));
+    const taken = (c) => [...picks.values()].some((l) => l.some((o) => o.codes.includes(c)));
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const c of [...must]) {
+        if (done.has(c) || byCode[c] || taken(c)) continue;
+        for (const g of groups) {
+          const o = g.options.find((x) => x.codes.includes(c) && !optionDone(x, completed) && (!g.tracks || !g.tracks.includes(x.section)));
+          if (!o) continue;
+          const l = picks.get(g.id) || [];
+          const room = g.pick?.credits ? choiceRemaining(g, completed) - l.reduce((a, x) => a + x.credits, 0) > 0
+            : (g.pick?.count ?? 1) - countedOptions(g, completed).length - l.length > 0;
+          if (!room) continue;
+          picks.set(g.id, [...l, o]); addMust(o); grew = true;
+          break;
+        }
+      }
+    }
+  }
+  const pushPick = (u, o) => {
+    const unitId = u.showOptions ? o.id : u.id;
+    // its place in line: the list's own, and ahead of the classes that need it (UVU's sample plan)
+    let planSem = Math.min(o.planSem ?? 99, u.planSem ?? 99);
+    for (const x of units) {
+      if (x.kind !== 'course' || !(x.planSem < 99)) continue;
+      if (mustOf(x.planPrereqs).some((c) => o.codes.includes(c))) planSem = Math.min(planSem, Math.max(0, x.planSem - 1));
+      else if (mustOf(x.planPrecoreqs).some((c) => o.codes.includes(c))) planSem = Math.min(planSem, x.planSem);
+    }
+    o = { ...o, planSem };
+    if (o.codes.length === 1) {
+      const gl = [...new Set(Object.values(o.gates || {}).flat())];
+      pushRepeats({
+        ...o, kind: 'option', unit: u, unitId, prereqs: o.planPrereqs, precoreqs: o.planPrecoreqs, coreqs: o.planCoreqs,
+        codes: [...o.codes, ...o.alts], codeList: o.codes, gateList: gl, gate: mainGate(gl), minGrade: o.minGrade ?? u.minGrade ?? null,
+      });
+      return;
+    }
+    // "CS 1400 & CS 1410": one row for each class, with its own prerequisites (CS 1410 after CS 1400)
+    let left = o.credits;
+    o.codes.forEach((k, i) => {
+      const c = courses[k] || {};
+      const cr = i === o.codes.length - 1 ? left : Math.min(left, c.credits ?? Math.round(o.credits / o.codes.length));
+      left -= cr;
+      const cq = coreqsOf([k], [k], courses), gl = o.gates?.[k] || [];
+      todo.push({
+        ...o, id: i ? `${o.id}+${k}` : o.id, kind: 'option', unit: u, unitId, code: k, codes: [k], codeList: [k], alts: [], label: k,
+        title: c.title || '', credits: cr, order: o.order + i / 1000, repeat: 1,
+        prereqs: stripCodes(c.prereqs ?? null, [k]), precoreqs: andAll([stripCodes(c.precoreqs ?? null, [k]), cq.any]), coreqs: cq.all,
+        gateList: gl, gate: mainGate(gl), minGrade: o.minGrade ?? u.minGrade ?? null,
+      });
+    });
+  };
   const tracks = [];
   const lastTake = new Map(); // a course listed twice (SW 4810R field placement): the second take comes later
   for (const u of units) {
@@ -838,11 +923,18 @@ function planOnce(model, completed, opts) {
       const prev = lastTake.get(u.id);
       if (prev && !/\dR$/.test(u.code)) continue; // listed twice but not repeatable: once is enough
       const id = prev ? `${u.id}#t${units.filter((x) => x.id === u.id).indexOf(u) + 1}` : u.id;
-      const code = u.repeat > 1 ? u.code : u.planCode ?? u.code;
+      let code = u.repeat > 1 ? u.code : u.planCode ?? u.code;
+      // "A or B" when a later class needs exactly one of the two: the plan names that one (and keeps to it)
+      // (not a "Needed first" box: that one stands for every class of its "or")
+      const want = !prev && !u.outside && !(u.repeat > 1) && u.codes.length > 1 ? u.codes.filter((c) => must.has(c) && courses[c]) : [];
+      const half = want.length === 1 && want[0] !== code ? want[0] : null;
+      if (half) code = half;
       lastTake.set(u.id, pushRepeats({
         ...u, id, code, label: code, title: courses[code]?.title || u.title, credits: courseCredits(u, code, courses),
         after: prev ?? null, prereqs: u.planPrereqs, precoreqs: u.planPrecoreqs, coreqs: prev ? [] : u.planCoreqs, unit: u,
         gateList: u.gates?.[code] || [], gate: mainGate(u.gates?.[code]),
+        ...(half ? { needHalf: half, prereqs: u.altPrereqs?.[half] ?? null, precoreqs: null, coreqs: coreqsOf([half], u.codes, courses).all }
+          : want.length === 1 ? { needHalf: code, prereqs: u.altPrereqs?.[code] ?? u.planPrereqs } : {}),
       }));
     }
     else if (u.kind === 'placeholder') {
@@ -889,6 +981,13 @@ function planOnce(model, completed, opts) {
         // the rest of the group's credits: the tracks' shared list, plus this track's recommended classes
         optsLeft = optsLeft.filter((x) => !u.tracks.includes(x.section) || (x.section === track && x.recommended));
       }
+      // the picks other classes can't do without: named rows, in the list's place
+      for (const o of picks.get(u.id) || []) {
+        if (left <= 0 || !optsLeft.includes(o)) continue;
+        pushPick(u, o);
+        left -= o.credits;
+        optsLeft = optsLeft.filter((x) => x !== o);
+      }
       const opts2 = optsLeft.map((o) => ({ ...o, prereqs: o.planPrereqs }));
       let at = Math.max(0, u.credits - left);
       const semOf = (c) => { const x = u.planSem < 99 ? Math.max(u.planSem, rowSem(u, at)) : 99; at += c; return x; };
@@ -898,7 +997,34 @@ function planOnce(model, completed, opts) {
   // courses this plan schedules (a track's courses count; other tracks' do not)
   const planCodes = new Set(Object.keys(byCode));
   for (const it of todo) for (const c of it.codes || []) planCodes.add(c);
-  const inProgram = (c) => planCodes.has(c);
+  // Classes that only a pick list of the program holds (no row of their own): "A or B" with B in such a list
+  // waits for that box, as it waits for a B with its own row. The box counts as B from the semester after it
+  // (the pick itself is the student's); the first piece of the box is planned ahead of the classes that wait.
+  const boxOf = new Map(); // code -> the box's unit id
+  for (const it of todo) if (it.kind === 'choice') {
+    it.boxCodes = [...new Set(it.options.flatMap((o) => [...o.codes, ...o.alts]))].filter((c) => !planCodes.has(c) && !done.has(c));
+    for (const c of it.boxCodes) if (!boxOf.has(c)) boxOf.set(c, it.unit.id);
+  }
+  const inProgram = (c) => planCodes.has(c) || boxOf.has(c);
+  boxCode = (c) => boxOf.has(c);
+  // what an item gives the classes after it: its own codes, or (a box) the classes it may be
+  const gives = (x) => x.codes || x.boxCodes || [];
+  if (boxOf.size) {
+    const named = new Set([...done, ...planCodes]);
+    const lead = new Map(); // unit id -> its first piece
+    for (const it of todo) if (it.boxCodes?.length && !lead.has(it.unit.id)) lead.set(it.unit.id, it);
+    for (const x of todo) {
+      if (!(x.kind === 'course' || x.kind === 'option')) continue;
+      const pre = !evalReq(x.prereqs, named, inProgram), co = !evalReq(x.precoreqs, named, inProgram);
+      if (!pre && !co) continue;
+      for (const id of new Set([...(pre ? codesOf(x.prereqs) : []), ...(co ? codesOf(x.precoreqs) : [])].map((c) => boxOf.get(c)).filter(Boolean))) {
+        const b = lead.get(id);
+        if (!b || b.unit.id === x.unit.id) continue;
+        (b.waiters ??= []).push(x);
+        if (x.planSem < 99) b.planSem = Math.min(b.planSem ?? 99, Math.max(0, x.planSem - (pre ? 1 : 0)));
+      }
+    }
+  }
   const height = heights(model, todo);
 
   // ----- gates -----
@@ -1023,13 +1149,18 @@ function planOnce(model, completed, opts) {
     // the cohort runs block by block (the catalog's semesters), one block per term
     const cohortNow = Math.min(Infinity, ...todo.filter((x) => x.cohort != null).map((x) => x.cohort));
     const cap = term.season === 'Summer' ? summerMax : maxCredits;
+    // the other half of "A or B" is named only once its own "prerequisite or corequisite" classes are behind it
+    // (the row carries A's; EXSC 3270 went in a semester before ZOOL 2420)
+    const altCoOk = (it, c) => c === it.code || evalReq(stripCodes(courses[c]?.precoreqs ?? null, it.codes), before, inProgram);
     const avail = (it) => {
       if ((isLocked || pinOf.has(it.id)) && !pinnedNow(it)) return false;
       if (it.after && !placed.has(it.after)) return false;
       if (!anySeason && !seasonOk(it, term.season)) return false;
+      // (the half of "A or B" a later class needs: that one must run this season)
+      if (it.needHalf && !anySeason && seasons && !offeredIn(seasons, [it.needHalf], term.season)) return false;
       // "A or B": one that runs this season must also have its own prereqs met (MUSC 3415 or 3416, 3416 needs 3415)
-      if (!anySeason && seasons && it.kind === 'course' && it.codes.length > 1 && it.altPrereqs && !it.after && !(it.repeat > 1)
-        && !it.codes.some((c) => offeredIn(seasons, [c], term.season) && evalReq(it.altPrereqs[c], before, inProgram))) return false;
+      if (!anySeason && seasons && it.kind === 'course' && it.codes.length > 1 && it.altPrereqs && !it.after && !(it.repeat > 1) && !it.needHalf
+        && !it.codes.some((c) => offeredIn(seasons, [c], term.season) && evalReq(it.altPrereqs[c], before, inProgram) && altCoOk(it, c))) return false;
       if (early && first(it) === 2 && it.cohort == null && it.planSem < 99 && it.planSem - planBase > semesters.length + EARLY_SLACK) return false;
       if (isAdm(it) && !open) return false;
       if (isStd(it) && !hasStanding) return false;
@@ -1039,7 +1170,8 @@ function planOnce(model, completed, opts) {
       if (it.kind === 'choice') return !it.options.length || it.options.some((o) => evalReq(o.prereqs, before, inProgram));
       return true;
     };
-    const coreqOk = (it, now) => (it.coreqs || []).every((c) => !inProgram(c) || now.has(c) || !together(it, c)) && evalReq(it.precoreqs, now, inProgram);
+    // (a corequisite list counts only classes with a row of their own: the list has no "or" to read a box by)
+    const coreqOk = (it, now) => (it.coreqs || []).every((c) => !planCodes.has(c) || now.has(c) || !together(it, c)) && evalReq(it.precoreqs, now, inProgram);
     // a not-yet-planned course that is c (a coreq, or a "prereq or concurrent" course)
     const partnerOf = (c, bundle) => todo.find((x) => (x.kind === 'course' || x.kind === 'option') && !x.after && (x.codes || []).includes(c) && !sem.items.includes(x) && !bundle.includes(x));
     // codes still missing for a "prereq or concurrent" expression, given what is already this semester
@@ -1057,18 +1189,28 @@ function planOnce(model, completed, opts) {
         const x = bundle[i];
         for (const c of x.coreqs || []) { const p = together(x, c) && partnerOf(c, bundle); if (p) bundle.push(p); }
         const have = new Set(before);
-        for (const y of [...sem.items, ...bundle]) (y.codes || []).forEach((c) => have.add(c));
+        for (const y of [...sem.items, ...bundle]) gives(y).forEach((c) => have.add(c));
         for (const c of missing(x.precoreqs, have)) { const p = partnerOf(c, bundle); if (p) bundle.push(p); }
       }
       return bundle;
     };
+    // "A or B" where A needs B, or A doesn't run this season: the one this semester would name (null = as is)
+    const nameNow = (it) => {
+      if (!(it.kind === 'course' && it.codes.length > 1 && !it.after && !(it.repeat > 1) && !it.needHalf)) return null;
+      const preOk = (c) => (!it.altPrereqs || evalReq(it.altPrereqs[c], before, inProgram)) && altCoOk(it, c);
+      const runs = (c) => !seasons || offeredIn(seasons, [c], term.season);
+      if (preOk(it.code) && runs(it.code)) return null;
+      return it.codes.find((c) => preOk(c) && runs(c)) || (preOk(it.code) ? null : it.codes.find(preOk)) || null;
+    };
+    // (its credits count as the named one's: STAT 2050 is 4 where ECE 3710 is 3)
+    const crNow = (x) => { const c = nameNow(x); return c ? courseCredits(x.unit, c, courses) : x.credits; };
     const fits = (bundle) => {
       if (!bundle.every(avail)) return false;
-      const cr = bundle.reduce((s, x) => s + x.credits, 0);
-      if (sem.credits + cr > cap) return false;
+      const cr = bundle.reduce((s, x) => s + crNow(x), 0);
+      if (sem.items.reduce((s, x) => s + crNow(x), 0) + cr > cap) return false;
       if (soft && hardNow(bundle) && sem.items.length && hardNow(sem.items) && hardNow(sem.items) + hardNow(bundle) > sp.max && !bundle.some((x) => pinOf.has(x.id))) return false;
       const now = new Set(before);
-      for (const x of [...sem.items, ...bundle]) (x.codes || []).forEach((c) => now.add(c));
+      for (const x of [...sem.items, ...bundle]) gives(x).forEach((c) => now.add(c));
       return bundle.every((x) => coreqOk(x, now));
     };
     const fill = () => {
@@ -1100,9 +1242,9 @@ function planOnce(model, completed, opts) {
       const pin = pinOf.get(it.id);
       if (!pin || pin.i !== nowI || sem.items.includes(it)) continue;
       const now = new Set(before);
-      for (const x of sem.items) (x.codes || []).forEach((c) => now.add(c));
+      for (const x of sem.items) gives(x).forEach((c) => now.add(c));
       const needs = (l) => `needs ${[...new Set(l)].slice(0, 3).join(', ')} first`;
-      const partner = (it.coreqs || []).filter((c) => inProgram(c) && !now.has(c) && together(it, c));
+      const partner = (it.coreqs || []).filter((c) => planCodes.has(c) && !now.has(c) && together(it, c));
       const pre = missingOf(it.prereqs, before, inProgram), pco = missingOf(it.precoreqs, now, inProgram);
       const unitsLeft = (it.afterUnits || []).filter((id) => leftUnits.has(id)).map((id) => units.find((u) => u.id === id)?.label).filter(Boolean);
       miss(it, pin, !seasonOk(it, term.season) ? `not offered in ${term.season}`
@@ -1142,10 +1284,8 @@ function planOnce(model, completed, opts) {
     skipped = 0;
     for (const it of sem.items) {
       // "A or B" where A needs B, or A doesn't run this season: name the one that can be taken now
-      const preOk = (c) => !it.altPrereqs || evalReq(it.altPrereqs[c], before, inProgram);
-      const runs = (c) => !seasons || offeredIn(seasons, [c], term.season);
-      if (it.kind === 'course' && it.codes.length > 1 && !it.after && !(it.repeat > 1) && !(preOk(it.code) && runs(it.code))) {
-        const ok = it.codes.find((c) => preOk(c) && runs(c)) || (preOk(it.code) ? null : it.codes.find(preOk));
+      {
+        const ok = nameNow(it);
         if (ok) {
           sem.credits -= it.credits;
           it.code = ok; it.label = ok; it.title = courses[ok]?.title || it.title;
@@ -1155,7 +1295,7 @@ function planOnce(model, completed, opts) {
         }
       }
     }
-    for (const it of sem.items) { todo.splice(todo.indexOf(it), 1); placed.add(it.id); (it.codes || []).forEach((c) => done.add(c)); }
+    for (const it of sem.items) { todo.splice(todo.indexOf(it), 1); placed.add(it.id); gives(it).forEach((c) => done.add(c)); }
     sem.items.sort((a, b) => (a.kind === 'course' ? 0 : 1) - (b.kind === 'course' ? 0 : 1) || String(a.label).localeCompare(String(b.label)));
     semesters.push(sem);
     term = after(term);
@@ -1167,9 +1307,9 @@ function planOnce(model, completed, opts) {
   // classes whose coreq isn't in the same semester (a few where UVU's own data leaves no other way)
   const apart = [];
   for (const s of semesters) {
-    const here = new Set(s.items.flatMap((x) => x.codes || []));
-    for (const x of s.items) if (!x.after && ((x.coreqs || []).some((c) => inProgram(c) && !here.has(c) && together(x, c))
-      || !evalReq(x.coreqAny, here, inProgram))) apart.push(x.id);
+    const here = new Set(s.items.flatMap(gives));
+    for (const x of s.items) if (!x.after && ((x.coreqs || []).some((c) => planCodes.has(c) && !here.has(c) && together(x, c))
+      || !looseReq(x.coreqAny, here, (c) => planCodes.has(c)))) apart.push(x.id);
   }
   const totalLeft = semesters.reduce((s, x) => s + x.credits, 0);
   for (const x of low) warnings.push(`${x.code}: a ${x.grade} is below the ${x.min} this requirement needs, so the plan takes it again`);
@@ -1478,6 +1618,9 @@ function heights(model, todo) {
     return v;
   };
   for (const it of todo) h.set(it.id, visit(it));
+  // a box's first piece also counts the classes that wait for the box (it.waiters); only the piece itself
+  // rises, so no other class changes its place in line
+  for (const it of todo) if (it.waiters?.length) h.set(it.id, Math.max(h.get(it.id), 1 + Math.max(...it.waiters.map((x) => memo.get(x.id) ?? 0))));
   return h;
 }
 

@@ -183,6 +183,13 @@ _One entry per session, newest at the bottom, capped at 60 KB. Older entries are
 - **Later:** class summaries merged (unit 3,673 pass / 0 fail / 1 skip; panel looked at on EE, Nursing, Psychology).
 - **Open:** a real iPhone; things recommended before outreach (NOT verified list).
 
+## 2026-12-15 · Class order in default plans (builder `order`)
+- **Asked (manager):** default graduation plans put classes in an impossible order in many programs (Graphic Design AAS: ART 1420 before ART 1400). "Fix the clear ones, with proof": plan file first, a checker with counts before and after, no plan made worse elsewhere, saved moves untouched.
+- **Built:** `docs/class-order-plan.md` (rule, catalog ground truth with links, before / after tables); `tests/check-order.mjs` + `tests/lib/order.mjs` (12 kinds of finding over all 866 default plans); `js/planner.js`: a list option a required class can't do without is a named row, a class waits for the box that holds its prerequisite, "A or B" names the needed half, `planReq` (strict, plan only). Found on the way: an "A or B" row renamed to B could go 1 credit over the limit, and B could be named before its own "prerequisite or corequisite" classes (both fixed, seen through `moves-all`).
+- **Tried and dropped:** naming a corequisite that only a list holds (Zoology BS got a semester longer); letting a box's waiting classes raise other classes' place in line (Dance Ballet BFA got a year longer).
+- **Verified:** checker on the old code 175 clear findings in 74 files, new code 8 in 2 (ASL Secondary Education BA, listed); `--mutate reverse` lights 4,849; 117 plans changed, 15 longer (13 by a semester, 2 by a year), 0 new over the credit limit; `tests/class-order.test.mjs` 9 of 12 fail on the old code, 12 pass now; unit suite green before the push. Catalog facts read from the live 2026-2027 pages by a helper agent.
+- **Open (Tim):** see progress.md NOT verified (outside prerequisites, unnamed boxes, pre-engineering's fifth semester).
+
 ## 2026-12-15 · Trust slice (builder `trust`, manager's wave)
 - **Asked (manager, from Tim's go to work on Smart Advisor):** before other students see the site: a mistake report that needs no GitHub, a privacy page with a working delete path, an automatic program refresh that can't break the site.
 - **Built:** Report a mistake sheet → Firestore `reports` (no name; rule: create only, capped; owner reads at `reports.html`); `privacy.html` + "Delete what's saved on this device"; sign-out and Delete account now also remove the stored audit file (they left it before); monthly `refresh-programs.yml`.

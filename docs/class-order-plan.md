@@ -92,14 +92,75 @@ Where the prerequisite sits on the program's own page:
 
 ## What changes
 
-- `js/planner.js` only (the plan; the flowchart, taps and the data are untouched).
+- `js/planner.js` only (the plan; the flowchart, taps and the data are untouched). Code names: `pushPick` (a
+  named pick, `kind: 'option'`), `picks` / `must`, `boxOf` + `gives` (a box counts as its classes from the next
+  semester), `planReq` (the plan's strict `evalReq`; the exported one, used by taps, is unchanged), `needHalf`,
+  `nameNow` / `crNow` / `altCoOk` (the "A or B" row).
 - Rule 3 (forced pick): a pick list's option that a planned class cannot do without becomes a named row of the
   plan, in the list's place, with its own prerequisites, and comes first.
 - Rule 4: a class whose prerequisite can only be met from a pick list waits for that box.
 - Rule 5: the "A or B" row names the half a later class needs.
-- A corequisite that is only an option of a pick list is named the same way (rule 3).
+- A corequisite that is only an option of a pick list is NOT named (tried: a 1-credit lab named out of "choose
+  any five" made Zoology BS a semester longer). It stays the student's pick (coreq-box, 7 files).
+- A class with a row of its own always beats a box: "A or B" with A a row still waits for A.
+- Found through `moves-all` on the way (plans with moves and locks only; no default plan changed): an "A or B"
+  row that gets named B counts B's credits before it goes in (ECE 3710 3 cr -> STAT 2050 4 cr made 19 of 18),
+  and B is named only once B's own "prerequisite or corequisite" classes are behind it (EXSC 3270 before
+  ZOOL 2420).
 - `tests/check-order.mjs` + `tests/lib/order.mjs`: the checker; `tests/class-order.test.mjs`: the guard (the
   clear kinds stay at 0, the hand-checked programs keep their order).
+
+## After (built 2026-12-15, same checker, 866 default plans)
+
+| kind | before (files / findings) | after |
+|---|---|---|
+| **order-class** | 7 / 7 | **0 / 0** |
+| **order-box** | 69 / 168 | **2 / 8** |
+| **coreq-later** | 0 / 0 | **0 / 0** |
+| box-earlier-assumed | 117 / 236 | 116 / 229 |
+| box-earlier-named | 11 / 11 | 11 / 11 |
+| other-half | 9 / 9 | 6 / 6 |
+| other-half-needed-first | 24 / 38 | 33 / 47 |
+| outside-not-planned | 245 / 328 | 256 / 340 |
+| placement-below-1000 | 114 / 118 | 114 / 118 |
+| coreq-later-no-shared-season | 2 / 2 | 2 / 2 |
+| coreq-box | 7 / 7 | 7 / 7 |
+| coreq-not-planned | 16 / 33 | 15 / 32 |
+
+Clear-rule findings: **175 in 74 files -> 8 in 2 files**. The 8 left are ASL Secondary Education BA (both
+years): ASL 3060 / 3150R / 3530 / 3510 need ASL 2020G, which the program holds only as a Gen Ed line
+("Humanities Distribution ... ASL 2020G recommended"), one unnamed row the plan places late. Allow-listed in
+`tests/class-order.test.mjs`. (The two "outside" kinds went up a little: a class the plan now names brings its
+own outside prerequisites into view.)
+
+Plans: **117 of 866 changed. 15 graduate later** (13 by one semester, 2 by a year), 1 sooner, **0 new semesters
+over the credit limit**, 0 more warnings, 0 more corequisites apart. Total planned credits differ in 12 (a named
+pick carries its real credits: MATH 1050 is 4, the list slot was 3).
+
+Later, and why (each is the rule at work):
+- accounting-minor, accounting-undergraduate-certificate, client-accounting-and-advisory-services certificate:
+  ACC 2110 is now named and comes before ACC 2120 / ACC 2250 (they were in the same semester).
+- english-creative-writing-emphasis-ba / -bs (both years): ENGL 4490 waits for the "Choose 3" box that holds
+  ENGL 4420 / 4440 / 4450.
+- spanish-english-translation certificate (both years, a year: SPAN 4120 runs in Spring only): SPAN 4110 waits
+  for the "Complete one of the following" box.
+- forensic-science-as (both years): MATH 1050 and MATH 1060 are named (63 credits instead of 61).
+- geographic-information-systems certificate: the "A or B" row names GEOG 4100, the half a later class needs.
+- pre-engineering-as (both years): CHEM 1210 waits for the box that holds MATH 1050; ENGR 2160 ends up alone in
+  a fifth semester. The weakest of the set (a student placed into MATH 1210 has MATH 1050 covered).
+- 2025-2026 operations-management certificate: a class waits for its box.
+
+Hand-checked plans (catalog facts above): Graphic Design AAS (ART 1400 Fall 2027, ART 1410 Spring 2028, ART 1420
+Fall 2028, ART 2400 Spring 2029); Computer Science BS (CS 1400 -> CS 1410 -> CS 2420 / CS 2370; CS 2810 before
+CS 2600); Accounting minor and certificate (ACC 2110 -> ACC 2120); Client Accounting certificate (ACC 2110 ->
+ACC 2250 -> ACC 3250 -> ACC 4250); Cybersecurity BS (MATH 1050 named in semester 1, before CS 2300); Forensic
+Science AS (MATH 1050 -> CHEM 1210); English Creative Writing BA (ENGL 3090 and the "Choose 3" box before
+ENGL 4490); Spanish-English Translation certificate; Zoology BS and Dance Ballet BFA (unchanged graduation, no
+new warnings); ASL Secondary Education BA (the known exception).
+
+Saved plans: nothing stored is touched. A saved move or lock is applied as before. One case is new: a saved
+move of a list piece ("choice:4#0") whose row is now a named class no longer finds its row and is ignored
+without a word, as any unknown saved id is today.
 
 ## What does not change (Tim's calls, listed in the report)
 
