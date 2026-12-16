@@ -120,7 +120,12 @@ export function checkOrder(model, plan, ctx = {}) {
   const req = (it, c, e, lim, word) => {
     e = strip(e, it.codes);
     const at = (m) => (k) => m.has(k) && m.get(k) <= lim;
-    const T1 = at(namedAt);
+    // "MATH 1050 or higher" (the catalog's sentence for this class): a higher class of the same subject, named
+    // in time, also meets it (MATH 1080 for PHYS 2010 in Forensic Science AS, as in UVU's own semester map)
+    const text = String(fact(c).prereqText || '');
+    const higher = (k) => new RegExp(`\\b${k}\\s+or\\s+higher\\b`, 'i').test(text)
+      && [...namedAt].some(([n, t]) => t <= lim && n.split(' ')[0] === k.split(' ')[0] && level(n) > level(k));
+    const T1 = (k) => at(namedAt)(k) || higher(k);
     if (!e || sat(e, T1)) return;
     const miss = leaves(e).filter((k) => !T1(k));
     const say = (kind) => V(kind, it, c, `${c} in ${it.term} ${word} ${JSON.stringify(e)}; not named before it: ${[...new Set(miss)].join(', ')}`);

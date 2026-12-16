@@ -865,26 +865,47 @@ function planOnce(model, completed, opts) {
   // "choose any five" made plans longer.)
   const mustOf = (e) => (!e ? [] : typeof e === 'string' ? [e] : e.and ? e.and.flatMap(mustOf) : []);
   const must = new Set();
-  const addMust = (x) => { for (const c of [...mustOf(x.planPrereqs), ...mustOf(x.planPrecoreqs)]) must.add(c); };
+  const mustBy = new Map(); // class -> the planned classes whose prerequisite names it
+  const addMust = (x) => {
+    for (const c of mustOf(x.planPrereqs)) { must.add(c); mustBy.set(c, [...(mustBy.get(c) || []), x]); }
+    for (const c of mustOf(x.planPrecoreqs)) must.add(c);
+  };
   for (const u of units) if (u.kind === 'course' && !unitDone(u, completed)) addMust(u);
+  // "X or higher" (the catalog's own words: PHYS 2010 needs "MATH 1050 or higher"), where X is only one option
+  // of a pick list and UVU's semester map names another option of the same list instead: a higher class of the
+  // same subject, in a semester before the classes that need X. The plan then names UVU's option, and it counts
+  // as X. (Forensic Science AS: the map takes MATH 1080 where the plan named MATH 1050 + MATH 1060, two credits
+  // and a semester more.) -> that option, or null
+  const standIn = new Map(); // option -> the classes it counts as
+  const numOf = (c) => +(String(c).match(/\d{4}/) || [0])[0];
+  const mapOption = (g, o, c) => {
+    const by = mustBy.get(c) || [];
+    if (o.planSem < 99 || !by.length) return null;
+    const said = (x) => new RegExp(`\\b${c}\\s+or\\s+higher\\b`, 'i').test(String(courses[x.planCode ?? x.code]?.prereqText || ''));
+    if (!by.every(said)) return null;
+    return g.options.find((m) => m !== o && m.codes.length === 1 && m.planSem < 99 && !optionDone(m, completed) && (!g.tracks || !g.tracks.includes(m.section))
+      && m.code.split(' ')[0] === c.split(' ')[0] && numOf(m.code) > numOf(c) && by.every((x) => m.planSem < (x.planSem ?? 99))) || null;
+  };
   // One of them that is only an option of a pick list ("Complete 9 credits from the following": ART 1400, which
   // the required ART 1410 needs) is named in the plan as one of that list's picks, with its own prerequisites,
   // the way UVU's sample plans do. Not inside a track (the chosen track names its own classes).
   const picks = new Map(); // group id -> [option]
   {
     const groups = units.filter((u) => u.kind === 'choice' && !unitDone(u, completed));
-    const taken = (c) => [...picks.values()].some((l) => l.some((o) => o.codes.includes(c)));
+    const taken = (c) => [...picks.values()].some((l) => l.some((o) => o.codes.includes(c) || (standIn.get(o) || []).includes(c)));
     for (let grew = true; grew;) {
       grew = false;
       for (const c of [...must]) {
         if (done.has(c) || byCode[c] || taken(c)) continue;
         for (const g of groups) {
-          const o = g.options.find((x) => x.codes.includes(c) && !optionDone(x, completed) && (!g.tracks || !g.tracks.includes(x.section)));
+          let o = g.options.find((x) => x.codes.includes(c) && !optionDone(x, completed) && (!g.tracks || !g.tracks.includes(x.section)));
           if (!o) continue;
           const l = picks.get(g.id) || [];
           const room = g.pick?.credits ? choiceRemaining(g, completed) - l.reduce((a, x) => a + x.credits, 0) > 0
             : (g.pick?.count ?? 1) - countedOptions(g, completed).length - l.length > 0;
           if (!room) continue;
+          const m = mapOption(g, o, c);
+          if (m && !l.includes(m)) { o = m; standIn.set(m, [...(standIn.get(m) || []), c]); }
           picks.set(g.id, [...l, o]); addMust(o); grew = true;
           break;
         }
@@ -893,6 +914,7 @@ function planOnce(model, completed, opts) {
   }
   const pushPick = (u, o) => {
     const unitId = u.showOptions ? o.id : u.id;
+    const counts = standIn.get(o) || [];
     // its place in line: the list's own, and ahead of the classes that need it (UVU's sample plan)
     let planSem = Math.min(o.planSem ?? 99, u.planSem ?? 99);
     for (const x of units) {
@@ -905,7 +927,7 @@ function planOnce(model, completed, opts) {
       const gl = [...new Set(Object.values(o.gates || {}).flat())];
       pushRepeats({
         ...o, kind: 'option', unit: u, unitId, prereqs: o.planPrereqs, precoreqs: o.planPrecoreqs, coreqs: o.planCoreqs,
-        codes: [...o.codes, ...o.alts], codeList: o.codes, gateList: gl, gate: mainGate(gl), minGrade: o.minGrade ?? u.minGrade ?? null,
+        codes: [...o.codes, ...o.alts, ...counts], codeList: o.codes, gateList: gl, gate: mainGate(gl), minGrade: o.minGrade ?? u.minGrade ?? null,
       });
       return;
     }
@@ -1040,6 +1062,20 @@ function planOnce(model, completed, opts) {
         if (!b || b.unit.id === x.unit.id) continue;
         (b.waiters ??= []).push(x);
         if (x.planSem < 99) b.planSem = Math.min(b.planSem ?? 99, Math.max(0, x.planSem - (pre ? 1 : 0)));
+      }
+    }
+    // A list waits too. When no option of a box can start until another box of the program is in (ENGL 4420 /
+    // 4440 / 4450, the capstone's list, each need one of ENGL 3420 / 3440 / 3450, the "Choose 3" list), that
+    // other box's first piece comes a semester before this one's. (English Creative Writing: UVU's map has the
+    // first list from semester 4; the plan kept it behind every free elective and ran a ninth semester.)
+    for (let moved = true, n = 0; moved && n < 8; n++) {
+      moved = false;
+      for (const [id, b] of lead) {
+        if (!(b.planSem < 99) || !b.options.length || b.options.some((o) => evalReq(o.prereqs, named, inProgram))) continue;
+        for (const k of new Set(b.options.flatMap((o) => codesOf(o.prereqs)).map((c) => boxOf.get(c)).filter((x) => x && x !== id))) {
+          const a = lead.get(k), want = Math.max(0, b.planSem - 1);
+          if (a && (a.planSem ?? 99) > want) { a.planSem = want; moved = true; }
+        }
       }
     }
   }
