@@ -3,8 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { robotsAllows, verdict, datesNote, LIMITS } from '../scripts/lib/refresh-guard.mjs';
+import { robotsAllows, verdict, datesNote, keepDate, LIMITS } from '../scripts/lib/refresh-guard.mjs';
 import * as fp from '../scripts/fetch-program.mjs';
+import { programText } from '../scripts/fetch-all.mjs';
 
 const R = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
@@ -61,14 +62,55 @@ Develops linear circuit theory and its application in the analysis and design of
 Lab access fee of $45 for computers applies.</div></div></div>
 </div><footer>UVU</footer>`;
 
+// What the site stored for these classes on 2026-12-15 (data/courses.json), frozen here: a test that read the live
+// file would fail, and so block the refresh, the first time UVU really changes one of them.
 test('a subject page gives the same class entries the site already has', () => {
   const page = fp.parseSubjectPage(SUBJECT);
   assert.deepEqual(Object.keys(page), ['ECE 1000', 'ECE 2250']);
-  const store = JSON.parse(R('data/courses.json'));
-  for (const code of ['ECE 1000', 'ECE 2250']) {
-    const { title, credits, prereqText, prereqs } = store[code];
-    assert.deepEqual({ title: page[code].title, credits: page[code].credits, prereqText: page[code].prereqText, prereqs: page[code].prereqs }, { title, credits, prereqText, prereqs }, code);
-  }
+  assert.equal(JSON.stringify(page['ECE 1000']), '{"title":"Introduction to Electrical and Computer Engineering","credits":3,"prereqText":"MATH 1060 or higher","prereqs":"MATH 1060"}');
+  assert.equal(JSON.stringify(page['ECE 2250']), '{"title":"Circuit Theory","credits":3,"prereqText":"MATH 1210 , PHYS 2220 , ECE 1000","prereqs":{"and":["MATH 1210","PHYS 2220","ECE 1000"]}}');
+});
+
+// ---- a second read of an unchanged catalog must give the stored files back, byte for byte ----
+// tests/fixtures/refresh/: catalog.uvu.edu pages saved on 2026-12-15 (the Accounting minor's page whole; the class
+// blocks it needs cut out of /courses/acc/, plus CS 3060 from /courses/cs/ and DCPR 1010L from /courses/dcpr/), and
+// accounting-minor.json = data/programs/accounting-minor.json as it stood that day (read 2026-10-18).
+const FIX = (f) => R('tests/fixtures/refresh/' + f).replace(/\r\n/g, '\n');
+const BLOCKS = fp.parseSubjectPage(FIX('subject-blocks.html'));
+
+test('an unchanged program read again on a later day gives the stored file back, byte for byte', async () => {
+  const stored = FIX('accounting-minor.json');
+  assert.equal(JSON.parse(stored).fetched, '2026-10-18');
+  const { prog } = await fp.buildProgram(FIX('program-accounting-minor.html'), {
+    id: 'accounting-minor', name: 'Accounting, Minor', url: 'https://catalog.uvu.edu/business/accounting/accounting-minor/', catalogYear: '2026-2027',
+    getCourse: async (code) => BLOCKS[code] ?? null,
+  });
+  assert.notEqual(prog.fetched, '2026-10-18', 'the fresh read carries today\'s date');
+  assert.equal(programText(prog, stored), stored, 'only the day it was read differs, so the file must not change');
+  // a real change keeps the new date: the file changes, and says when
+  const changed = { ...prog, totalCredits: prog.totalCredits + 1 };
+  assert.equal(JSON.parse(programText(changed, stored)).fetched, prog.fetched);
+  assert.equal(programText(prog, ''), JSON.stringify(prog, null, 1) + '\n', 'a new program has no stored copy');
+  assert.equal(programText(prog, stored.replace(/\n/g, '\r\n')), stored, 'a Windows checkout (CRLF) is the same file');
+});
+
+test('a class with a prerequisite sentence read by hand comes back in the stored shape (key order too)', () => {
+  // data/courses.json "CS 3060" on 2026-12-15: byMajor is the last key (the hand readings were put in afterwards)
+  assert.equal(JSON.stringify(BLOCKS['CS 3060']), '{"title":"Operating Systems Theory","credits":3,"prereqText":"CS 2370 , CS 2420 , and University Advanced Standing. If a computer science or software engineering major, also CS 2810 and matriculation to computer science or software engineering. If a computer engineering major, also ECE 2700 and ECE 3730","prereqs":{"and":["CS 2370","CS 2420"]},"prereqNonCourse":true,"prereqWords":["University Advanced Standing","If a computer science or software engineering major","matriculation to computer science or software engineering","If a computer engineering major"],"gate":"admission","gateText":"also CS 2810 and matriculation to computer science or software engineering","byMajor":[{"field":"prereqs","majors":["Computer Science","Software Engineering"],"read":{"and":["CS 2370","CS 2420","CS 2810"]}},{"field":"prereqs","majors":["Computer Engineering"],"read":{"and":["CS 2370","CS 2420","ECE 2700","ECE 3730"]}}]}');
+  // and a class UVU really changed is seen as changed: DCPR 1010L was stored with 2 credits, the page now says 1
+  assert.equal(JSON.stringify(BLOCKS['DCPR 1010L']), '{"title":"Film Production Analysis I Lab","credits":1,"coreqText":"DCPR 1010","coreqs":["DCPR 1010"]}');
+});
+
+test('a file that only carries a new date keeps its stored date; any other difference keeps the new one', () => {
+  const old = JSON.stringify({ generated: '2026-12-14', titles: { A: 'a' } }, null, 1) + '\n';
+  assert.deepEqual(keepDate({ generated: '2026-12-16', titles: { A: 'a' } }, old, 'generated'), { generated: '2026-12-14', titles: { A: 'a' } });
+  assert.equal(keepDate({ generated: '2026-12-16', titles: { A: 'b' } }, old, 'generated').generated, '2026-12-16');
+  assert.equal(keepDate({ generated: '2026-12-16', titles: { A: 'a' }, more: 1 }, old, 'generated').generated, '2026-12-16');
+  assert.equal(keepDate({ generated: '2026-12-16' }, '', 'generated').generated, '2026-12-16', 'no stored copy');
+  assert.equal(keepDate({ generated: '2026-12-16' }, '{ broken', 'generated').generated, '2026-12-16');
+  // the two refresh steps that stamp a date use it
+  assert.match(R('scripts/build-short-titles.mjs'), /keepDate\(/);
+  assert.match(R('scripts/fetch-all.mjs'), /programText\(prog, /);
 });
 
 const snap = (o = {}) => ({
@@ -77,6 +119,7 @@ const snap = (o = {}) => ({
   hashes: Object.fromEntries(Array.from({ length: 413 }, (_, i) => [`p${i}`, 'h'])),
   courses: Object.fromEntries(Array.from({ length: 3900 }, (_, i) => [`C ${1000 + i}`, true])),
   derived: { 'data/courses.json': 'c' },
+  sentences: 2900,
   ...o,
 });
 const edit = (base, fn) => { const s = JSON.parse(JSON.stringify(base)); fn(s); return s; };
@@ -108,6 +151,30 @@ test('a suspicious read changes nothing: programs vanish, a new catalog year, a 
   assert.match(verdict(b, edit(b, (s) => { for (let i = 0; i < 80; i++) s.hashes[`p${i}`] = 'x'; })).reasons[0], /80 of 413 programs changed/);
   assert.match(verdict(b, edit(b, (s) => { for (let i = 0; i < 11; i++) s.courses[`C ${1000 + i}`] = false; })).reasons[0], /11 classes lost their catalog entry/);
   assert.match(verdict(b, edit(b, (s) => { for (let i = 0; i < 200; i++) delete s.courses[`C ${1000 + i}`]; })).reasons[0], /Class entries fell from 3900 to 3700/);
+  // every program changing is still refused once the date is out of the way (run 49708665747 was 413 of 413)
+  assert.match(verdict(b, edit(b, (s) => { for (const id of Object.keys(s.hashes)) s.hashes[id] = 'x'; })).reasons[0], /413 of 413 programs changed/);
+  assert.equal(verdict(b, edit(b, (s) => { for (let i = 0; i < 62; i++) s.hashes[`p${i}`] = 'x'; })).ok, false, '15% of the programs');
+  assert.equal(verdict(b, edit(b, (s) => { for (let i = 0; i < 12; i++) s.hashes[`p${i}`] = 'x'; })).ok, true, 'a dozen is a normal month');
+});
+
+test('a page layout change that empties fields changes nothing', () => {
+  const b = snap();
+  // the classes are all still there, but their prerequisite sentences are gone
+  const v = verdict(b, { ...b, sentences: 2700 });
+  assert.equal(v.ok, false);
+  assert.match(v.reasons[0], /prerequisite or corequisite sentence fell from 2900 to 2700/);
+  assert.equal(verdict(b, { ...b, sentences: 2890 }).ok, true, 'a few sentences dropped by UVU is a normal month');
+  assert.equal(verdict(b, { ...b, sentences: 2950 }).ok, true);
+  // measured on the real class blocks: UVU renaming the block that holds the sentences empties every one of them
+  const count = (page) => Object.values(page).filter((c) => c && (c.prereqText || c.coreqText || c.precoreqText)).length;
+  const moved = fp.parseSubjectPage(FIX('subject-blocks.html').replace(/courseblockextra/g, 'courseblockmore'));
+  assert.equal(Object.keys(moved).length, Object.keys(BLOCKS).length, 'every class still has an entry, so the lost-class checks see nothing');
+  assert.ok(count(BLOCKS) >= 20);
+  assert.equal(count(moved), 0);
+  assert.equal(verdict({ ...b, sentences: count(BLOCKS) }, { ...b, sentences: count(moved) }).ok, false);
+  // and a renamed class block leaves no classes at all
+  assert.deepEqual(fp.parseSubjectPage(FIX('subject-blocks.html').replace(/class="courseblock"/g, 'class="course"')), {});
+  assert.match(R('scripts/refresh-programs.mjs'), /sentences:/, 'the refresh counts the sentences before and after');
 });
 
 test('semester dates stay by hand; the refresh only reminds when they are about to run out', () => {

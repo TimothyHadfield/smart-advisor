@@ -36,6 +36,7 @@ function snapshot() {
     hashes,
     courses: Object.fromEntries(Object.entries(store).map(([k, v]) => [k, !!v])),
     derived: Object.fromEntries(DERIVED.map((f) => [f, hash(f)])),
+    sentences: Object.values(store).filter((c) => c && (c.prereqText || c.coreqText || c.precoreqText)).length,
   };
 }
 const run = (args) => spawnSync(process.execPath, args, { cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit'] }).status === 0;

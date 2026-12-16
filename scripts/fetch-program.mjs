@@ -808,12 +808,14 @@ export function parseCourseXml(xml, self = null) {
   }
   // worded prerequisites, their grade minimum, and an admission / Advanced Standing gate
   if (out.prereqNonCourse) { const w = wordsIn(stripRecommended(out.prereqText)); if (w.length) out.prereqWords = w; }
-  // sentences read by hand (major conditions, any-of lists): scripts/lib/readings.mjs
-  readByHand(self, out);
   const g = gradeIn(out.prereqText);
   if (g) out.prereqMinGrade = g;
   const gate = gateOf(stripRecommended(out.prereqText)) || gateOf(stripRecommended(out.precoreqText));
   if (gate) { out.gate = gate.gate; out.gateText = gate.text; }
+  // sentences read by hand (major conditions, any-of lists): scripts/lib/readings.mjs. Last, as apply-readings.mjs
+  // puts them into stored data: a fresh read then gives the stored entry key for key (the grade and the gate above
+  // come from the sentence's text, which a reading never changes).
+  readByHand(self, out);
   return out;
 }
 
