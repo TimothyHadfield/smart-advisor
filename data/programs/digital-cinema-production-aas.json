@@ -3,7 +3,7 @@
  "name": "Digital Cinema Production, A.A.S.",
  "url": "https://catalog.uvu.edu/engineering-technology/digital-media/digital-cinema-production-aas/",
  "catalogYear": "2026-2027",
- "fetched": "2026-10-18",
+ "fetched": "2026-12-16",
  "totalCredits": 60,
  "requirements": [
   {
@@ -459,11 +459,11 @@
     },
     {
      "code": "DCPR 1010",
-     "credits": 1
+     "credits": 2
     },
     {
      "code": "DCPR 1010L",
-     "credits": 2
+     "credits": 1
     },
     {
      "code": "DCPR 1610",
@@ -518,11 +518,11 @@
     },
     {
      "code": "DCPR 2410",
-     "credits": 3
+     "credits": 2
     },
     {
      "code": "DCPR 2410L",
-     "credits": null
+     "credits": 1
     },
     {
      "code": "THEA 2311",
@@ -550,11 +550,11 @@
     },
     {
      "code": "DCPR 2800",
-     "credits": 3
+     "credits": 2
     },
     {
      "code": "DCPR 2800L",
-     "credits": null
+     "credits": 1
     },
     {
      "label": "APPROVED OPTION/ELECTIVE",
@@ -633,7 +633,7 @@
   },
   "DCPR 1010L": {
    "title": "Film Production Analysis I Lab",
-   "credits": 2,
+   "credits": 1,
    "coreqText": "DCPR 1010",
    "coreqs": [
     "DCPR 1010"
@@ -712,12 +712,35 @@
     "DCPR 2410L"
    ]
   },
+  "DCPR 2410L": {
+   "title": "Cinematography I Lab",
+   "credits": 1,
+   "prereqText": "DCPR 2400 , DCPR 1800",
+   "prereqs": {
+    "and": [
+     "DCPR 2400",
+     "DCPR 1800"
+    ]
+   },
+   "coreqText": "DCPR 2410",
+   "coreqs": [
+    "DCPR 2410"
+   ]
+  },
   "DCPR 2430": {
    "title": "Mixed Reality for Digital Cinema",
    "credits": 2,
    "coreqText": "DCPR 2430L",
    "coreqs": [
     "DCPR 2430L"
+   ]
+  },
+  "DCPR 2430L": {
+   "title": "Mixed Reality for Digital Cinema Lab",
+   "credits": 1,
+   "coreqText": "DCPR 2430",
+   "coreqs": [
+    "DCPR 2430"
    ]
   },
   "DCPR 2500": {
@@ -736,6 +759,16 @@
     "DCPR 2620L"
    ]
   },
+  "DCPR 2620L": {
+   "title": "Visual Effects for Digital Cinema I Lab",
+   "credits": 1,
+   "prereqText": "DCPR 1610",
+   "prereqs": "DCPR 1610",
+   "coreqText": "DCPR 2620",
+   "coreqs": [
+    "DCPR 2620"
+   ]
+  },
   "DCPR 2630": {
    "title": "Output and Color for Digital Cinema I",
    "credits": 2,
@@ -744,6 +777,16 @@
    "coreqText": "DCPR 2630L",
    "coreqs": [
     "DCPR 2630L"
+   ]
+  },
+  "DCPR 2630L": {
+   "title": "Output and Color for Digital Cinema I Lab",
+   "credits": 1,
+   "prereqText": "DCPR 1610",
+   "prereqs": "DCPR 1610",
+   "coreqText": "DCPR 2630",
+   "coreqs": [
+    "DCPR 2630"
    ]
   },
   "DCPR 2800": {
@@ -760,6 +803,22 @@
    "coreqText": "DCPR 2800L",
    "coreqs": [
     "DCPR 2800L"
+   ]
+  },
+  "DCPR 2800L": {
+   "title": "Filmmaking II Lab",
+   "credits": 1,
+   "prereqText": "DCPR 1010 , DCPR 1800 , DCPR 1610",
+   "prereqs": {
+    "and": [
+     "DCPR 1010",
+     "DCPR 1800",
+     "DCPR 1610"
+    ]
+   },
+   "coreqText": "DCPR 2800",
+   "coreqs": [
+    "DCPR 2800"
    ]
   },
   "DGM 1110": {
@@ -1058,12 +1117,5 @@
    "title": "Scriptwriting for the Screen",
    "credits": 3
   }
- },
- "missingCourses": [
-  "DCPR 2410L",
-  "DCPR 2430L",
-  "DCPR 2620L",
-  "DCPR 2630L",
-  "DCPR 2800L"
- ]
+ }
 }

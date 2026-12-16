@@ -3,7 +3,7 @@
  "name": "Digital Cinema Production, Undergraduate Certificate",
  "url": "https://catalog.uvu.edu/engineering-technology/digital-media/digital-cinema-undergraduate-certificate/",
  "catalogYear": "2026-2027",
- "fetched": "2026-10-18",
+ "fetched": "2026-12-16",
  "totalCredits": 18,
  "requirements": [
   {
@@ -101,11 +101,11 @@
     },
     {
      "code": "DCPR 1010",
-     "credits": 1
+     "credits": 2
     },
     {
      "code": "DCPR 1010L",
-     "credits": 2
+     "credits": 1
     },
     {
      "code": "DCPR 1800",
@@ -122,11 +122,11 @@
    "items": [
     {
      "code": "DCPR 2410",
-     "credits": 3
+     "credits": 2
     },
     {
      "code": "DCPR 2410L",
-     "credits": null
+     "credits": 1
     },
     {
      "code": "DCPR 2400",
@@ -150,7 +150,7 @@
   },
   "DCPR 1010L": {
    "title": "Film Production Analysis I Lab",
-   "credits": 2,
+   "credits": 1,
    "coreqText": "DCPR 1010",
    "coreqs": [
     "DCPR 1010"
@@ -206,9 +206,21 @@
    "coreqs": [
     "DCPR 2410L"
    ]
+  },
+  "DCPR 2410L": {
+   "title": "Cinematography I Lab",
+   "credits": 1,
+   "prereqText": "DCPR 2400 , DCPR 1800",
+   "prereqs": {
+    "and": [
+     "DCPR 2400",
+     "DCPR 1800"
+    ]
+   },
+   "coreqText": "DCPR 2410",
+   "coreqs": [
+    "DCPR 2410"
+   ]
   }
- },
- "missingCourses": [
-  "DCPR 2410L"
- ]
+ }
 }

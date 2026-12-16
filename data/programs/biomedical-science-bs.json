@@ -3,7 +3,7 @@
  "name": "Biomedical Science, B.S.",
  "url": "https://catalog.uvu.edu/science/biology/biomedical-science-bs/",
  "catalogYear": "2026-2027",
- "fetched": "2026-10-18",
+ "fetched": "2026-12-16",
  "totalCredits": 120,
  "requirements": [
   {
@@ -1182,6 +1182,23 @@
    "preco": [
     "CHEM 2320"
    ],
+   "prereqWords": [
+    "University Advanced Standing"
+   ],
+   "gate": "advanced-standing",
+   "gateText": "University Advanced Standing"
+  },
+  "BIOL 3620": {
+   "title": "Biological Chemistry II",
+   "credits": 3,
+   "prereqText": "( CHEM 3600 or BIOL 3600 ) and University Advanced Standing",
+   "prereqs": {
+    "or": [
+     "CHEM 3600",
+     "BIOL 3600"
+    ]
+   },
+   "prereqNonCourse": true,
    "prereqWords": [
     "University Advanced Standing"
    ],
@@ -2678,25 +2695,6 @@
    "prereqMinGrade": "C-",
    "gate": "advanced-standing",
    "gateText": "University Advanced Standing"
-  },
-  "BIOL 3620": {
-   "title": "Biological Chemistry II",
-   "credits": 3,
-   "prereqText": "( CHEM 3600 or BIOL 3600 ) and University Advanced Standing",
-   "prereqs": {
-    "or": [
-     "CHEM 3600",
-     "BIOL 3600"
-    ]
-   },
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing",
-   "code": "BIOL 3620",
-   "crossListed": "CHEM 3620"
   }
  },
  "admissionInfo": {

@@ -3,7 +3,7 @@
  "name": "Writing for Entertainment Media, Minor",
  "url": "https://catalog.uvu.edu/engineering-technology/digital-media/writing-entertainment-media-minor/",
  "catalogYear": "2026-2027",
- "fetched": "2026-10-18",
+ "fetched": "2026-12-16",
  "totalCredits": 24,
  "requirements": [
   {
@@ -117,11 +117,11 @@
    "items": [
     {
      "code": "DCPR 1010",
-     "credits": 1
+     "credits": 2
     },
     {
      "code": "DCPR 1010L",
-     "credits": 2
+     "credits": 1
     }
    ]
   },
@@ -199,7 +199,7 @@
   },
   "DCPR 1010L": {
    "title": "Film Production Analysis I Lab",
-   "credits": 2,
+   "credits": 1,
    "coreqText": "DCPR 1010",
    "coreqs": [
     "DCPR 1010"
@@ -261,6 +261,22 @@
    "coreqText": "DCPR 2800L",
    "coreqs": [
     "DCPR 2800L"
+   ]
+  },
+  "DCPR 2800L": {
+   "title": "Filmmaking II Lab",
+   "credits": 1,
+   "prereqText": "DCPR 1010 , DCPR 1800 , DCPR 1610",
+   "prereqs": {
+    "and": [
+     "DCPR 1010",
+     "DCPR 1800",
+     "DCPR 1610"
+    ]
+   },
+   "coreqText": "DCPR 2800",
+   "coreqs": [
+    "DCPR 2800"
    ]
   },
   "DCPR 3210": {
@@ -357,9 +373,6 @@
    "credits": 3
   }
  },
- "missingCourses": [
-  "DCPR 2800L"
- ],
  "admissionInfo": {
   "text": "Matriculation Requirements Admission to any Bachelor Program at UVU Cinema Portfolio Review acceptance OR Writing for Entertainment Minor acceptance and University Advanced Standing",
   "before": [],
