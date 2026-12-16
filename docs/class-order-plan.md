@@ -185,8 +185,8 @@ ASL 2020G: all equal to the site's data. The Pre-Engineering AS page's map was r
 | 2025-26 operations management certificate | 4 semesters (3 / 6 / 6 / 6) | the same, row for row | equals UVU's map: the math pick first, MGMT 2240 / 2340 ("MATH 1050, 1055 or 1090 ... or placement") after |
 | spanish-english translation certificate (both years) | 3 semesters: pick / SPAN 4110 + LANG 4500 / SPAN 4120 | 3 semesters with a gap: Fall, Spring, the next Spring | forced from a Fall start: SPAN 4110 needs SPAN 3050 or 3030 + 3040, SPAN 4120 needs SPAN 4110 and ran in Spring only (3 of 3 sampled terms) |
 | GIS certificate | 2 semesters, SURV 2100 or GEOG 4100 in 2 | 3 | from the three "Needed first" classes the plan adds (MAT 1010, EGDT 1400, EGDT 1600): they fill semester 1, the elective box (EGDT 1040, which SURV 2100 needs) lands in 2, SURV 2100 runs in Spring only and GEOG 4100 in Fall only. UVU's map ignores SURV 2100's own prerequisites. Goes away with Tim's call on "Needed first" |
-| english creative writing BA / BS (both years) | 8 semesters: ENGL 4420/4440/4450 in 7, ENGL 4490 in 8 | 9, ENGL 4490 alone in the 9th | **planner too strict, NOT fixed**: the "Choose 3" and "Choose 1" lists are placed in semesters 7 and 8 behind free electives, though UVU's map has them from semester 4. The capstone's wait is right; the lists should come earlier |
-| forensic science AS (both years) | 4 semesters, 61 credits: **MATH 1080** in 2, CHEM 1210 in 3, PHYS 2010 in 4 | 5 semesters, 63 credits: MATH 1050 + MATH 1060 named | **NOT fixed**: PHYS 2010's prerequisite names MATH 1050, so the plan picks the "MATH 1050 & MATH 1060" option; UVU's map takes MATH 1080 (Pre-calculus, 5 credits) for the same line. The plan should follow the option UVU's map names |
+| english creative writing BA / BS (both years) | 8 semesters: ENGL 4420/4440/4450 in 7, ENGL 4490 in 8 | was 9, ENGL 4490 alone in the 9th | **planner too strict, fixed in the third pass (below)**: 8 semesters again |
+| forensic science AS (both years) | 4 semesters, 61 credits: **MATH 1080** in 2, CHEM 1210 in 3, PHYS 2010 in 4 | was 5 semesters, 63 credits: MATH 1050 + MATH 1060 named | **fixed in the third pass (below)**: MATH 1080 named, 4 semesters, 61 credits |
 
 Fixes (js/planner.js, general rules, each with a test seen failing first):
 - **A class UVU's map starts in semester 1, whose prerequisite sentence allows a placement score
@@ -219,6 +219,51 @@ No engineering plan breaks a prerequisite (0 clear findings in all 16). Every di
 - Engineering Design Technology AAS 5 vs 4 (UVU's map has an 18), AS 4 vs 4; Mechatronics AAS (both) 5 vs 4
   (MATH 1050 is in our semester 2, UVU's 1; cause not traced); the three pre-engineering APE emphases 5 vs 5.
 - Pre-Engineering AS: 4 vs 4 after the fix; MATH 1220 is in our semester 3, UVU's 4 (earlier, allowed).
+
+## Third pass (2026-12-15, branch order3): the six plans left too long, and Mechatronics AAS
+
+Read live 12-15 (browser user-agent, 1 request / 1.5 s): the program pages of English Creative Writing BA,
+Forensic Science AS and Mechatronics AAS (their semester maps equal the stored `gradPlan`), and
+`catalog.uvu.edu/search/?P=<class>` for the classes below (all equal to the site's data).
+
+| class | catalog says (12-15) |
+|---|---|
+| ENGL 4490 | Prerequisite(s): ( ENGL 4420, or ENGL 4440, or ENGL 4450 ) and ENGL 3090, each with a C- or better. Senior Status. University Advanced Standing |
+| ENGL 4420 | Prerequisite(s): ENGL 3420 and University Advanced Standing |
+| ENGL 3420 | Prerequisite(s): ENGL 2250 or ENGL 2250H with a C- or higher, and University Advanced Standing |
+| PHYS 2010 | Prerequisite(s): **MATH 1050 or higher**. Corequisite(s): PHYS 2015 |
+| MATH 1080 | 5 credits. "Is an accelerated version of MATH 1050 and MATH 1060." Prerequisite(s): MAT 1010 or MAT 1015 with a B or better, or placement |
+| CHEM 1210 | Prerequisite(s): MATH 1080, MATH 1050, MATH 1055 or any higher MATH course ... or appropriate placement scores |
+| MECH 2700 | Prerequisite(s): MECH 1300, MECH 1305. Corequisite(s): MECH 2705 |
+| AET 1050 | Prerequisite(s): MAT 1010 or Departmental Approval |
+
+| plan | UVU's map | before | after | verdict |
+|---|---|---|---|---|
+| english creative writing BA / BS (both years, 4 plans) | 8 semesters | 9 | **8** | fixed (rule 1). The capstone ENGL 4490 waited for the "Choose 1" list (ENGL 4420 / 4440 / 4450), and every class of that list waits for the "Choose 3" list (ENGL 3420 / 3440 / 3450); nothing told the first list to come early, so it sat behind every free elective. No stated prerequisite is bent: ENGL 2250 -> first list -> second list -> ENGL 4490, ENGL 3090 before ENGL 4490 |
+| forensic science AS (both years) | 4 semesters, 61 credits | 5, 63 credits | **4, 61 credits** | fixed (rule 2). Semester 2 MATH 1080, 3 CHEM 1210 + PHYS 2010, 4 CHEM 1220 (UVU's map has PHYS 2010 in 4: earlier is allowed) |
+| mechatronics AAS, Mechatronics emphasis | 4 semesters (15 / 15 / 16 / 14), MATH 1050 in semester 1 | 5, graduating a year later (Spring 2030) | unchanged | **traced, not fixed: math placement (Tim's call)**. The "Needed first" MAT 1010 box (MATH 1050: "MAT 1010 or MAT 1015 ... or appropriate math placement score") adds 4 credits, 64 in all; semester 1 cannot reach 16, so MECH 2700 + MECH 2705 (Spring only, 3 of 3 sampled terms) miss the fourth semester and wait a year. Measured: with MAT 1010 marked done the plan is UVU's map exactly (4 semesters, 15 / 15 / 16 / 14); with a 17-credit limit also 4 |
+| mechatronics AAS, Automation and Electrical emphasis | 4 semesters, AET 1050 in semester 1, EGDT 1200 in 4 | 5 (EGDT 1200 alone in the fifth) | unchanged | **traced, not fixed: the same "Needed first" MAT 1010 box** (AET 1050: "MAT 1010 or Departmental Approval"; no placement route is written). 64 credits do not fit four 16-credit semesters here (reasoned from the class sizes: the first two semesters reach 15 each). A second cause would remain without the box (measured: MAT 1010 done is still 5): EGDT 1200 ran in Fall only (3 of 3 sampled terms) while UVU's map has it in semester 4, a Spring for a Fall start, and the plan keeps EGDT 1071 (its prerequisite) at the map's semester 3 |
+
+Fixes (js/planner.js, general rules, each with a test seen failing on the code before):
+1. **A list waits too.** When no class of a pick list can start until another pick list of the program is in,
+   that other list's first piece is planned a semester before this one's (until now only a class with a row of
+   its own pulled a list forward). Changes 4 of 866 plans (the English ones), all a semester sooner.
+   Tried first and dropped: giving every unlabelled list the semesters of UVU's map rows that name its classes.
+   It fixed English too, but changed 150 plans and made 8 graduate later (Construction Management BS, Dance BS,
+   Musical Theatre BFA ...).
+2. **"X or higher" follows UVU's map.** When a required class's prerequisite sentence says "X or higher", X is
+   only one option of a pick list, and UVU's map names another option of that list instead (a higher-numbered
+   class of the same subject, in a semester before every class that needs X), the plan names UVU's option and it
+   counts as X for the classes after it (`mapOption`, `standIn`). The row shows only the class itself. Changes
+   2 of 866 plans (Forensic Science AS), both a semester sooner and 2 credits shorter.
+   The checker reads the same sentence the same way (`higher` in `tests/lib/order.mjs`: a higher class of the
+   same subject named in time meets "X or higher"); that alone moved two soft counts on unchanged plans:
+   other-half-needed-first 33 / 47 -> 19 / 22, outside-not-planned 256 / 340 -> 255 / 338.
+
+Checker after the third pass (866 default plans, against the code before it): **6 changed, 6 graduate sooner,
+0 later**, clear findings 0, 0 semesters over the credit limit, 2 plans with warnings and 2 with corequisites
+apart (both as before). Against the code before the first pass: **7 plans still graduate later**, each forced
+or equal to UVU's map (table of the second pass). Full suite on the merged tree: see chat.md.
 
 ## What does not change (Tim's calls, listed in the report)
 

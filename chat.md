@@ -196,6 +196,13 @@ _One entry per session, newest at the bottom, capped at 60 KB. Older entries are
 - **Built:** two general rules in `js/planner.js` (a semester-1 class of UVU's map with a placement route does not wait for a pick list; an uncovered Gen Ed option is named first), checker kind `uvu-first-semester`, tests seen failing first. 6 plans changed, none later; clear findings 8 -> 0.
 - **Open (Tim):** math placement for engineering plans (progress.md NOT verified).
 
+## 2026-12-15 · Class order, third pass (builder `order3`)
+- **Asked (manager):** the six plans left too long (English Creative Writing BA/BS 9 vs UVU's 8, Forensic Science AS 5 vs 4, both years) and Mechatronics AAS's untraced extra semester; general rules, not program patches; engineering math placement stays as is.
+- **Built (`js/planner.js`):** (1) a pick list waits too: when no class of a list can start until another list is in, that list's first piece is planned a semester ahead (English: 8 semesters). (2) "X or higher" follows UVU's map: X only an option of a pick list and the map naming a higher class of the same subject from that list → the plan names UVU's option (Forensic: MATH 1080, 4 semesters, 61 credits). Checker reads "X or higher" the same way.
+- **Traced, not fixed:** both Mechatronics AAS run 5 vs 4 from the "Needed first" MAT 1010 box (measured: with MAT 1010 done the Mechatronics emphasis equals UVU's map); the Automation emphasis also has EGDT 1200 in Fall only against UVU's Spring. Same question as engineering math placement (Tim's).
+- **Dropped:** placing every unlabelled list by UVU's map rows (150 plans changed, 8 later).
+- **Verified:** new tests failed on the old code (6 of 6), pass now; checker 866 plans: 6 changed, 6 sooner, 0 later, clear findings 0, 0 over the limit, warnings 2 = before; against the code before the first pass 7 later (all forced or UVU's own map). Full suite on the merged tree: 3,718 tests, 3,717 pass, 0 fail, 1 skip. Catalog pages read live 12-15 (table in `docs/class-order-plan.md`).
+
 ## 2026-12-15 · Trust slice (builder `trust`, manager's wave)
 - **Asked (manager, from Tim's go to work on Smart Advisor):** before other students see the site: a mistake report that needs no GitHub, a privacy page with a working delete path, an automatic program refresh that can't break the site.
 - **Built:** Report a mistake sheet → Firestore `reports` (no name; rule: create only, capped; owner reads at `reports.html`); `privacy.html` + "Delete what's saved on this device"; sign-out and Delete account now also remove the stored audit file (they left it before); monthly `refresh-programs.yml`.
