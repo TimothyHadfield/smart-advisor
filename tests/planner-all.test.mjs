@@ -24,7 +24,6 @@ const ALLOW = {
   'applied-artificial-intelligence-ms': 'CS 6470 runs in Fall only; TECH 6750 (Spring) comes first in the cohort',
   'education-applied-behavioral-analysis-med': 'EDAB cohort classes run in fixed semesters (6030/6100 Fall, 6040/6050 Spring, 6070/6220 Fall)',
   'school-counseling-med': 'EDCO classes run in fixed semesters (6080/6100/6050/6060 Fall, 6030/6070/6710 Spring)',
-  'dance-ballet-emphasis-bfa': 'DANC 3630 (Fall) -> 4350 (Fall only) -> 4360 (Spring only), then the DANC 3270R coreq block',
   // seasons as a rule (2026-10-22): Summer-only classes get their Summer, chains wait for their season
   'marketing-graduate-certificate': 'MKTG 6600 -> 6620 -> 6640 (Summer only) -> 6660: a four-course chain, one per term',
   'marriage-family-therapy-ma': 'MFT 6220/6500, 6400 run in Summer only; MFT 6900R-6940R practicum one per term',

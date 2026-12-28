@@ -340,6 +340,13 @@ visitor in late fall gets a Spring start. It now runs both starts (1,732 plans) 
    needs, and its prerequisites. An option that needs a class from outside the plan doesn't count while another
    option needs only the plan's own classes. (Electrical Engineering minor: the 9 elective credits came first.)
 
+4. **Dance Ballet BFA: 12 -> 8 semesters from Fall (UVU's map: 8), 11 -> 9 from Spring, no warning.** Two causes.
+   DANC 4250R's corequisites, "( 4270R or 3270R ) and ( 3210R or 4210R or ... )", were read as all seven, so every
+   third-year class waited for the others; `coreqExpr` now reads such sentences ("one of each"). And the Apply step
+   waited for all four semesters of DANC 2210R; a class taken every semester now counts only as often as UVU's map
+   has it before the first gated class. Spring is 9 because DANC 4350 (Fall only) and 4360 (Spring only) end the chain.
+   No other plan changed.
+
 Left as designed: minors, certificates and graduate programs still assume Advanced Standing (STANDING_RULE), so
 their upper-division lists may be in the first semester (37 of the review's 39 programs, Psychology minor included).
 

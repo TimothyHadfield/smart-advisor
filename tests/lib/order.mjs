@@ -49,7 +49,7 @@ export const CLEAR = ['order-class', 'order-box', 'coreq-later', 'list-gated', '
 // The catalog's corequisite sentence as an expression: "( A and B ) or ( C and D or E )", "A or B", "A, B".
 // ("and" binds tighter than "or"; classes side by side are all needed.) A sentence that doesn't name exactly
 // the listed classes falls back to: all of them.
-function coreqExpr(text, list) {
+export function coreqExpr(text, list) {
   const tok = String(text).match(/\(|\)|\band\b|\bor\b|[A-Z]{2,5} \d{4}[A-Z]{0,2}/gi) || [];
   let i = 0;
   const factor = () => {

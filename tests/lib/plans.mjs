@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { buildModel, evalReq, haveSet } from '../../js/planner.js';
 import { forCatalogYear } from '../../js/curprereqs.js';
+import { coreqExpr } from './order.mjs';
 
 const ROOT = fileURLToPath(new URL('../../data/', import.meta.url));
 const DIRS = ['programs', '2025-2026/programs'];
@@ -74,10 +75,9 @@ export function checkPlan(model, plan, cap = CAP, taken = new Set()) {
         if (!evalReq(pc, now, inProgram)) out.push(`${code} in ${s.term} before its prereq-or-coreqs ${JSON.stringify(pc)}`);
         // (coreqs that never run in the same season, SPAN 4100 Spring / LANG 4200 Fall, are taken in their own seasons)
         const cq = (c.coreqs || []).filter((k) => !own.includes(k) && inProgram(k) && shareSeason(code, k));
-        // "A or B" coreqs (catalog text with "or", no "and"/brackets): one of them is enough
-        const anyOne = cq.length > 1 && /\bor\b/i.test(c.coreqText || '') && !/\band\b|[()]/i.test(c.coreqText || '');
-        const ok = repeatTake ? (k) => now.has(k) : (k) => here.has(k);
-        if (anyOne ? !cq.some(ok) : cq.some((k) => !ok(k))) out.push(`${code} coreqs ${cq.join(anyOne ? ' or ' : ', ')} not in the same term`);
+        // (the catalog's sentence decides: "A or B" = one of them, "( A or B ) and ( C or D )" = one of each)
+        const e = stripCodes(coreqExpr(c.coreqText || '', c.coreqs || []), own);
+        if (cq.length && !evalReq(e, repeatTake ? now : here, (k) => cq.includes(k))) out.push(`${code} coreqs ${c.coreqText || cq.join(', ')} not in the same term`);
       }
     }
     for (const it of s.items) finishes(it).forEach((c) => done.add(c));

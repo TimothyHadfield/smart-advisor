@@ -90,6 +90,28 @@ test('the admission grade is read class by class', () => {
   assert.ok(at(plan, 'CS 1400') >= 0, 'CS 1400 at C is taken again');
 });
 
+// ---------- Ballet ----------
+// DANC 4250R's corequisites are "( 4270R or 3270R ) and ( 3210R or 4210R or ... )": one of each, not all seven
+// (each third-year class waited for the other: 12 semesters and a warning). UVU's map: 8 semesters.
+test('Dance Ballet BFA: no class without its prerequisites, 8 semesters from Fall as in UVU’s map', () => {
+  for (const yr of ['current', '2025-2026']) for (const start of STARTS) {
+    const m = file('dance-ballet-emphasis-bfa', yr).model(), plan = app.plan(m, { start });
+    assert.deepEqual(plan.warnings, [], `${yr} ${start.season}`);
+    assert.deepEqual(plan.apart, []);
+    assert.ok(plan.semesters.length <= 9, `${yr} ${start.season}: ${plan.semesters.length}`);
+    if (yr === 'current' && start.season === 'Fall') assert.equal(plan.semesters.length, 8);
+  }
+});
+test('corequisite sentences: "one of each", "A or B", "( A and B ) or C", "A, B"', () => {
+  const c = (coreqText, coreqs) => P.coreqsOf(['X 1000'], ['X 1000'], { 'X 1000': { coreqText, coreqs } });
+  assert.deepEqual(c('( A 1000 or B 1000 ) and ( C 1000 or D 1000 )', ['A 1000', 'B 1000', 'C 1000', 'D 1000']), { all: [], any: { and: [{ or: ['A 1000', 'B 1000'] }, { or: ['C 1000', 'D 1000'] }] } });
+  assert.deepEqual(c('A 1000 or B 1000', ['A 1000', 'B 1000']), { all: [], any: { or: ['A 1000', 'B 1000'] } });
+  assert.deepEqual(c('( A 1000 and B 1000 ) or C 1000', ['A 1000', 'B 1000', 'C 1000']), { all: [], any: { or: [{ and: ['A 1000', 'B 1000'] }, 'C 1000'] } });
+  assert.deepEqual(c('A 1000 , B 1000', ['A 1000', 'B 1000']), { all: ['A 1000', 'B 1000'], any: null });
+  // a sentence that names something else: all of them, as before
+  assert.deepEqual(c('A 1000 or Z 1000', ['A 1000', 'B 1000']), { all: ['A 1000', 'B 1000'], any: null });
+});
+
 // ---------- pick lists ----------
 test('a pick list waits for the admission or Advanced Standing that all its classes need', () => {
   for (const start of STARTS) {

@@ -431,7 +431,33 @@ function repeatsOf(r, code, credits, courses) {
   return 1;
 }
 // Coreqs of some courses for the semester plan: all: taken together; any: one of them taken with it.
-// The catalog's "SW 4800 or SW 4850" (no "and", no brackets) is a list where one is enough.
+// The catalog's "SW 4800 or SW 4850" is a list where one is enough; "( DANC 4270R or DANC 3270R ) and ( DANC 3210R
+// or ... )" is one of each (read as "all of them", Ballet's third-year classes each waited for the other).
+// The sentence as an expression ("and" binds tighter than "or"), or null when it doesn't name just these classes.
+function coreqExpr(text, list) {
+  const tok = String(text).match(/\(|\)|\band\/or\b|\band\b|\bor\b|\b[A-Z]{1,5} \d{4}[A-Z]{0,2}/gi) || [];
+  let i = 0;
+  const isOr = (t) => /^(?:and\/)?or$/i.test(t || '');
+  const join = (k, l) => (l.length > 1 ? { [k]: l } : l[0] ?? null);
+  const term = () => {
+    const l = [];
+    for (; i < tok.length && tok[i] !== ')' && !isOr(tok[i]);) {
+      const t = tok[i++];
+      if (/^and$/i.test(t)) continue;
+      const x = t === '(' ? expr() : t;
+      if (t === '(' && tok[i] === ')') i++;
+      if (x) l.push(x);
+    }
+    return join('and', l);
+  };
+  function expr() {
+    const l = [term()];
+    while (isOr(tok[i])) { i++; l.push(term()); }
+    return join('or', l.filter(Boolean));
+  }
+  const e = expr(), got = codesOf(e);
+  return i >= tok.length && list.every((c) => got.includes(c)) && got.every((c) => list.includes(c)) ? e : null;
+}
 export function coreqsOf(list, own, courses) {
   const all = [];
   const any = [];
@@ -439,9 +465,10 @@ export function coreqsOf(list, own, courses) {
     const c = courses[x] || {};
     const cq = (c.coreqs || []).filter((k) => !own.includes(k));
     if (!cq.length) continue;
-    const t = String(c.coreqText || '');
-    if (cq.length > 1 && /\bor\b/i.test(t) && !/\band\b|[()]/i.test(t)) any.push({ or: cq });
-    else all.push(...cq.filter((k) => !all.includes(k)));
+    const e = cq.length > 1 && /\bor\b/i.test(c.coreqText || '') ? stripCodes(coreqExpr(c.coreqText, c.coreqs), own) : null;
+    const parts = !e ? cq : e.and || [e];
+    any.push(...parts.filter((x) => typeof x !== 'string'));
+    all.push(...parts.filter((x) => typeof x === 'string' && !all.includes(x)));
   }
   return { all, any: andAll(any) };
 }
@@ -1272,7 +1299,9 @@ function planOnce(model, completed, opts) {
     const sem = { term: termLabel(term), items: [], credits: 0 };
     const leftUnits = new Set(todo.map((x) => x.unit.id));
     // Apply milestone: open once every "before you apply" requirement is finished in an earlier term
-    const open = gate.open || [...gate.applyUnits].every((id) => !leftUnits.has(id));
+    // (a class taken every semester, Ballet's DANC 2210R four times: only the takes that come before the program's
+    // first gated class in UVU's map, one a semester)
+    const open = gate.open || !todo.some((x) => gate.applyUnits.has(x.unit.id) && !(x.repeat > 1 && x.unit.planSem + Number(/#r(\d+)$/.exec(x.id)?.[1] || 1) - 1 >= gate.firstGate));
     if (open && admission && admission.at == null) admission.at = semesters.length;
     const hasStanding = standing.ok(before, leftUnits, semesters);
     if (hasStanding && standingOut && standingOut.at == null) standingOut.at = semesters.length;
@@ -1648,6 +1677,7 @@ function gateSetup(model, todo, completed, opts) {
   else if (firstGate < 99) set = units.filter((u) => (u.kind === 'course' || u.kind === 'choice') && u.planSem < firstGate && lower(u));
   else set = units.filter((u) => u.kind === 'course' && lower(u));
   void gatedUnits;
+  if (!out.listed && firstGate < 99) out.firstGate = firstGate;
   for (const u of set) if (!blocked.has(u.id) && !unitDone(u, completed)) out.applyUnits.add(u.id);
   return out;
 }
