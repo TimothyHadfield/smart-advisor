@@ -1,4 +1,4 @@
-import { buildModel, makePlan, moveOptions, flowNodes, flowEdges, unitDone, optionDone, earliestStart, planStart, nextTerm, termLabel, tapCheck, cascadeUntake, currentTerm, termIndex } from './planner.js';
+import { buildModel, makePlan, moveOptions, flowNodes, flowEdges, unitDone, optionDone, earliestStart, planStart, nextTerm, termLabel, tapCheck, cascadeUntake, currentTerm, termIndex, needsEarlierMath } from './planner.js';
 import { edgeRoles, hintText, placeHint } from './hover.js';
 import { genEdList, filterList, pickedOf, withPick, pickKeysOf } from './gened.js';
 import { flowChart, foldLabs } from './layout.js';
@@ -14,6 +14,7 @@ import * as P from './planner.js'; // optional planner extras (planPhases, requi
 import { registration, earnedCredits, weeklyEvents, buildICS } from './calendar.js';
 import { initMine } from './mineui.js';
 import { initStart } from './startui.js';
+import { normIntro } from './start.js';
 import { saveAudit, loadAudit, clearAudit, auditURL } from './auditfile.js';
 // every outside fact links to its source (Tim, 2026-10-22): build each link with sourceLink(), never by hand
 import { sourceLink, linkHTML, sourceLine, programSources, checked, CATALOG } from './sources.js';
@@ -125,7 +126,9 @@ const loadCredit = () => (creditLoad ??= getJSON(`${DATA}/outside-credit.json`).
 function creditNow(entries = creditList()) {
   if (!entries.length || !creditData || !model) return null;
   const aas = /-aas$/.test(major() || ''), lists = new Map(model.units.filter((u) => u.kind === 'placeholder').map((u) => [u, genEdList(u, gened, { aas, courses: {} })]));
-  return evaluate({ entries, data: creditData, real: actualSet(), inProgram, boxes: [...lists.keys()].filter((u) => lists.get(u)),
+  // (a score for math beneath the first math class brings that math back into the plan: it counts there)
+  const counts = (c) => inProgram(c) || !!model.mathStart?.under.includes(c);
+  return evaluate({ entries, data: creditData, real: actualSet(), inProgram: counts, boxes: [...lists.keys()].filter((u) => lists.get(u)),
     boxOk: (u, code) => !aas || lists.get(u).groups.some((g) => g.courses.some((c) => c.code === code || (c.alts || []).includes(code))), cap: limitsFor(entry(major()))?.cap ?? null, gi: giUnits(model, limitsFor(entry(major()))) });
 }
 // the student's real classes: actual + outside credit (the same as actual without any)
@@ -337,7 +340,31 @@ async function buildFor(ids, year) {
   if (current) parts = parts.map((p) => (isOld(p.year) ? { ...p, program: programWithCurrentPrereqs(p.program, current) } : p));
   const combined = combinePrograms(parts);
   const extraCourses = anyOld ? forCatalogYear(combined, { current, currentPC, yearPC }).extraCourses : currentPC;
-  return { parts, model: buildModel(combined, { extraCourses, gened: ge, seasons }) };
+  // the math before the program's first math class: left out unless this student needs it (wantsMath)
+  const make = (mathPlacement) => buildModel(combined, { extraCourses, gened: ge, seasons, mathPlacement });
+  const m = make(true);
+  return { parts, make, model: wantsMath(m) ? make(false) : m };
+}
+// Tim, 2026-12-27: plans assume the student starts in the program's first math class (js/planner.js firstMath).
+// Not when they said they need the earlier math (settings.intro.math), or when their classes, a moved class or a
+// locked semester show a lower math class.
+const mathTaken = () => [...realSet(), ...Object.keys(movesNow()), ...Object.values(locksNow()).flat()];
+const wantsMath = (m, saved = normIntro(state.settings.intro).math) => needsEarlierMath(m?.mathStart, mathTaken(), saved);
+const mathStale = () => !!model?.mathStart?.skips && wantsMath(model) === model.mathStart.assumed;
+function setMath(start) {
+  const { math, ...rest } = normIntro(state.settings.intro);
+  // (the answer the site would give by itself isn't saved, so a later audit can still change it)
+  state.settings.intro = wantsMath(model, null) === !start ? rest : { ...rest, math: { code: model.mathStart.into, start } };
+  save();
+  loadPlan();
+}
+// the line under the plan's summary: which math it starts from, and the way to change that
+function mathLine(completed) {
+  const ms = model.mathStart;
+  if (!ms?.skips || (model.byCode[ms.into]?.codes || [ms.into]).some((c) => completed.has(c))) return '';
+  if (ms.assumed) return `<p class="src" id="mathLine">Assumes you start in ${esc(ms.into)}. <button type="button" class="lnk" data-math="0">I need earlier math</button></p>`;
+  if (!model.units.some((u) => u.placement && !unitDone(u, completed))) return '';
+  return `<p class="src" id="mathLine">Includes the math before ${esc(ms.into)}. <button type="button" class="lnk" data-math="1">I start in ${esc(ms.into)}</button></p>`;
 }
 // change the chosen programs / catalog year; a new major brings the classes taken (not its Gen Ed boxes)
 function setPlan(ids, year) {
@@ -381,6 +408,7 @@ async function loadPlan() {
   fillProfile();
   syncURL();
   model = built.model;
+  if (mathStale()) model = built.make(!model.mathStart.assumed); // (outside credit is only known once there is a model)
   // labs are folded into their lecture's box (ECE 2250 + 2255 = one box); the planner still has both
   const folded = foldLabs(flowNodes(model), flowEdges(model));
   edges = folded.edges;
@@ -397,7 +425,7 @@ async function loadPlan() {
   graph = chartFor(0);
   buildBoxes();
   layout();
-  refresh();
+  refresh(true);
 }
 
 // no program chosen yet (a first visit, or after signing out): an empty chart and a "Pick your program" button
@@ -869,8 +897,10 @@ function blocked(el, missing) {
 }
 
 // ---------- refresh states + plan ----------
-function refresh() {
+function refresh(fresh = false) {
   if (!model) return;
+  // a class just added, an import or a sync changed where the student's math starts: draw the chart again with it
+  if (fresh !== true && mathStale()) { loadPlan(); return; }
   const completed = doneSet();
   const own = !sandbox(); // the student's own info (in progress, grades, audit dates): not in Hypothetical
   const grades = viewGrades();
@@ -1105,6 +1135,7 @@ function wireMove() {
   $('sems').addEventListener('click', (e) => { const b = e.target.closest('button[data-heavy]'); if (b) openLoad(b.dataset.heavy); });
   $('moveDlg').addEventListener('click', (e) => { if (e.target === $('moveDlg')) $('moveDlg').close(); });
   $('clsFacts').addEventListener('click', (e) => { const b = e.target.closest('button[data-move]'); if (b) openMove(b.dataset.move); });
+  $('sum').addEventListener('click', (e) => { const b = e.target.closest('button[data-math]'); if (b) setMath(b.dataset.math === '1'); });
   $('sum').addEventListener('click', (e) => { if (e.target.closest('#movesReset')) toast('Moves undone', setMoves({})); });
   $('sems').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-lock]');
@@ -1134,7 +1165,7 @@ async function openMinors() {
   if (gen !== minGen) return;
   if (!d) { $('minList').innerHTML = '<li class="none">Couldn’t load the minors</li>'; return; }
   const grades = viewGrades();
-  minRows = closeMinors(d.minors, countedClasses(doneSet(), lastPlan), { programs: state.plan.programs, names: progParts.map((p) => p.program.name), gradeOk: (c, min) => gradeMeets(grades[c], min) });
+  minRows = closeMinors(d.minors, countedClasses(doneSet(), lastPlan), { programs: state.plan.programs, names: progParts.map((p) => p.program.name), gradeOk: (c, min) => gradeMeets(grades[c], min), placed: mathPlaced });
   minRows.date = d.fetched;
   drawMinors();
 }
@@ -1144,6 +1175,13 @@ function drawMinHead(name) {
   $('minFx').textContent = '';
   $('minSrc').innerHTML = '';
 }
+// a minor's "needed first" math the student's placement covers: beneath the major's first math class, or (no math in
+// the major) beneath the minor's own
+const mathPlaced = (u) => {
+  const ms = model.mathStart;
+  if (ms) return ms.assumed && u.codes.some((c) => ms.under.includes(c));
+  return !!u.placement && !needsEarlierMath({ into: u.placement, under: u.codes }, mathTaken(), normIntro(state.settings.intro).math);
+};
 const minTitle = (m) => m.name.replace(/,?\s*Minor$/i, '');
 const checks = (x) => x.need.filter((n) => n.kind === 'check').length;
 const classesWord = (n) => `${n} class${n === 1 ? '' : 'es'}`;
@@ -1235,6 +1273,7 @@ function renderPlan(plan) {
   $('sum').innerHTML = (plan.graduation
     ? `<b>Graduate ${plan.graduation}</b><span>${plan.creditsLeft} credits · ${n} semester${n === 1 ? '' : 's'}</span>`
     : `<b>All done</b>`)
+    + mathLine(completed)
     + `<p class="caveat">Unofficial plan — confirm with ${advA(progParts[0]?.id, 'your advisor', 'sumAdvisor') || 'your advisor'}. <button type="button" class="lnk" id="sumReport">Report a mistake</button></p>`
     // where the requirements come from: each program's catalog page (requirements tab), the sample plan, the date read
     + `<p class="src">${programSources(progParts)}</p>`
@@ -1330,6 +1369,7 @@ let starting = null; // Home's first questions, the Starting out sheet and Compa
 // where a UVU class counts for the chosen programs, in a few words
 function spotOf(code) {
   if (model.byCode[code]) return model.byCode[code].outside ? 'Needed before a class' : 'In your major';
+  if (model.mathStart?.under.includes(code)) return 'Needed before a class';
   if (inProgram(code)) return 'On one of your lists';
   const box = geBoxFor(code, model.units.filter((u) => u.kind === 'placeholder'), listOf, realSet());
   return box ? unitOf(box)?.label || 'Gen Ed' : 'Elective';
@@ -2145,9 +2185,19 @@ function openClass({ node, item, peek = false }) {
 // A preview sits on top of a clicked panel (.peek) and adds no Back step.
 let peekT = 0, peeking = null, peekNode = null, lastCls = null;
 const pinnedDlg = () => history.state?.dlg;
+// A box that comes to lie under a mouse resting where it just clicked (Home's Flowchart button, a sheet closing)
+// isn't hovered: its preview, which covers the plan, waits for the mouse to move.
+let clickAt = null, peekLater = null;
+addEventListener('pointerdown', (e) => { clickAt = e.pointerType === 'mouse' ? [e.clientX, e.clientY] : null; peekLater = null; }, true);
+addEventListener('pointermove', (e) => {
+  if (!clickAt || (e.clientX === clickAt[0] && e.clientY === clickAt[1])) return;
+  clickAt = null;
+  if (peekLater) peekAt(peekLater);
+}, true);
 function peekAt(open) {
   clearTimeout(peekT);
-  if (wide() && tabNow() === 'flow') peekT = setTimeout(open, 120);
+  peekLater = clickAt ? open : null;
+  if (!clickAt && wide() && tabNow() === 'flow') peekT = setTimeout(open, 120);
 }
 function peekClass(n) {
   if (exploring() || (n.id === selId && $('clsDlg').open && !peeking)) { unpeek(); return; }
@@ -2159,6 +2209,7 @@ function peekMatric() {
 }
 function unpeek() {
   clearTimeout(peekT);
+  peekLater = null;
   if (!peeking) return;
   peekT = setTimeout(() => {
     const d = peeking;
@@ -3091,7 +3142,9 @@ function wireImport() {
   // courses are matched against the programs the student will have after Apply
   const rematch = async () => {
     const t = target();
-    const m = JSON.stringify([t.ids, t.year]) === planSig() ? model : (await buildFor(t.ids, t.year))?.model || model;
+    // (with every "needed first" math class, so the audit's own ones are found)
+    const same = JSON.stringify([t.ids, t.year]) === planSig(), b = same && !model?.mathStart?.assumed ? null : await buildFor(t.ids, t.year);
+    const m = b?.make(false) || model;
     found = m ? matchAudit(parsed, m) : { rows: [] }; // (no major picked, and the audit's isn't one we know)
     const n = found.rows.filter((r) => r.status === 'taken').length, ip = found.rows.length - n;
     // (a new student with no major yet, and the audit's isn't ticked or isn't one we know: nowhere to put the classes)

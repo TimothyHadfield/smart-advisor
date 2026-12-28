@@ -7,7 +7,7 @@
 // Real data/sections (Fall 2026 + Spring 2027); the page's clock is pinned to 2026-10-23. Never Tim's audit.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -18,6 +18,8 @@ const browser = await webkit.launch({ headless: true });
 after(() => browser.close());
 
 const SECTIONS = JSON.parse(readFileSync(new URL('../data/sections/202720.json', import.meta.url), 'utf8')).sections;
+// the terms UVU has published sections for, from Fall 2026 on (the weekly refresh adds the next ones)
+const OUT = readdirSync(new URL('../data/sections/', import.meta.url)).map((f) => /^(\d{6})\.json$/.exec(f)?.[1]).filter((t) => t >= '202640').sort();
 const KEY = 'smart-advisor:v1';
 const EE = 'electrical-engineering-bs';
 const AUDIT = ['ENGL 1010', 'MATH 1210', 'MATH 1220', 'CHEM 1210', 'ECE 1000', 'PHYS 2210', 'MATH 2210', 'ECE 2250'];
@@ -111,7 +113,7 @@ test('term bar: Past (audit) | Current (now + published next term) | Future (pla
   await openSched(p);
   await p.waitForSelector('#scTerms .tg-current button');
   assert.deepEqual(await termsOf(p, 'past'), ['202540', '202620'], 'Fall 2025, Spring 2026 from the audit');
-  assert.deepEqual(await termsOf(p, 'current'), ['202640', '202720'], 'Spring 2027 sections are out: Current');
+  assert.deepEqual(await termsOf(p, 'current'), OUT, 'every term with sections out: Current');
   const fut = await termsOf(p, 'future');
   assert.ok(fut.length >= 2 && fut[0] === '202740' && fut.every((c) => c > '202720'), JSON.stringify(fut));
   // left, middle, right order in the strip; the page never scrolls sideways
@@ -159,6 +161,7 @@ test('a plan semester heading opens the Schedule on that term; Back returns to t
     await p.click('#hmGo [data-go="flow"]'); // the plan sits in the Flowchart section (phone: its Chart | Plan switch)
     if (!desktop) await p.click('#fpSeg button[data-v="plan"]');
     await p.waitForSelector('#sems .sem-go');
+    if (desktop) { await p.waitForTimeout(600); assert.equal(await p.$('dialog.peek[open]'), null, 'a mouse that has not moved opens no preview over the plan'); }
     const h = await p.$$eval('#sems .sem-go', (els) => els.map((e) => e.dataset.term));
     const label = h[2]; // a later semester (no sections yet)
     await p.click(`#sems .sem-go[data-term="${label}"]`);

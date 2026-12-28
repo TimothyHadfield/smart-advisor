@@ -30,8 +30,9 @@ const picksFor = (g, left, options) => {
  *   check  a requirement the catalog only gives in words ("any upper-division BIOL"): which of the student's classes
  *          fit isn't known, so none is counted and the row says to check it
  * gradeOk(code, min): false when the student's grade in it is below the minor's minimum
+ * placed(unit): true when a math class needed first is covered by the student's math placement (no row)
  */
-export function minorLeft(minor, have, gradeOk = () => true) {
+export function minorLeft(minor, have, gradeOk = () => true, placed = () => false) {
   const units = minor.units.map((u) => ({ ...u }));
   const model = { units, program: { courses: {} } };
   for (const u of units) if (u.kind === 'choice') Object.defineProperty(u, '_model', { value: model, enumerable: false });
@@ -45,7 +46,7 @@ export function minorLeft(minor, have, gradeOk = () => true) {
   for (const u of units) {
     if (u.kind === 'course') {
       const times = u.repeat > 1 ? u.repeat : 1;
-      const done = unitDone(u, have);
+      const done = unitDone(u, have) || (!!u.outside && placed(u));
       if (done && times > 1) need.push({ kind: 'check', label: `${u.label}, ${times} times`, title: u.title, n: times - 1, credits: Math.round(u.credits / times * (times - 1)) });
       else if (!done) need.push({ kind: u.outside ? 'first' : 'course', label: u.label, title: u.title, n: times, credits: u.credits, codes: u.codes, ...(u.outside ? { neededFor: u.neededFor } : {}) });
     } else if (u.kind === 'choice') {
@@ -66,10 +67,10 @@ export function minorLeft(minor, have, gradeOk = () => true) {
 }
 const base = (name) => norm(String(name).replace(/,\s*(minor|[A-Z]\.[A-Z.]*\.?).*$/i, ''));
 /** The minors at most `limit` classes away, nearest first: not ones chosen already, nor the major's own subject. */
-export function closeMinors(minors, have, { programs = [], names = [], gradeOk, limit = CLOSE } = {}) {
+export function closeMinors(minors, have, { programs = [], names = [], gradeOk, placed, limit = CLOSE } = {}) {
   const mine = new Set(names.map(base));
   return minors.filter((m) => !programs.includes(m.id) && !mine.has(base(m.name)))
-    .map((m) => ({ minor: m, ...minorLeft(m, have, gradeOk) }))
+    .map((m) => ({ minor: m, ...minorLeft(m, have, gradeOk, placed) }))
     .filter((x) => x.classes <= limit)
     .sort((a, b) => a.classes - b.classes || a.credits - b.credits || a.minor.name.localeCompare(b.minor.name));
 }

@@ -31,6 +31,7 @@ export const KINDS = {
   'box-earlier-named': 'the class it needs is in a box placed earlier, and the box names it ("X (needed for Y)")',
   'other-half': 'the plan names A of an "A or B" row, the later class asks for B',
   'other-half-needed-first': 'a "Needed first" box names one class and stands for several',
+  'math-placement': 'math beneath the first math class of the program, assumed from a placement score',
   'outside-not-planned': 'a prerequisite from outside the program is nowhere in the plan',
   'placement-below-1000': 'only a class below 1000 is missing (placement tests cover those)',
   'coreq-later': 'a corequisite is placed in a later semester',
@@ -145,7 +146,7 @@ export function checkOrder(model, plan, ctx = {}) {
       if (x.and) return v.includes(false) ? false : v.includes(null) ? null : true;
       return v.includes(true) ? true : v.includes(false) ? false : null;
     };
-    if (ev(e, T4) !== false) return say(leaves(e).filter((k) => !T4(k) && !inPlan(k)).every((k) => level(k) < 1000) ? 'placement-below-1000' : 'outside-not-planned');
+    if (ev(e, T4) !== false) return say(sat(e, (k) => T4(k) || (model.mathStart?.assumed && model.mathStart.under.includes(k))) ? 'math-placement' : leaves(e).filter((k) => !T4(k) && !inPlan(k)).every((k) => level(k) < 1000) ? 'placement-below-1000' : 'outside-not-planned');
     const T6 = (k) => T4(k) || boxAt.has(k) || hintAt.has(k);
     const box = ev(e, T6) !== false;
     // UVU's own semester map starts this class in semester 1 and its prerequisite sentence allows a placement
@@ -201,10 +202,10 @@ export async function loadAll(jsDir = `${HERE}js`, dataDir = `${HERE}data`) {
   for (const [yr, y] of Object.entries(years)) for (const f of readdirSync(`${dataDir}/${y.dir}programs`)) {
     if (!f.endsWith('.json') || f.startsWith('_') || f === 'index.json') continue;
     const id = f.slice(0, -5);
-    programs.push({ key: `${yr}/${id}`, id, yr, model() {
+    programs.push({ key: `${yr}/${id}`, id, yr, model(mathPlacement = true) {
       const raw = J(`${y.dir}programs/${f}`);
       const { program, extraCourses } = yr === 'current' ? { program: raw, extraCourses: pc } : C.forCatalogYear(raw, { current, currentPC: pc, yearPC: y.pc });
-      return P.buildModel(program, { extraCourses, gened: y.gened, seasons });
+      return P.buildModel(program, { extraCourses, gened: y.gened, seasons, mathPlacement });
     } });
   }
   const hard = (it, partners) => D.isHard(it, diff, partners);

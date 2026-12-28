@@ -11,7 +11,7 @@ const DATA = fileURLToPath(new URL('../data/', import.meta.url));
 const read = (f) => JSON.parse(readFileSync(DATA + f, 'utf8'));
 const pick = (x, keys) => Object.fromEntries(keys.filter((k) => x[k] !== undefined && x[k] !== null && !(Array.isArray(x[k]) && !x[k].length && k !== 'codes' && k !== 'alts' && k !== 'options')).map((k) => [k, x[k]]));
 const slim = (u) => {
-  const o = pick(u, ['id', 'kind', 'code', 'codes', 'label', 'title', 'credits', 'pick', 'outside', 'neededFor', 'neededCodes', 'minGrade', 'repeat']);
+  const o = pick(u, ['id', 'kind', 'code', 'codes', 'label', 'title', 'credits', 'pick', 'outside', 'neededFor', 'neededCodes', 'placement', 'minGrade', 'repeat']);
   if (o.repeat === 1) delete o.repeat;
   if (u.kind === 'choice') o.options = u.options.map((x) => pick(x, ['id', 'codes', 'alts', 'label', 'title', 'credits', 'minGrade']));
   return o;

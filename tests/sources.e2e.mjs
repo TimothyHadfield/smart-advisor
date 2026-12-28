@@ -37,7 +37,7 @@ test('plan: catalog requirements + sample plan links with the checked date', asy
   const ls = await links(p, '#sum .src a');
   assert.ok(ls.some((l) => l.href === EE_URL + '#requirementstextcontainer' && /Catalog 2026-27/.test(l.text) && l.target === '_blank'), JSON.stringify(ls));
   assert.ok(ls.some((l) => l.href === EE_URL + '#graduationplantextcontainer' && /Sample plan/.test(l.text)), JSON.stringify(ls));
-  assert.match(await p.textContent('#sum .src'), /checked Oct \d+/);
+  assert.match(await p.textContent('#sum .src:not(#mathLine)'), /checked Oct \d+/);
   assert.deepEqual(p.errors, []);
   await p.context().close();
 });

@@ -1084,6 +1084,8 @@ dialog.rpt { width: min(380px, calc(100vw - 32px)); margin-top: max(16px, env(sa
 .rpt textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; font-size: 16px; resize: none; }
 .rpt .hand-msg:empty { display: none; }
 .rpt button:disabled { opacity: .5; cursor: default; }
+/* (the math line sits right above "Report a mistake": its tap area reaches up, not down over that one) */
+@media (pointer: coarse) { .sum #mathLine .lnk { z-index: 1; } .sum #mathLine .lnk::after { top: auto; bottom: 0; transform: translate(-50%, 0); } }
 /* a button that reads as a link in a line of text (the plan's "Report a mistake", the gear's last line) */
 .sum .lnk, .set-links button { padding: 0; border: 0; background: none; color: var(--green); font-weight: 600; text-decoration: underline; cursor: pointer; }
 .set-links { margin-top: 0; }

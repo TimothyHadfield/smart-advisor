@@ -46,7 +46,7 @@ export function programFiles() {
 
 export function statsFor(file, { warm = true } = {}) {
   const { program, extraCourses } = loadProgram(file);
-  const model = buildModel(program, { ...EXTRA[file.year], extraCourses });
+  const model = buildModel(program, { ...EXTRA[file.year], extraCourses, mathPlacement: !process.argv.includes('--earlier-math') });
   const F = foldLabs(flowNodes(model), flowEdges(model));
   const sz = { ...SIZES, split: NO_SPLIT ? null : matricSides(F.nodes, F.edges)?.after }; // the dotted matriculation line, as js/app.js
   let t0 = performance.now();

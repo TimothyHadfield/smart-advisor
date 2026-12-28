@@ -210,7 +210,7 @@ Compared by script (each class named in UVU's map: its semester there and in our
 Computer, Mechanical, Civil, Software BS, Pre-Engineering AS (both years), Electrical and Computer AAS,
 Engineering Design Technology AAS / AS, Mechatronics BS and both AAS, the three pre-engineering APE emphases.
 No engineering plan breaks a prerequisite (0 clear findings in all 16). Every difference is one of:
-- **Math placement (Tim's call, below).** UVU's maps start Calculus I (MATH 1210) in semester 1; ours adds the
+- **Math placement (answered 12-27, built 12-28: see "Math placement" below).** UVU's maps start Calculus I (MATH 1210) in semester 1; ours adds the
   "Needed first" MATH 1050 / MATH 1060 box and starts Calculus in semester 2, which shifts the math - physics -
   ECE chain one semester. Electrical BS **9 semesters vs UVU's 8**, Computer BS 9 vs 8, Software BS 9 vs 8,
   Electrical and Computer AAS 5 vs 4. This was so before 12-15 (accuracy wave 2, 10-18).
@@ -241,7 +241,7 @@ Forensic Science AS and Mechatronics AAS (their semester maps equal the stored `
 |---|---|---|---|---|
 | english creative writing BA / BS (both years, 4 plans) | 8 semesters | 9 | **8** | fixed (rule 1). The capstone ENGL 4490 waited for the "Choose 1" list (ENGL 4420 / 4440 / 4450), and every class of that list waits for the "Choose 3" list (ENGL 3420 / 3440 / 3450); nothing told the first list to come early, so it sat behind every free elective. No stated prerequisite is bent: ENGL 2250 -> first list -> second list -> ENGL 4490, ENGL 3090 before ENGL 4490 |
 | forensic science AS (both years) | 4 semesters, 61 credits | 5, 63 credits | **4, 61 credits** | fixed (rule 2). Semester 2 MATH 1080, 3 CHEM 1210 + PHYS 2010, 4 CHEM 1220 (UVU's map has PHYS 2010 in 4: earlier is allowed) |
-| mechatronics AAS, Mechatronics emphasis | 4 semesters (15 / 15 / 16 / 14), MATH 1050 in semester 1 | 5, graduating a year later (Spring 2030) | unchanged | **traced, not fixed: math placement (Tim's call)**. The "Needed first" MAT 1010 box (MATH 1050: "MAT 1010 or MAT 1015 ... or appropriate math placement score") adds 4 credits, 64 in all; semester 1 cannot reach 16, so MECH 2700 + MECH 2705 (Spring only, 3 of 3 sampled terms) miss the fourth semester and wait a year. Measured: with MAT 1010 marked done the plan is UVU's map exactly (4 semesters, 15 / 15 / 16 / 14); with a 17-credit limit also 4 |
+| mechatronics AAS, Mechatronics emphasis | 4 semesters (15 / 15 / 16 / 14), MATH 1050 in semester 1 | 5, graduating a year later (Spring 2030) | unchanged | **traced; fixed 12-28 by math placement (below)**. The "Needed first" MAT 1010 box (MATH 1050: "MAT 1010 or MAT 1015 ... or appropriate math placement score") adds 4 credits, 64 in all; semester 1 cannot reach 16, so MECH 2700 + MECH 2705 (Spring only, 3 of 3 sampled terms) miss the fourth semester and wait a year. Measured: with MAT 1010 marked done the plan is UVU's map exactly (4 semesters, 15 / 15 / 16 / 14); with a 17-credit limit also 4 |
 | mechatronics AAS, Automation and Electrical emphasis | 4 semesters, AET 1050 in semester 1, EGDT 1200 in 4 | 5 (EGDT 1200 alone in the fifth) | unchanged | **traced, not fixed: the same "Needed first" MAT 1010 box** (AET 1050: "MAT 1010 or Departmental Approval"; no placement route is written). 64 credits do not fit four 16-credit semesters here (reasoned from the class sizes: the first two semesters reach 15 each). A second cause would remain without the box (measured: MAT 1010 done is still 5): EGDT 1200 ran in Fall only (3 of 3 sampled terms) while UVU's map has it in semester 4, a Spring for a Fall start, and the plan keeps EGDT 1071 (its prerequisite) at the map's semester 3 |
 
 Fixes (js/planner.js, general rules, each with a test seen failing on the code before):
@@ -264,6 +264,64 @@ Checker after the third pass (866 default plans, against the code before it): **
 0 later**, clear findings 0, 0 semesters over the credit limit, 2 plans with warnings and 2 with corequisites
 apart (both as before). Against the code before the first pass: **7 plans still graduate later**, each forced
 or equal to UVU's map (table of the second pass). Full suite on the merged tree: see chat.md.
+
+## Math placement (built 2026-12-28; Tim, 2026-12-27: yes)
+
+Offered to Tim: "should it assume students start in their program's first math class? I'd say yes, which cuts
+Electrical from 9 semesters to 8." His answer: "could you just do the recommended changes right now".
+
+**The rule** (`firstMath` in js/planner.js):
+1. The program's **first math class** = the lowest-numbered MAT / MATH / STAT class with a required row of its own
+   (not one side of a pick list), when its own prerequisite sentence accepts a placement score.
+2. **Assumed** (no "Needed first" box): only the math classes *beneath* it, its prerequisites and theirs, that the
+   program doesn't hold itself.
+3. **Never assumed**: a math class the program requires; a prerequisite that isn't math; a math class that isn't
+   beneath the first one (Forensic Investigation BS: MATH 1050 for PHYS 2010 stays, MATH 1080 isn't built on it).
+4. **Nothing is assumed** when the program requires no math class (both the Automation AAS and most business
+   minors), or when an all-math pick list of the program offers a lower class than its first one.
+5. With a minor added, the major's first math decides; the minor's own only when the major requires none.
+6. **Switched off** when the student says so (`settings.intro.math = { code, start }`, their word wins both ways), or
+   when a real class (audit, added, outside credit), a saved move or a lock is one of the classes beneath, or a
+   MAT / MATH class numbered below the first one. Then the plan is the one from before this change. Explore taps
+   don't count: they are hypothetical.
+
+On the page: one line under "Graduate ...": "Assumes you start in MATH 1210. **I need earlier math**", and the other
+way round "Includes the math before MATH 1210. **I start in MATH 1210**". Gone once the first math class is taken.
+Only an answer that differs from what the site would do by itself is saved, so a later audit can still change it.
+
+**Before / after** (866 default plans, Fall start, 16 credits, no summers): **148 changed. Semesters: 63 one fewer,
+3 two fewer, 81 the same, 1 more. Graduation: 57 a semester sooner, 9 a year sooner, 1 a semester later.** Clear
+findings 0, semesters over the limit 0, warnings 2 and corequisites apart 2 (as before). Soft counts:
+outside-not-planned 251 / 330 -> 197 / 272, placement-below-1000 114 / 118 -> 20 / 24, other-half-needed-first
+19 / 22 -> 6 / 9, new kind math-placement 152 / 211.
+
+| plan | UVU's map | before | after | why |
+|---|---|---|---|---|
+| Electrical BS | 8 | 9 (2025-26: 10) | **8** | 2025-26 equals UVU's map row for row |
+| Computer BS, Software BS | 8 | 9 | **8** | |
+| Electrical and Computer AAS | 4 | 5 | **4** | |
+| Mechatronics AAS, Mechatronics emphasis | 4 | 5 | **4** | 15 / 15 / 16 / 14, equals UVU's map |
+| Mechatronics AAS, Automation emphasis | 4 | 5 | 5 | it requires no math class, and AET 1050 names no placement route; EGDT 1200 (Fall only) would hold it at 5 anyway |
+| Mechanical BS | 8 | 10 | 9 | 128 credits, UVU's map has two 18-credit semesters; with an 18 limit ours is 8 |
+| Civil BS | 8 | 10 | 10 | 132 -> 127 credits; the last two semesters hold only CIVE 4810, then 4820. UVU: CIVE 4810 needs "at least three of" six classes, our data asks for all six. With an 18 limit ours is 8 |
+| Mechatronics BS | 8 | 10 | 10 | 16-credit limit (UVU's map has a 19 and a 17) |
+
+**Started in Spring instead** (the site's default from late December): Electrical 9 -> 9 (both graduate Spring 2031;
+ECE 3450 is left alone in the ninth), Computer and Software 9 -> 8, Civil 11 -> 9, Mechanical 9 -> 9.
+
+Read one by one (longer, or 2+ semesters / a year):
+- **2025-26 Information Management BS, 8 -> 9, a semester later, 123 credits both times.** MAT 1010's 4 credits had
+  been filling free-elective credits, which let three semesters reach 16. Without it, 123 credits of 3-credit classes
+  fit only one 16 and then 15s (16 + 7 x 15 = 121), so one 3-credit pick spills over. UVU's map is 120: it leaves out
+  the IT 1200 / 1510 / 1600 / 2600 its own list options need. Correct under the 16 limit, left as is.
+- 2025-26 Electrical BS (10 -> 8) and Statistics minor, both years (4 -> 2; UVU's map 5 at a slower pace): the math
+  box is gone and the classes behind it move up, prerequisites kept.
+- A year sooner with one semester less: Chemistry Professional BS (both years), 2025-26 Earth Science Education BS,
+  2025-26 Water / Wastewater certificate, Enterprise Risk Management certificate, Mechatronics AAS: the
+  old plans skipped a semester waiting for a last class that runs in one season; the new ones reach it a year earlier.
+
+Charts: without the math box 18 charts would have crossed more lines than their limit; each has a hand layout in
+`HINTS` (js/layout.js).
 
 ## What does not change (Tim's calls, listed in the report)
 

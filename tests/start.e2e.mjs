@@ -94,6 +94,6 @@ test('Starting out stays reachable from the account menu', async () => {
   await p.click('#profile');
   await p.click('#pfDlg [data-st="sheet"]');
   await p.waitForSelector('#stDlg[open] .st-row');
-  assert.match(await text(p, '#stList'), /Don’t put these off.*MATH 1080/s);
+  assert.match(await text(p, '#stList'), /Don’t put these off.*MATH 1210/s);
   await done(p);
 });

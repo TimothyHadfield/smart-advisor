@@ -23,6 +23,8 @@ const SUMMER_MAX = 9;
 //   gened         data/gened.json: an outside prereq on a Gen Ed list the program has a box for (MATH 1050 ->
 //                 Quantitative Literacy) is planned in that box instead of as an extra class
 //   seasons       data/seasons.json: which semesters each course is offered (the plan keeps to them)
+//   mathPlacement true: the student places into the program's first required math class, so the math beneath it
+//                 gets no "Needed first" box (the site's default; firstMath below, docs/class-order-plan.md)
 // Prerequisites that depend on the major ("If a computer engineering major, also ECE 2700"; scripts/lib/readings.mjs):
 // each course's byMajor cases resolved for this program. A case applies to a major whose name starts with one of
 // its names (the longest match wins); two majors need both their cases. No major named: what everyone needs stays.
@@ -168,8 +170,9 @@ export function buildModel(program, opts = {}) {
   }
   matchPlanLabels(program.gradPlan || [], units);
   linkWordPrereqs(units, courses);
-  addOutsidePrereqs(units, byCode, courses, opts.gened, program.parts);
-  const model = { program, units, byCode, seasons: opts.seasons ? (opts.seasons.of ? opts.seasons : seasonTable(opts.seasons)) : null };
+  const mathStart = firstMath(units, courses);
+  addOutsidePrereqs(units, byCode, courses, opts.gened, program.parts, mathStart, !!opts.mathPlacement);
+  const model = { program, units, byCode, mathStart, seasons: opts.seasons ? (opts.seasons.of ? opts.seasons : seasonTable(opts.seasons)) : null };
   // choiceRemaining needs the whole program to count each finished class once; a free elective box counts
   // classes from outside the program
   for (const u of units) if (u.kind === 'choice' || u.free) Object.defineProperty(u, '_model', { value: model, enumerable: false });
@@ -231,6 +234,42 @@ function upperOf(label, credits, kind) {
   return Math.min(credits, n);
 }
 
+// ---------- math placement ----------
+// Tim, 2026-12-27: a plan assumes the student starts in the program's first math class, as UVU's own maps do.
+// The rule: first math = the lowest-numbered MAT / MATH / STAT class with a required row of its own (not one side
+// of a list), when its catalog entry accepts a placement score. Only math classes beneath it (its prerequisites,
+// theirs, and so on) that the program itself doesn't hold are assumed. A list of math classes that offers a lower
+// one leaves the first math open: nothing is assumed. With a minor added, the major's first math decides (one
+// student, one placement); the minor's only when the major requires no math.
+// -> { into, title, under: [the math classes beneath it], skips: whether that leaves a class out, assumed } | null
+const MATHS = /^(MAT|MATH|STAT) /;
+function firstMath(units, courses) {
+  for (const prog of new Set(units.map((u) => u.prog))) {
+    const mine = units.filter((u) => u.prog === prog);
+    const rows = mine.filter((u) => u.kind === 'course' && MATHS.test(u.planCode)).sort((a, b) => courseLevel(a.planCode) - courseLevel(b.planCode));
+    if (!rows.length) continue;
+    const into = rows[0].planCode;
+    if (!/placement|\bACT\b|test score/i.test(courses[into]?.prereqText || '')) return null;
+    const lists = mine.filter((u) => u.kind === 'choice' && !u.tracks && u.options.length && u.options.every((o) => o.codes.every((c) => MATHS.test(c))));
+    if (lists.some((u) => u.options.some((o) => o.codes.some((c) => courseLevel(c) < courseLevel(into))))) return null;
+    const under = new Set();
+    const walk = (c) => { for (const k of codesOf(courses[c]?.prereqs)) if (MATHS.test(k) && k !== into && !under.has(k)) { under.add(k); walk(k); } };
+    walk(into);
+    return { into, title: courses[into]?.title || '', under: [...under], skips: false, assumed: false };
+  }
+  return null;
+}
+// Does this student need the math before the program's first math class? saved = their own answer
+// (settings.intro.math = { code, start }), else: they have (or are in) a lower math class.
+export function needsEarlierMath(ms, taken, saved = null) {
+  if (!ms) return false;
+  // (can't start in MATH 1210 = can't in anything above it either; "I start there" only speaks for that class)
+  if (saved?.start === false && (saved.code === ms.into || ms.under.includes(saved.code))) return true;
+  if (saved?.start === true && saved.code === ms.into) return false;
+  const num = /^MATH? /.test(ms.into) ? courseLevel(ms.into) : 0;
+  return [...taken].some((c) => ms.under.includes(c) || (/^MATH? \d{4}/.test(c) && courseLevel(c) < num));
+}
+
 // Prerequisites from outside the program (MATH 1050 before EE's MATH 1210) used to be assumed done. Now each
 // becomes a "Needed first" course box (kind 'course', outside: true, neededFor: the classes that need it),
 // unless the program has a Gen Ed box whose list holds it: then that box is planned first instead
@@ -240,7 +279,11 @@ function upperOf(label, credits, kind) {
 // parts: the programs joined (combinePrograms). With a minor added, an option of one of the minor's choice
 // lists does not fill an "A or B" of the first program's class: nobody has picked it (the NSS certificate +
 // History minor lost POLS 1100 to "HIST 2700 is in a list"). A class the minor requires does.
-function addOutsidePrereqs(units, byCode, courses, gened, parts) {
+// ms, assume: math beneath the program's first math class (firstMath above) gets no box when assume is on; when it
+// is off its box says so (placement: the class a placement score would start the student in).
+function addOutsidePrereqs(units, byCode, courses, gened, parts, ms = null, assume = false) {
+  const placed = (codes) => !!ms && codes.some((c) => ms.under.includes(c));
+  if (ms) ms.assumed = assume;
   const isMinor = (p) => /\bminor\b/i.test(p.name || '');
   const minors = new Set(parts?.length > 1 && !isMinor(parts[0]) ? parts.filter(isMinor).map((p) => p.id) : []);
   const all = new Set(), sure = new Set(); // sure: all without the minor's choice lists
@@ -276,7 +319,6 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts) {
     // (the class's own lab or lecture is not a higher class: DCPR 2410 and DCPR 2410L both need DCPR 2400)
     return progCourses.some((c) => !dep.codes.includes(c) && !(dep.planCoreqs || []).includes(c) && c.split(' ')[0] === subj && courseLevel(c) > num && beneathOf(c).has(x));
   };
-  const MATHS = /^(MAT|MATH|STAT) /;
   const mathAbove = (known, dep) => {
     const c = known.find((k) => /^MATH? /.test(k) && new RegExp(`${k.replace(' ', '\\s*')}[^.;]{0,12}\\bor (?:higher|above)`, 'i').test(courses[dep.code]?.prereqText || ''));
     return c && units.find((u) => u.kind === 'choice' && !u.tracks && u.options.length && u.options.every((o) => o.codes.every((k) => MATHS.test(k) && courseLevel(k) > courseLevel(c))));
@@ -303,6 +345,8 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts) {
       return;
     }
     if (force) return; // (only a Gen Ed box is named this way; no new "Needed first" box)
+    const skip = placed(known);
+    if (skip) { ms.skips = true; if (assume) return; }
     let x = known.map((c) => added.get(c)).find(Boolean);
     if (!x) {
       const key = known[0];
@@ -313,7 +357,7 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts) {
         credits: c.credits ?? 3, area: 'Needed first', order: dep.order - 0.5, outside: true, neededFor: [], neededCodes: [],
         prereqs: null, precoreqs: null, coreqs: [], planPrereqs: null, planPrecoreqs: null, planCoreqs: [], altPrereqs: {},
         repeat: 1, planCode: key, rowCredits: null, gates: Object.fromEntries(codesAll.map((k) => [k, []])), gate: null,
-        minGrade: null, planSem: 99, prog: dep.prog,
+        minGrade: null, planSem: 99, prog: dep.prog, ...(skip ? { placement: ms.into } : {}),
       };
       for (const k of codesAll) added.set(k, x);
     }
@@ -337,7 +381,7 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts) {
   // that needs it points at another (ASL 3050, 3060, 3510 ... all need ASL 2020G), nobody did: the Gen Ed box
   // whose list holds it is then planned first and names it (UVU's own map: ASL 2020G in semester 1).
   {
-    const planned = (c) => added.has(c) || geBoxes.some((b) => (b.u.suggest || []).includes(c));
+    const planned = (c) => added.has(c) || (assume && placed([c])) || geBoxes.some((b) => (b.u.suggest || []).includes(c));
     for (const [codes, dep, group] of skipped.filter(([codes]) => !codes.some(planned))) need(codes, dep, group, true);
   }
   const extra = [...new Set(added.values())];

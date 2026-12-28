@@ -15,7 +15,8 @@ export const WHO = {
 };
 export const MAX_MAYBE = 5; // majors compared at once
 
-// settings.intro = { who, maybe: [program ids], school, codes } (one synced key: firestore.rules allows 20 settings)
+// settings.intro = { who, maybe: [program ids], school, codes, math } (math = { code, start }: does the student start in
+// that math class? only when they said so, js/planner.js needsEarlierMath) (one synced key: firestore.rules allows 20 settings)
 export function normIntro(v) {
   const o = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   return {
@@ -23,6 +24,7 @@ export function normIntro(v) {
     maybe: [...new Set((Array.isArray(o.maybe) ? o.maybe : []).filter((x) => typeof x === 'string'))].slice(0, MAX_MAYBE),
     school: typeof o.school === 'string' ? o.school : '',
     codes: typeof o.codes === 'string' ? o.codes.slice(0, 2000) : '',
+    ...(typeof o.math?.code === 'string' && typeof o.math.start === 'boolean' ? { math: { code: o.math.code, start: o.math.start } } : {}),
   };
 }
 

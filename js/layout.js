@@ -48,6 +48,22 @@ const HINTS = {
   'oxxev3': { seed: 10 }, // computer-engineering-bs
   '14uklwp': { seed: 3 }, // information-systems-application-development-emphasis-bs
   '17uwunn': { seed: 15 }, // information-systems-business-intelligence-systems-emphasis-bs
+  // 2026-12-28, math placement: the charts without the math before the first math class
+  'gmsn2d': { cols: { 'ECE 1000': 1, 'ECE 2700': 3, 'ECE 3710': 3, 'ECE 4750': 5 }, seed: 38 }, // electrical-engineering-bs, ee-bs
+  '1v5ece1': { cols: { 'ECE 1000': 1, 'ECE 3710': 3, 'ECE 4750': 5 }, seed: 26 }, // electrical-engineering-bs 2025-26
+  '1bnfq6z': { cols: { 'CS 2420': 2, 'MATH 1210': 1, 'choice:25/CS 3380': 4, 'ECE 3710': 5, 'CS 2450': 5, 'CS 3520': 5, 'choice:25/CS 3370': 5, 'CS 2810': 1 }, seed: 30 }, // software-engineering-bs
+  'sp2usk': { cols: { 'ENVT 1110': 5, 'choice:30/METO 3100': 3, 'STAT 2040': 2, 'choice:27/ENVT 3210': 3, 'CHEM 1220': 3, 'ENGL 1010': 2, 'BIOL 1010': 3, 'GEOG 3600': 1 }, seed: 19 }, // environmental-science-management-bs
+  '18eq78j': { cols: { 'GEO 1010': 3, 'SCIE 2400': 5, 'MATH 1050': 1, 'PHYS 2010': 3 }, seed: 13 }, // earth-science-education-bs 2025-26
+  '1reiez4': { cols: { 'CS 2300': 2, 'CS 2810': 1, 'CS 2450': 4, 'CS 2420': 1, 'CS 2370': 1 }, seed: 11 }, // computer-science-bs
+  'h81brq': { cols: { 'CS 2300': 2, 'CS 2450': 4, 'CS 4450': 5 }, seed: 34 }, // computer-science-computer-science-emphasis-bs 2025-26
+  'u3tcep': { cols: { 'CS 2300': 2, 'CS 2810': 3, 'CS 2550': 3, 'CS 2420': 1 }, seed: 39 }, // computer-science-full-stack-web-development-emphasis-bs 2025-26
+  'xvwggm': { cols: { 'INFO 2200': 2 }, seed: 4 }, // cybersecurity-bs 2025-26
+  '11tkcis': { cols: { 'BTEC 1010': 4, 'choice:20/MICR 2065': 3, 'BIOL 3400': 4 }, seed: 14 }, // molecular-biosciences-and-biotechnology-bs
+  'dwzc8h': { cols: { 'BTEC 2010': 3, 'BIOL 3550': 3, 'choice:19/BTEC 4810R': 3 }, seed: 34 }, // biotechnology-bs 2025-26
+  '7zvvpm': { cols: { 'ZOOL 2420': 4, 'ENGL 1010': 1 }, seed: 9 }, // biomedical-science-bs
+  'pxdi9q': { cols: { 'MATH 1050': 2, 'CS 1400': 1 }, seed: 8 }, // bioinformatics-bs
+  '9n4gbi': { cols: { 'INFO 1200': 2, 'INFO 2410': 1, 'INFO 2200': 4 }, seed: 33 }, // information-systems-application-development-emphasis-bs 2025-26
+  'f9658q': { cols: { 'MKTG 2200G': 2 }, seed: 26 }, // information-systems-business-intelligence-systems-emphasis-bs 2025-26
 };
 
 export function layoutGraph(nodes, edges, opts = {}) {

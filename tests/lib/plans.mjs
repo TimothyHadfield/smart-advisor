@@ -99,13 +99,13 @@ export function checkPlan(model, plan, cap = CAP, taken = new Set()) {
   return out;
 }
 
-// every program file, built the way the site builds it: [{ key, id, model() }]
+// every program file, built the way the site builds it: [{ key, id, model(mathPlacement = true) }]
 export function allPrograms() {
-  return programFiles().map((f) => ({ ...f, model() {
+  return programFiles().map((f) => ({ ...f, model(mathPlacement = true) {
     const yr = f.key.split('/')[0];
     const raw = JSON.parse(readFileSync(f.path, 'utf8'));
     const { program, extraCourses } = yr === 'current' ? { program: raw, extraCourses: EXTRA.current.extraCourses }
       : forCatalogYear(raw, { current: CURRENT, currentPC: EXTRA.current.extraCourses, yearPC: EXTRA[yr].extraCourses });
-    return buildModel(program, { ...EXTRA[yr], extraCourses });
+    return buildModel(program, { ...EXTRA[yr], extraCourses, mathPlacement });
   } }));
 }
