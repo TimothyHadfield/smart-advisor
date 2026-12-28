@@ -57,11 +57,11 @@ const cutBoxes = (p) => p.evaluate(() => {
   }
   return out;
 });
-// requirement rows in the plan list that end in "…"
-const cutRows = (p) => p.evaluate(() => [...document.querySelectorAll('.sem li.ph span:first-child')]
+// rows in the plan list that end in "…": requirements and (2026-12-28) classes, labs included
+const cutRows = (p) => p.evaluate(() => [...document.querySelectorAll('.sem li span:first-child')]
   .filter((s) => s.scrollWidth > s.clientWidth + 0.5).map((s) => s.textContent));
 
-const PROGRAMS = ['electrical-engineering-bs', 'computer-engineering-bs', 'mechanical-engineering-bs', 'nursing-bs', 'computer-science-bs', 'accounting-bs', 'marketing-bs', 'art-design-bs'];
+const PROGRAMS = ['electrical-engineering-bs', 'computer-engineering-bs', 'mechanical-engineering-bs', 'nursing-bs', 'computer-science-bs', 'accounting-bs', 'marketing-bs', 'art-design-bs', 'automotive-technology-aas'];
 
 for (const desktop of [false, true]) {
   test(`no class name or requirement box is cut (${desktop ? 'laptop' : 'iPhone'}): ${PROGRAMS.join(', ')}`, async () => {
@@ -137,7 +137,14 @@ test('every short name and label in data/short-titles.json fits, measured with t
       const sp = rowHost.querySelector('span');
       if (sp.scrollWidth > sp.clientWidth + 0.5) out.push(`plan row: ${s}`);
     }
-    return { out, n: Object.keys(d.titles).length, l: labels.size };
+    // class rows: the names shortened for the plan
+    for (const s of new Set(Object.values(d.rows))) {
+      rowHost.innerHTML = `<div class="sem"><ul><li><span></span><span>3</span></li></ul></div><div class="sem"></div>`;
+      const sp = rowHost.querySelector('span');
+      sp.textContent = s;
+      if (sp.scrollWidth > sp.clientWidth + 0.5) out.push(`class row: ${s}`);
+    }
+    return { out, n:Object.keys(d.titles).length, l: labels.size };
   });
   assert.ok(bad.n > 1500 && bad.l > 100, `${bad.n} titles, ${bad.l} labels`);
   assert.deepEqual(bad.out, []);

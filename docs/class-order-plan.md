@@ -355,6 +355,22 @@ The later ones wait for something real: Illustration BFA (electives behind admis
 (PETE 4250 runs in Fall only), Chinese Studies / HR Management / Peace and Justice / Statistics / Electrical minors
 (a list behind a class of the same minor). Tests: `tests/plan-gates.test.mjs` (7), `tests/class-order.test.mjs`.
 
+Third push (names and links): a list was named after a class in it ("MUSC 1150", 13 credits) and so hid that the
+plan's "Large Ensemble" rows belong to it. With its real name, Music Education BS is 8 semesters from either start
+(was 9); 2025-26 Painting and Drawing BFA 9 to 8 from Spring. No plan got longer. `scripts/fix-choice-labels.mjs`
+was the one-time repair of the stored files; `nameChoices` in `scripts/lib/post.mjs` keeps a refresh from undoing it.
+
+### Bachelor's plans longer than UVU's sample (measured 2026-12-28, nothing built for it)
+
+Current catalog, 16-credit cap, no summers. Longer than UVU's sample: 45 from a Spring start, 29 from Fall. With a
+semester of 6 credits or fewer before the last: 18 and 17. Biggest: Digital Audio BS +4; Respiratory Therapy, Music
+BA/BS and Web Design (Interaction/UX) +3; Illustration BFA, Dental Hygiene, OTA BS +2; from Fall also Civil,
+Mechatronics, Deaf Studies interpreting, Special Education (severe) +2. Civil runs 15/16/15/15/16/15/15/14/3/3.
+- **One-season classes** (measured): over 20 of the Spring ones are back to 8 from a Fall start or with seasons off.
+- **UVU's samples have 17 to 19 credit semesters**, or eight full 15s with no slack for our 16 cap (Sociology,
+  Mechanical, Theatre, English, Information Systems, Music).
+- **Long upper-division chains after admission** (reasoned, not proven): Digital Audio, Respiratory Therapy, Web Design.
+
 ## What does not change (Tim's calls, listed in the report)
 
 - **Outside prerequisites that are nowhere in the plan** (outside-not-planned, coreq-not-planned,

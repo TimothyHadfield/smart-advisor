@@ -145,6 +145,8 @@ export const PLAN = { width: 150, fontPx: 12 };
 export function fitsReq(s) {
   return !!s && fitsBox(s, { fontPx: 12.5, bold: true }) && textWidth(s, PLAN.fontPx) <= PLAN.width;
 }
+// a class name on its one-line plan row
+export const fitsRow = (s) => !!s && textWidth(s, PLAN.fontPx) <= PLAN.width;
 // a label that only says "pick from the list below": the app shows the requirement group's name instead
 export const GENERIC_REQ = /^(?:please\s+)?(?:complete|choose|select|take|pick)\s+(?:one|two|three|four|1|2|3|4|\d+\s*(?:semester\s+)?(?:credits?|credit hours|hours)|an additional \d+ credits|at least one)?(?:\s+courses?)?\s*(?:of|from)?\s*(?:the\s+)?(?:following|list below|classes below)?(?:\s+(?:list|courses?|classes|electives?|options|series|methods courses|recommended elective courses))?(?:\s*:)?$/i;
 const SUBJ_STOP = new Set(['GE', 'BS', 'BA', 'AS', 'AA', 'AAS', 'ONE', 'TWO', 'THE', 'OR', 'AND', 'US', 'TO', 'ALL', 'ANY', 'OF', 'BFA', 'MBA', 'GPA', 'PLEASE', 'NOTE', 'SECOND', 'FOUR', 'THREE', 'FIVE', 'SIX', 'CIVIC', 'GROWTH', 'SOCIAL', 'BEHAVIORAL', 'SCIENCE', 'HUMANITIES', 'FINE', 'ARTS', 'FOREIGN', 'LANGUAGE', 'PERSONAL', 'PROFESSIONAL']);

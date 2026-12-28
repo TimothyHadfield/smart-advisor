@@ -46,11 +46,13 @@ export function groupNodes(model, nodes, edges, sections = []) {
       grouped.add(n.id);
     } else if (n.kind === 'choice' && !(n.tracks?.length > 1) && n.options?.length) {
       // a long or unconnected list: its option classes become boxes in the group
-      const opts = n.options.slice().sort((a, b) => (a.planSem ?? 99) - (b.planSem ?? 99) || a.order - b.order);
+      // (a class the catalog lists under several tracks, MUSC 3620 for choral, band and orchestra students, is one box)
+      const list = n.options.filter((o, i) => n.options.findIndex((x) => x.id === o.id) === i);
+      const opts = list.slice().sort((a, b) => (a.planSem ?? 99) - (b.planSem ?? 99) || a.order - b.order);
       const show = opts.length <= SHOW_MAX ? opts : opts.slice(0, SHOW_SOME);
       const keep = new Set(show.map((o) => o.id));
-      const shown = n.options.filter((o) => keep.has(o.id)); // catalog order
-      groups.push({ id: `g:${n.id}`, sec, kind: 'pick', unit: n, items: shown.map((o) => o.id), more: n.options.filter((o) => !keep.has(o.id)).map((o) => o.id), inChart: 0, order: n.order });
+      const shown = list.filter((o) => keep.has(o.id)); // catalog order
+      groups.push({ id: `g:${n.id}`, sec, kind: 'pick', unit: n, items: shown.map((o) => o.id), more: list.filter((o) => !keep.has(o.id)).map((o) => o.id), inChart: 0, order: n.order });
       extra.push(...shown);
       grouped.add(n.id);
       shown.forEach((o) => grouped.add(o.id));
@@ -118,7 +120,7 @@ function labelOf(g, src) {
 // a pick group's class list for the list sheet (the shape js/gened.js genEdList returns)
 export function groupList(u, courses = {}) {
   if (!u || u.kind !== 'choice' || !u.options?.length) return null;
-  const list = u.options.map((o) => ({ code: o.codes.join(' + '), codes: [...o.codes], title: o.codes.map((c) => courses[c]?.title || '').filter(Boolean).join(' + '), credits: o.credits ?? null }));
+  const list = u.options.filter((o, i) => u.options.findIndex((x) => x.id === o.id) === i).map((o) => ({ code: o.codes.join(' + '), codes: [...o.codes], title: o.codes.map((c) => courses[c]?.title || '').filter(Boolean).join(' + '), credits: o.credits ?? null }));
   return { name: u.label, groups: [{ key: 'opts', name: '', courses: list }] };
 }
 

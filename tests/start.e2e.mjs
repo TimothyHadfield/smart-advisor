@@ -14,14 +14,14 @@ after(() => browser.close());
 const KEY = 'smart-advisor:v1', EE = 'electrical-engineering-bs';
 const saved = (intro, programs = [EE]) => ({ plan: { programs, catalogYear: null }, done: {}, grades: {}, settings: { max: 16, summers: false, start: null, grades: true, intro } });
 
-async function page(state, ready) {
+async function page(state, ready, query = '') {
   const ctx = await browser.newContext({ ...devices['iPhone 15'], serviceWorkers: 'block' });
   await ctx.route(/gstatic\.com\/firebasejs/, (r) => r.abort());
   if (state) await ctx.addInitScript(([k, v]) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem(k, v); sessionStorage.setItem('seeded', '1'); } }, [KEY, JSON.stringify(state)]);
   const p = await ctx.newPage();
   p.errors = [];
   p.on('pageerror', (e) => p.errors.push(String(e)));
-  await p.goto(APP);
+  await p.goto(APP + query);
   await p.waitForSelector(ready, { timeout: 20000 });
   return p;
 }
@@ -85,6 +85,40 @@ test('a current student with no major yet can open the audit import, and a junk 
   await p.click('#impGo');
   await p.waitForSelector('#impStep2:not([hidden])');
   assert.equal(await p.isDisabled('#impGo'), true);
+  await done(p);
+});
+
+// the review of 2026-12-28: a link to a program that isn't there opened an empty chart, replaced the saved major,
+// and a saved program UVU dropped left Home with no major and nothing to do about it
+test('a link to a program that isn’t there: "Program not found" and the picker; the saved major stays', async () => {
+  let p = await page(null, '#pick[open] #pickList button', '?p=not-a-program');
+  assert.equal(await p.isVisible('#pickMiss'), true);
+  assert.equal(await text(p, '#pickMiss'), 'Program not found');
+  assert.equal(await p.getAttribute('#main', 'data-tab'), 'home');
+  assert.doesNotMatch(p.url(), /not-a-program/);
+  await p.click(`#pickList button[data-id="${EE}"]`);
+  assert.equal(await p.isVisible('#pickMiss'), false);
+  await p.click('#pick .ok');
+  await p.waitForSelector('.hm-prog');
+  await done(p);
+  p = await page({ ...saved(undefined), done: { [EE]: ['MATH 1210'] } }, '#pick[open] #pickList button', '?p=not-a-program');
+  assert.equal(await p.isVisible('#pickMiss'), true);
+  assert.match(await text(p, '#pickChosen'), /Electrical Engineering/);
+  assert.deepEqual((await state(p)).plan.programs, [EE]);
+  await done(p);
+});
+
+test('a saved major the catalog no longer has: the same, and the classes taken go to the major picked next', async () => {
+  const p = await page({ ...saved(undefined, ['gone-bs']), done: { 'gone-bs': ['MATH 1210'] }, grades: { 'gone-bs': { 'MATH 1210': 'A' } } }, '#pick[open] #pickList button');
+  assert.equal(await p.isVisible('#pickMiss'), true);
+  assert.doesNotMatch(await text(p, '#pickChosen'), /gone-bs/);
+  await p.click(`#pickList button[data-id="${EE}"]`);
+  await p.click('#pick .ok');
+  await p.waitForSelector('.hm-prog');
+  const s = await state(p);
+  assert.deepEqual(s.plan.programs, [EE]);
+  assert.deepEqual(s.done[EE], ['MATH 1210']);
+  assert.equal(s.grades[EE]['MATH 1210'], 'A');
   await done(p);
 });
 

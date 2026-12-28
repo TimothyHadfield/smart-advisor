@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { buildModel, flowNodes, flowEdges } from '../js/planner.js';
 import { foldLabs } from '../js/layout.js';
 import { groupNodes, shortName as groupName } from '../js/groups.js';
-import { ruleShort, fitsBox, reqShort, fitsReq } from './lib/short-titles.mjs';
+import { shortJoin } from '../js/shortnames.js';
+import { ruleShort, fitsBox, reqShort, fitsReq, fitsRow } from './lib/short-titles.mjs';
 import { forCatalogYear } from '../js/curprereqs.js';
 import { keepDate } from './lib/refresh-guard.mjs';
 
@@ -50,6 +51,30 @@ export function boxTitles() {
           // an option of several classes: its joined title can have a hand name of its own
           if ((n.codes || []).length > 1) list.push({ code: n.codes.join(' + '), title: n.title || '', joined: true });
         }
+      }
+      out.set(`${y.replace('data/', '') || 'current/'}${f.replace('.json', '')}`, list.filter((x) => x.title));
+    }
+  }
+  return out;
+}
+
+// every class title a plan row can show, per program: the chart's classes and options, plus the labs the chart
+// folds into their lecture's box (a lab has a plan row of its own)
+export function planTitles() {
+  const seasons = read('data/seasons.json');
+  const out = new Map(); // program key -> [{ code, title }]
+  for (const [dir, y] of [['data/programs', 'data/'], ['data/2025-2026/programs', 'data/2025-2026/']]) {
+    const extra = { extraCourses: read(y + 'prereq-courses.json'), gened: read(y + 'gened.json'), seasons };
+    for (const f of readdirSync(ROOT + dir)) {
+      if (!f.endsWith('.json') || f.startsWith('_') || f === 'index.json') continue;
+      const { program, extraCourses } = loadProgram(dir, y, f, extra);
+      if (!program) continue;
+      const model = buildModel(program, { ...extra, extraCourses });
+      const courses = { ...(extraCourses || {}), ...(program.courses || {}) };
+      const list = [];
+      for (const n of flowNodes(model)) {
+        if (n.kind === 'course') list.push({ code: n.code, title: n.title || '' });
+        else if (n.kind === 'option') list.push({ code: (n.codes || []).join(' + '), title: n.title || courses[n.codes?.[0]]?.title || '', codes: n.codes || [], parts: (n.codes || []).map((c) => courses[c]?.title || '') });
       }
       out.set(`${y.replace('data/', '') || 'current/'}${f.replace('.json', '')}`, list.filter((x) => x.title));
     }
@@ -127,17 +152,39 @@ export function buildShortTitles(perProgram = boxTitles(), hand = read('scripts/
   return { titles, bad, counts: { titles: all.size, hand: nHand, rule: nRule, unchanged: same } };
 }
 
+// class title -> the name its plan row shows, only for one whose box name (two lines on the chart) is too long for
+// the plan's one line: the stronger abbreviations, or a hand name (rows{} in scripts/short-titles-hand.json)
+export function buildRowNames(titles, perProgram = planTitles(), hand = read('scripts/short-titles-hand.json')?.rows || {}) {
+  const rows = {}, bad = [];
+  let nHand = 0;
+  const all = new Map([...perProgram.values()].flat().map((x) => [x.title, x]));
+  for (const [t, x] of [...all].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+    const box = x.parts?.length > 1 ? titles[t] || shortJoin(x.parts.map((p) => titles[p] ?? p)) : titles[t] ?? t;
+    if (hand[t] === undefined && fitsRow(box)) continue;
+    // a lab reads like its lecture's box: "Circuits" -> "Circuits Lab"
+    const lec = /^(.+?)\s+Lab(?:oratory)?$/i.exec(t)?.[1];
+    const tries = [lec && titles[lec] && ruleShort(`${titles[lec]} Lab`, fitsRow), ruleShort(t, fitsRow), ruleShort(box, fitsRow)].filter(Boolean);
+    const s = hand[t] ?? (tries.find((r) => r.fits) || tries[0]).short;
+    if (hand[t] !== undefined) nHand++;
+    if (!fitsRow(s)) { bad.push(`row: ${t} -> ${s}`); continue; }
+    rows[t] = s;
+  }
+  return { rows, bad, counts: { rowHand: nHand } };
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { titles, bad, counts } = buildShortTitles();
   const req = buildReqLabels();
+  const row = buildRowNames(titles);
   const doc = {
     generated: new Date().toISOString().slice(0, 10),
-    about: 'Short names. titles: full catalog class title -> the short name its flowchart box shows. labels: a requirement row\'s catalog wording -> the short label its box and plan row show ("" = the requirement group\'s name). Anything not listed is shown as it is. The class sheet keeps the full wording. Built by scripts/build-short-titles.mjs from data/; hand names in scripts/short-titles-hand.json.',
+    about: 'Short names. titles: full catalog class title -> the short name its flowchart box shows. labels: a requirement row\'s catalog wording -> the short label its box and plan row show ("" = the requirement group\'s name). rows: full class title -> the shorter name its one-line plan row shows. Anything not listed is shown as it is. The class sheet keeps the full wording. Built by scripts/build-short-titles.mjs from data/; hand names in scripts/short-titles-hand.json.',
     ...counts,
     ...req.counts,
     titles,
     labels: req.labels,
     names: req.names,
+    rows: row.rows,
   };
   // the same names as before keep the day they were built: the file then does not change (the program refresh
   // runs this every month and would otherwise publish a new date and nothing else)
@@ -145,6 +192,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   try { was = readFileSync(ROOT + 'data/short-titles.json', 'utf8'); } catch {}
   writeFileSync(ROOT + 'data/short-titles.json', JSON.stringify(keepDate(doc, was, 'generated'), null, 1) + '\n');
   console.log(`data/short-titles.json: ${counts.titles} box titles (${counts.hand} hand, ${counts.rule} rule, ${counts.unchanged} already short); ${req.counts.labels} requirement labels (${req.counts.labelHand} hand)`);
-  const all = [...bad, ...req.bad];
+  const all = [...bad, ...req.bad, ...row.bad];
   if (all.length) { console.error(`${all.length} short names don't fit; add hand names in scripts/short-titles-hand.json:\n` + all.join('\n')); process.exit(1); }
 }

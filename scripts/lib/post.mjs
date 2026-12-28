@@ -55,7 +55,9 @@ export function labelMatch(a, b) {
 export function nameChoices(items, gradPlan, courses = {}) {
   const known = new Set(items.filter((i) => i.type !== 'course').map((i) => i.label));
   const pool = new Map(); // label -> credits on the plan
-  for (const t of gradPlan) for (const x of t.items) if (x.label && !known.has(x.label)) pool.set(x.label, (pool.get(x.label) || 0) + (x.credits || 0));
+  // (a plan row for one class, "MUSC 1150 , or equivalent exam", "ART 4840", names no list; "HUM 3000+" does)
+  const oneClass = (l) => /^\(?[A-Z]{2,5} \d{4}[A-Z]{0,2}(?![\dA-Za-z]|\s*\+)/.test(l);
+  for (const t of gradPlan) for (const x of t.items) if (x.label && !known.has(x.label) && !oneClass(x.label)) pool.set(x.label, (pool.get(x.label) || 0) + (x.credits || 0));
   const take = (l) => { pool.delete(l); return l; };
   const done = new Set();
   // a requirement label the plan uses word for word already links the two: keep it (unless it is a Gen Ed
@@ -103,12 +105,22 @@ export function nameChoices(items, gradPlan, courses = {}) {
       if (own.length) {
         const same = labels.filter((l) => pool.get(l) === it.credits && own.every((w) => wordIn(w, coreWords(l))));
         if (same.length === 1) hit = same[0];
+        // the list's own words hold the plan's name for it ("Complete one of these choral/instrumental tracks",
+        // "Choral/Instrumental Track")
+        if (!hit && !it.tracks) hit = labels.find((l) => { const w = coreWords(l); return w.length >= 2 && w.every((x) => wordIn(x, own)) && !/\belectives?\b/i.test(l); });
       }
     }
     if (!hit && !it.tracks) {
       // (a bare "Elective" only for a list under an "Electives" area header)
-      const el = labels.filter((l) => /\belectives?\b/i.test(l) && (!/^electives?$/i.test(l.trim()) || /elective/i.test(it.area || '')) && pool.get(l) === it.credits && !catOfLabel(l));
+      // ("BFA Specialization Elective" is no name for a list of the core)
+      const el = labels.filter((l) => /\belectives?\b/i.test(l) && !(/\bspeciali[sz]ation\b/i.test(l) && /\bcore\b/i.test(it.area || '')) && (!/^electives?$/i.test(l.trim()) || /elective/i.test(it.area || '')) && pool.get(l) === it.credits && !catOfLabel(l));
       if (el.length === 1) hit = el[0];
+    }
+    // a list of classes taken again each semester (all "R" codes) and the one plan row that comes back every
+    // semester, adding up to the same credits: "Large Ensemble" x6 = the six credits of choirs and orchestras
+    if (!hit && !it.tracks && it.options.every((o) => o.codes.every((c) => /\dR$/.test(c)))) {
+      const again = labels.filter((l) => pool.get(l) === it.credits && gradPlan.filter((t) => t.items.some((x) => x.label === l)).length >= 3);
+      if (again.length === 1) hit = again[0];
     }
     if (hit) { it.label = take(hit); continue; }
     it.label = it.tracks ? `Choose ${it.pick.tracks || 1} track${(it.pick.tracks || 1) > 1 ? 's' : ''}` : it.pick.credits ? `Choose ${it.pick.credits} credits` : `Choose ${it.pick.count}`;

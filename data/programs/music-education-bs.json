@@ -1,1851 +1,1852 @@
 {
- "id": "music-education-bs",
- "name": "Music Education, B.S.",
- "url": "https://catalog.uvu.edu/arts/music/music-education-bs/",
- "catalogYear": "2026-2027",
- "fetched": "2026-10-18",
- "totalCredits": 124,
- "requirements": [
-  {
-   "type": "course",
-   "area": "General Education Requirements",
-   "code": "ENGL 1010",
-   "alts": [
-    "ENGL 1005"
-   ],
-   "credits": 3,
-   "src": "General Education Requirements (27 credits) › ENGL 1010 Introduction to Academic Writing | 3 or ENGL 1005 Foundations of Academic Writing",
-   "creditsBy": {
-    "ENGL 1010": 3,
-    "ENGL 1005": 4
-   }
-  },
-  {
-   "type": "course",
-   "area": "General Education Requirements",
-   "code": "ENGL 2010",
-   "alts": [],
-   "credits": 3,
-   "src": "General Education Requirements (27 credits) › ENGL 2010 Intermediate Academic Writing | 3"
-  },
-  {
-   "type": "choice",
-   "area": "General Education Requirements",
-   "label": "Choose one of the following: (Note: A higher level MATH course may substitute for this requirement)",
-   "pick": {
-    "count": 1
-   },
-   "credits": 3,
-   "options": [
-    {
-     "codes": [
-      "MAT 1030"
-     ],
-     "credits": 3,
-     "recommended": true
-    },
-    {
-     "codes": [
-      "MAT 1035"
-     ],
-     "credits": 6
-    }
-   ],
-   "text": "Choose one of the following: (Note: A higher level MATH course may substitute for this requirement)",
-   "src": "General Education Requirements (27 credits) › Choose one of the following: (Note: A higher level MATH course may substitute for this requirement) | 3"
-  },
-  {
-   "type": "choice",
-   "area": "General Education Requirements",
-   "label": "Choose one of the following:",
-   "pick": {
-    "count": 1
-   },
-   "credits": 3,
-   "options": [
-    {
-     "codes": [
-      "HIST 2700",
-      "HIST 2710"
-     ],
-     "credits": 6
-    },
-    {
-     "codes": [
-      "HIST 1700"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "HIST 1740"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "POLS 1000"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "POLS 1100"
-     ],
-     "credits": 3
-    }
-   ],
-   "text": "Choose one of the following:",
-   "src": "General Education Requirements (27 credits) › Choose one of the following: | 3",
-   "notes": [
-    "Distribution Courses:"
-   ]
-  },
-  {
-   "type": "placeholder",
-   "area": "General Education Requirements",
-   "label": "Biology",
-   "credits": 3,
-   "src": "General Education Requirements (27 credits) › Biology | 3"
-  },
-  {
-   "type": "placeholder",
-   "area": "General Education Requirements",
-   "label": "Physical Science",
-   "credits": 3,
-   "src": "General Education Requirements (27 credits) › Physical Science | 3",
-   "recommended": [
-    "PHYS 1750"
-   ]
-  },
-  {
-   "type": "placeholder",
-   "area": "General Education Requirements",
-   "label": "Humanities",
-   "credits": 3,
-   "src": "General Education Requirements (27 credits) › Humanities | 3"
-  },
-  {
-   "type": "placeholder",
-   "area": "General Education Requirements",
-   "label": "Social/Behavioral Science",
-   "credits": 3,
-   "src": "General Education Requirements (27 credits) › Social/Behavioral Science | 3",
-   "recommended": [
-    "PSY 1100"
-   ]
-  },
-  {
-   "type": "placeholder",
-   "area": "General Education Requirements",
-   "label": "Personal, Professional and Civic Growth",
-   "credits": 3,
-   "src": "General Education Requirements (27 credits) › Personal, Professional and Civic Growth | 3"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 1110",
-   "alts": [],
-   "credits": 3,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 1110 Music Theory I | 3"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 1115",
-   "alts": [],
-   "credits": 1,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 1115 Music Notation and Score Preparation | 1"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 1120",
-   "alts": [],
-   "credits": 3,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 1120 Music Theory II | 3"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 1130",
-   "alts": [],
-   "credits": 1,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 1130 Aural Skills I | 1"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 1140",
-   "alts": [],
-   "credits": 1,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 1140 Aural Skills II | 1"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 1390",
-   "alts": [],
-   "credits": 1,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 1390 Survey of Recording Techniques | 1"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 2110",
-   "alts": [],
-   "credits": 3,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 2110 Music Theory III | 3"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 2125",
-   "alts": [],
-   "credits": 3,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 2125 Music Theory IV | 3"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 2130",
-   "alts": [],
-   "credits": 1,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 2130 Aural Skills III | 1"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 2140",
-   "alts": [],
-   "credits": 1,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 2140 Aural Skills IV | 1"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 2350",
-   "alts": [],
-   "credits": 2,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 2350 Fundamentals of Conducting | 2"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 3490G",
-   "alts": [],
-   "credits": 3,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 3490G Global Musical Styles and Ideas | 3"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 3450",
-   "alts": [],
-   "credits": 3,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 3450 Music History and Literature I | 3"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 3451",
-   "alts": [],
-   "credits": 3,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 3451 Music History and Literature II | 3"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 4130",
-   "alts": [],
-   "credits": 2,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 4130 Scoring and Arranging | 2"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 1800",
-   "alts": [],
-   "credits": 3,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 1800 Introduction to Music Education | 3"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 3409",
-   "alts": [],
-   "credits": 2,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 3409 Secondary General Music Methods | 2"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 4780",
-   "alts": [],
-   "credits": 2,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 4780 Pre-Service Student Teaching | 2"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 4785",
-   "alts": [],
-   "credits": 2,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 4785 Student Teaching Seminar | 2"
-  },
-  {
-   "type": "choice",
-   "area": "Discipline Core Requirements",
-   "label": "MUSC 1150 , or equivalent exam",
-   "pick": {
-    "credits": 13
-   },
-   "credits": 13,
-   "options": [
-    {
-     "codes": [
-      "MUSC 2001"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 2002"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3620"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3630"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 4240"
-     ],
-     "credits": 2
-    },
-    {
-     "codes": [
-      "MUSC 4150"
-     ],
-     "credits": 2
-    },
-    {
-     "codes": [
-      "MUSC 4220"
-     ],
-     "credits": 2
-    },
-    {
-     "codes": [
-      "MUSC 4221"
-     ],
-     "credits": 2
-    },
-    {
-     "codes": [
-      "MUSC 3620"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3630"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3649"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3659"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3679"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3150"
-     ],
-     "credits": 2
-    },
-    {
-     "codes": [
-      "MUSC 3690"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 4340"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 4360"
-     ],
-     "credits": 2
-    },
-    {
-     "codes": [
-      "MUSC 4370"
-     ],
-     "credits": 2
-    },
-    {
-     "codes": [
-      "MUSC 3415"
-     ],
-     "credits": 2
-    },
-    {
-     "codes": [
-      "MUSC 3620"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3630"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3649"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3679"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3659"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3150"
-     ],
-     "credits": 2
-    },
-    {
-     "codes": [
-      "MUSC 4360"
-     ],
-     "credits": 2
-    },
-    {
-     "codes": [
-      "MUSC 4370"
-     ],
-     "credits": 2
-    }
-   ],
-   "src": "Discipline Core Requirements (97 credits) › Complete one of these choral/instrumental tracks | 13",
-   "notes": [
-    "Choral students complete these 13 credits",
-    "Complete 1 credit of MUSC courses not already required for the degree",
-    "Band students complete these 13 credits:",
-    "Orchestra students complete these 13 credits:",
-    "Performance Skills Development Courses"
-   ]
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 2500R",
-   "alts": [],
-   "credits": 4,
-   "repeat": 4,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 2500R Private Lessons for Music Majors (1) (Repeated 4 times on major instrument or voice) (Includes completion of sophomore review) | 4",
-   "creditsEach": 1
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 2510R",
-   "alts": [],
-   "credits": 4,
-   "repeat": 4,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 2510R Performance Class (1) (Repeated 4 times on major instrument or voice) (Includes completion of sophomore review) | 4",
-   "creditsEach": 1
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 4500R",
-   "alts": [],
-   "credits": 2,
-   "repeat": 2,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 4500R Advanced Private Lessons for Music Majors (1) (Repeated 2 times on major instrument or voice) (Includes completion of 30-minute senior recital) | 2",
-   "creditsEach": 1
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "MUSC 4510R",
-   "alts": [],
-   "credits": 2,
-   "repeat": 2,
-   "src": "Discipline Core Requirements (97 credits) › MUSC 4510R Performance Class (1) (Repeated 2 times) | 2",
-   "creditsEach": 1
-  },
-  {
-   "type": "choice",
-   "area": "Discipline Core Requirements",
-   "label": "MUSC 1160 , or equivalent exam",
-   "pick": {
-    "credits": 6
-   },
-   "credits": 6,
-   "options": [
-    {
-     "codes": [
-      "MUSC 3220R"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3270R"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3280R"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3300R"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3320R"
-     ],
-     "credits": 1
-    },
-    {
-     "codes": [
-      "MUSC 3700R"
-     ],
-     "credits": 1
-    }
-   ],
-   "text": "Complete 6 credits from the following on your major instrument (as assigned):",
-   "src": "Discipline Core Requirements (97 credits) › Complete 6 credits from the following on your major instrument (as assigned): | 6",
-   "notes": [
-    "Secondary Education Courses"
-   ]
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "EDSC 1010",
-   "alts": [],
-   "credits": 2,
-   "src": "Discipline Core Requirements (97 credits) › EDSC 1010 Introduction to Education | 2"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "EDSC 3000",
-   "alts": [],
-   "credits": 3,
-   "src": "Discipline Core Requirements (97 credits) › EDSC 3000 Educational Psychology | 3"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "EDSC 3250G",
-   "alts": [],
-   "credits": 2,
-   "src": "Discipline Core Requirements (97 credits) › EDSC 3250G Equitable Technology Integration | 2"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "EDSP 3400G",
-   "alts": [],
-   "credits": 2,
-   "src": "Discipline Core Requirements (97 credits) › EDSP 3400G Exceptional Students | 2"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "EDSC 4440",
-   "alts": [],
-   "credits": 3,
-   "src": "Discipline Core Requirements (97 credits) › EDSC 4440 Content Area Literacies | 3"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "EDSC 4450G",
-   "alts": [],
-   "credits": 3,
-   "src": "Discipline Core Requirements (97 credits) › EDSC 4450G Multicultural and Multilingual Education | 3"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "EDSC 4550G",
-   "alts": [],
-   "credits": 3,
-   "src": "Discipline Core Requirements (97 credits) › EDSC 4550G Secondary Curriculum Instruction and Assessment | 3"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "EDSC 4850",
-   "alts": [],
-   "credits": 6,
-   "src": "Discipline Core Requirements (97 credits) › EDSC 4850 Student Teaching Secondary (4-10) | 6"
-  },
-  {
-   "type": "course",
-   "area": "Discipline Core Requirements",
-   "code": "EDSC 4990",
-   "alts": [],
-   "credits": 2,
-   "src": "Discipline Core Requirements (97 credits) › EDSC 4990 Teacher Assessment Project | 2"
-  }
- ],
- "gradPlan": [
-  {
-   "label": "Semester 1",
-   "items": [
-    {
-     "code": "MUSC 1110",
-     "credits": 3
-    },
-    {
-     "code": "MUSC 1130",
-     "credits": 1
-    },
-    {
-     "label": "MUSC 1150 , or equivalent exam",
-     "credits": null,
-     "recommended": [
-      "MUSC 1150"
-     ]
-    },
-    {
-     "code": "MUSC 1800",
-     "credits": 3
-    },
-    {
-     "code": "MUSC 2500R",
-     "credits": 1
-    },
-    {
-     "code": "MUSC 2510R",
-     "credits": 1
-    },
-    {
-     "label": "Large Ensemble",
-     "credits": 1
-    },
-    {
-     "code": "ENGL 1010",
-     "credits": 3
-    },
-    {
-     "code": "MAT 1030",
-     "credits": 3
-    },
-    {
-     "label": "Concert Attendance",
-     "credits": null
-    }
-   ]
-  },
-  {
-   "label": "Semester 2",
-   "items": [
-    {
-     "code": "MUSC 1120",
-     "credits": 3
-    },
-    {
-     "code": "MUSC 1140",
-     "credits": 1
-    },
-    {
-     "code": "MUSC 2500R",
-     "credits": 1
-    },
-    {
-     "label": "MUSC 1160 , or equivalent exam",
-     "credits": null,
-     "recommended": [
-      "MUSC 1160"
-     ]
-    },
-    {
-     "code": "MUSC 2510R",
-     "credits": 1
-    },
-    {
-     "label": "Large Ensemble",
-     "credits": 1
-    },
-    {
-     "code": "MUSC 1115",
-     "credits": 1
-    },
-    {
-     "code": "MUSC 1390",
-     "credits": 1
-    },
-    {
-     "code": "ENGL 2010",
-     "credits": 3
-    },
-    {
-     "label": "American Institutions Distribution",
-     "credits": 3
-    },
-    {
-     "code": "EDSC 1010",
-     "credits": 2
-    },
-    {
-     "label": "Concert Attendance",
-     "credits": null
-    }
-   ]
-  },
-  {
-   "label": "Semester 3",
-   "items": [
-    {
-     "code": "MUSC 2110",
-     "credits": 3
-    },
-    {
-     "code": "MUSC 2130",
-     "credits": 1
-    },
-    {
-     "label": "MUSC 2150 , or equivalent exam",
-     "credits": null,
-     "recommended": [
-      "MUSC 2150"
-     ]
-    },
-    {
-     "code": "MUSC 2500R",
-     "credits": 1
-    },
-    {
-     "code": "MUSC 2510R",
-     "credits": 1
-    },
-    {
-     "label": "Large Ensemble",
-     "credits": 1
-    },
-    {
-     "code": "MUSC 2350",
-     "credits": 2
-    },
-    {
-     "code": "MUSC 3620",
-     "credits": 1
-    },
-    {
-     "label": "Choral/Instrumental Track",
-     "credits": 1,
-     "alts": [
-      "MUSC 2001",
-      "MUSC 3649"
-     ],
-     "options": [
-      [
-       "MUSC 2001"
+  "id": "music-education-bs",
+  "name": "Music Education, B.S.",
+  "url": "https://catalog.uvu.edu/arts/music/music-education-bs/",
+  "catalogYear": "2026-2027",
+  "fetched": "2026-10-18",
+  "totalCredits": 124,
+  "requirements": [
+    {
+      "type": "course",
+      "area": "General Education Requirements",
+      "code": "ENGL 1010",
+      "alts": [
+        "ENGL 1005"
       ],
-      [
-       "MUSC 3649"
+      "credits": 3,
+      "src": "General Education Requirements (27 credits) › ENGL 1010 Introduction to Academic Writing | 3 or ENGL 1005 Foundations of Academic Writing",
+      "creditsBy": {
+        "ENGL 1010": 3,
+        "ENGL 1005": 4
+      }
+    },
+    {
+      "type": "course",
+      "area": "General Education Requirements",
+      "code": "ENGL 2010",
+      "alts": [],
+      "credits": 3,
+      "src": "General Education Requirements (27 credits) › ENGL 2010 Intermediate Academic Writing | 3"
+    },
+    {
+      "type": "choice",
+      "area": "General Education Requirements",
+      "label": "Choose one of the following: (Note: A higher level MATH course may substitute for this requirement)",
+      "pick": {
+        "count": 1
+      },
+      "credits": 3,
+      "options": [
+        {
+          "codes": [
+            "MAT 1030"
+          ],
+          "credits": 3,
+          "recommended": true
+        },
+        {
+          "codes": [
+            "MAT 1035"
+          ],
+          "credits": 6
+        }
+      ],
+      "text": "Choose one of the following: (Note: A higher level MATH course may substitute for this requirement)",
+      "src": "General Education Requirements (27 credits) › Choose one of the following: (Note: A higher level MATH course may substitute for this requirement) | 3"
+    },
+    {
+      "type": "choice",
+      "area": "General Education Requirements",
+      "label": "Choose one of the following:",
+      "pick": {
+        "count": 1
+      },
+      "credits": 3,
+      "options": [
+        {
+          "codes": [
+            "HIST 2700",
+            "HIST 2710"
+          ],
+          "credits": 6
+        },
+        {
+          "codes": [
+            "HIST 1700"
+          ],
+          "credits": 3
+        },
+        {
+          "codes": [
+            "HIST 1740"
+          ],
+          "credits": 3
+        },
+        {
+          "codes": [
+            "POLS 1000"
+          ],
+          "credits": 3
+        },
+        {
+          "codes": [
+            "POLS 1100"
+          ],
+          "credits": 3
+        }
+      ],
+      "text": "Choose one of the following:",
+      "src": "General Education Requirements (27 credits) › Choose one of the following: | 3",
+      "notes": [
+        "Distribution Courses:"
       ]
-     ]
     },
     {
-     "label": "Physical Science",
-     "credits": 3,
-     "recommended": [
-      "PHYS 1750"
-     ],
-     "text": "Physical Science Distribution (PHYS 1750 recommended)"
+      "type": "placeholder",
+      "area": "General Education Requirements",
+      "label": "Biology",
+      "credits": 3,
+      "src": "General Education Requirements (27 credits) › Biology | 3"
     },
     {
-     "label": "Concert Attendance",
-     "credits": null
-    }
-   ]
-  },
-  {
-   "label": "Semester 4",
-   "items": [
-    {
-     "label": "Humanities",
-     "credits": 3,
-     "text": "Humanities Distribution"
-    },
-    {
-     "label": "Personal, Professional and Civic Growth",
-     "credits": 3,
-     "text": "Personal, Professional and Civic Growth Distribution"
-    },
-    {
-     "label": "Social/Behavioral Science",
-     "credits": 3,
-     "recommended": [
-      "PSY 1100"
-     ],
-     "text": "Social/Behavioral Science Distribution (PSY 1100 recommended)"
-    },
-    {
-     "code": "MUSC 2125",
-     "credits": 3
-    },
-    {
-     "code": "MUSC 2140",
-     "credits": 1
-    },
-    {
-     "label": "MUSC 2160 , or equivalent exam",
-     "credits": null,
-     "recommended": [
-      "MUSC 2160"
-     ]
-    },
-    {
-     "code": "MUSC 2500R",
-     "credits": 1
-    },
-    {
-     "code": "MUSC 2510R",
-     "credits": 1
-    },
-    {
-     "label": "Large Ensemble",
-     "credits": 1
-    },
-    {
-     "label": "Choral/Instrumental Track",
-     "credits": 1,
-     "alts": [
-      "MUSC 2002",
-      "MUSC 3630"
-     ],
-     "options": [
-      [
-       "MUSC 2002"
-      ],
-      [
-       "MUSC 3630"
+      "type": "placeholder",
+      "area": "General Education Requirements",
+      "label": "Physical Science",
+      "credits": 3,
+      "src": "General Education Requirements (27 credits) › Physical Science | 3",
+      "recommended": [
+        "PHYS 1750"
       ]
-     ]
     },
     {
-     "label": "Concert Attendance",
-     "credits": null
+      "type": "placeholder",
+      "area": "General Education Requirements",
+      "label": "Humanities",
+      "credits": 3,
+      "src": "General Education Requirements (27 credits) › Humanities | 3"
     },
     {
-     "label": "Pass Sophomore Review",
-     "credits": null
-    }
-   ]
-  },
-  {
-   "label": "Semester 5",
-   "items": [
-    {
-     "code": "MUSC 3450",
-     "credits": 3
-    },
-    {
-     "code": "MUSC 4130",
-     "credits": 2
-    },
-    {
-     "code": "MUSC 4500R",
-     "credits": 1
-    },
-    {
-     "code": "MUSC 4510R",
-     "credits": 1
-    },
-    {
-     "label": "Large Ensemble",
-     "credits": 1
-    },
-    {
-     "label": "Choral or Instrumental Track",
-     "credits": 3,
-     "alts": [
-      "MUSC 4240",
-      "MUSC 4220",
-      "MUSC 4360",
-      "MUSC 3659",
-      "MUSC 3415"
-     ],
-     "options": [
-      [
-       "MUSC 4240"
-      ],
-      [
-       "MUSC 4220"
-      ],
-      [
-       "MUSC 4360"
-      ],
-      [
-       "MUSC 3659"
-      ],
-      [
-       "MUSC 3415"
+      "type": "placeholder",
+      "area": "General Education Requirements",
+      "label": "Social/Behavioral Science",
+      "credits": 3,
+      "src": "General Education Requirements (27 credits) › Social/Behavioral Science | 3",
+      "recommended": [
+        "PSY 1100"
       ]
-     ]
     },
     {
-     "label": "Biology",
-     "credits": 3,
-     "text": "Biology Distribution"
+      "type": "placeholder",
+      "area": "General Education Requirements",
+      "label": "Personal, Professional and Civic Growth",
+      "credits": 3,
+      "src": "General Education Requirements (27 credits) › Personal, Professional and Civic Growth | 3"
     },
     {
-     "code": "EDSP 3400G",
-     "credits": 2
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 1110",
+      "alts": [],
+      "credits": 3,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 1110 Music Theory I | 3"
     },
     {
-     "label": "Concert Attendance",
-     "credits": null
-    }
-   ]
-  },
-  {
-   "label": "Semester 6",
-   "items": [
-    {
-     "code": "MUSC 3451",
-     "credits": 3
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 1115",
+      "alts": [],
+      "credits": 1,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 1115 Music Notation and Score Preparation | 1"
     },
     {
-     "code": "MUSC 4500R",
-     "credits": 1
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 1120",
+      "alts": [],
+      "credits": 3,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 1120 Music Theory II | 3"
     },
     {
-     "code": "MUSC 4510R",
-     "credits": 1
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 1130",
+      "alts": [],
+      "credits": 1,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 1130 Aural Skills I | 1"
     },
     {
-     "label": "Large Ensemble",
-     "credits": 1
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 1140",
+      "alts": [],
+      "credits": 1,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 1140 Aural Skills II | 1"
     },
     {
-     "code": "MUSC 3409",
-     "credits": 2
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 1390",
+      "alts": [],
+      "credits": 1,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 1390 Survey of Recording Techniques | 1"
     },
     {
-     "label": "Choral/Instrumental Track",
-     "credits": 2,
-     "alts": [
-      "MUSC 4221",
-      "MUSC 4370"
-     ],
-     "options": [
-      [
-       "MUSC 4221"
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 2110",
+      "alts": [],
+      "credits": 3,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 2110 Music Theory III | 3"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 2125",
+      "alts": [],
+      "credits": 3,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 2125 Music Theory IV | 3"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 2130",
+      "alts": [],
+      "credits": 1,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 2130 Aural Skills III | 1"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 2140",
+      "alts": [],
+      "credits": 1,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 2140 Aural Skills IV | 1"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 2350",
+      "alts": [],
+      "credits": 2,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 2350 Fundamentals of Conducting | 2"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 3490G",
+      "alts": [],
+      "credits": 3,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 3490G Global Musical Styles and Ideas | 3"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 3450",
+      "alts": [],
+      "credits": 3,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 3450 Music History and Literature I | 3"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 3451",
+      "alts": [],
+      "credits": 3,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 3451 Music History and Literature II | 3"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 4130",
+      "alts": [],
+      "credits": 2,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 4130 Scoring and Arranging | 2"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 1800",
+      "alts": [],
+      "credits": 3,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 1800 Introduction to Music Education | 3"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 3409",
+      "alts": [],
+      "credits": 2,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 3409 Secondary General Music Methods | 2"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 4780",
+      "alts": [],
+      "credits": 2,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 4780 Pre-Service Student Teaching | 2"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 4785",
+      "alts": [],
+      "credits": 2,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 4785 Student Teaching Seminar | 2"
+    },
+    {
+      "type": "choice",
+      "area": "Discipline Core Requirements",
+      "label": "Choral/Instrumental Track",
+      "pick": {
+        "credits": 13
+      },
+      "credits": 13,
+      "options": [
+        {
+          "codes": [
+            "MUSC 2001"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 2002"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3620"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3630"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 4240"
+          ],
+          "credits": 2
+        },
+        {
+          "codes": [
+            "MUSC 4150"
+          ],
+          "credits": 2
+        },
+        {
+          "codes": [
+            "MUSC 4220"
+          ],
+          "credits": 2
+        },
+        {
+          "codes": [
+            "MUSC 4221"
+          ],
+          "credits": 2
+        },
+        {
+          "codes": [
+            "MUSC 3620"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3630"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3649"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3659"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3679"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3150"
+          ],
+          "credits": 2
+        },
+        {
+          "codes": [
+            "MUSC 3690"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 4340"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 4360"
+          ],
+          "credits": 2
+        },
+        {
+          "codes": [
+            "MUSC 4370"
+          ],
+          "credits": 2
+        },
+        {
+          "codes": [
+            "MUSC 3415"
+          ],
+          "credits": 2
+        },
+        {
+          "codes": [
+            "MUSC 3620"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3630"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3649"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3679"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3659"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3150"
+          ],
+          "credits": 2
+        },
+        {
+          "codes": [
+            "MUSC 4360"
+          ],
+          "credits": 2
+        },
+        {
+          "codes": [
+            "MUSC 4370"
+          ],
+          "credits": 2
+        }
       ],
-      [
-       "MUSC 4370"
+      "src": "Discipline Core Requirements (97 credits) › Complete one of these choral/instrumental tracks | 13",
+      "notes": [
+        "Choral students complete these 13 credits",
+        "Complete 1 credit of MUSC courses not already required for the degree",
+        "Band students complete these 13 credits:",
+        "Orchestra students complete these 13 credits:",
+        "Performance Skills Development Courses"
       ]
-     ]
     },
     {
-     "label": "Choral/Instrumental Track",
-     "credits": 2,
-     "alts": [
-      "MUSC 4150",
-      "MUSC 3150"
-     ],
-     "options": [
-      [
-       "MUSC 4150"
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 2500R",
+      "alts": [],
+      "credits": 4,
+      "repeat": 4,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 2500R Private Lessons for Music Majors (1) (Repeated 4 times on major instrument or voice) (Includes completion of sophomore review) | 4",
+      "creditsEach": 1
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 2510R",
+      "alts": [],
+      "credits": 4,
+      "repeat": 4,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 2510R Performance Class (1) (Repeated 4 times on major instrument or voice) (Includes completion of sophomore review) | 4",
+      "creditsEach": 1
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 4500R",
+      "alts": [],
+      "credits": 2,
+      "repeat": 2,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 4500R Advanced Private Lessons for Music Majors (1) (Repeated 2 times on major instrument or voice) (Includes completion of 30-minute senior recital) | 2",
+      "creditsEach": 1
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "MUSC 4510R",
+      "alts": [],
+      "credits": 2,
+      "repeat": 2,
+      "src": "Discipline Core Requirements (97 credits) › MUSC 4510R Performance Class (1) (Repeated 2 times) | 2",
+      "creditsEach": 1
+    },
+    {
+      "type": "choice",
+      "area": "Discipline Core Requirements",
+      "label": "Large Ensemble",
+      "pick": {
+        "credits": 6
+      },
+      "credits": 6,
+      "options": [
+        {
+          "codes": [
+            "MUSC 3220R"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3270R"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3280R"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3300R"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3320R"
+          ],
+          "credits": 1
+        },
+        {
+          "codes": [
+            "MUSC 3700R"
+          ],
+          "credits": 1
+        }
       ],
-      [
-       "MUSC 3150"
+      "text": "Complete 6 credits from the following on your major instrument (as assigned):",
+      "src": "Discipline Core Requirements (97 credits) › Complete 6 credits from the following on your major instrument (as assigned): | 6",
+      "notes": [
+        "Secondary Education Courses"
       ]
-     ]
     },
     {
-     "code": "EDSC 3000",
-     "credits": 3
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "EDSC 1010",
+      "alts": [],
+      "credits": 2,
+      "src": "Discipline Core Requirements (97 credits) › EDSC 1010 Introduction to Education | 2"
     },
     {
-     "code": "EDSC 4450G",
-     "credits": 3
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "EDSC 3000",
+      "alts": [],
+      "credits": 3,
+      "src": "Discipline Core Requirements (97 credits) › EDSC 3000 Educational Psychology | 3"
     },
     {
-     "label": "Concert Attendance",
-     "credits": null
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "EDSC 3250G",
+      "alts": [],
+      "credits": 2,
+      "src": "Discipline Core Requirements (97 credits) › EDSC 3250G Equitable Technology Integration | 2"
     },
     {
-     "label": "Pass Music Education Recital",
-     "credits": null
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "EDSP 3400G",
+      "alts": [],
+      "credits": 2,
+      "src": "Discipline Core Requirements (97 credits) › EDSP 3400G Exceptional Students | 2"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "EDSC 4440",
+      "alts": [],
+      "credits": 3,
+      "src": "Discipline Core Requirements (97 credits) › EDSC 4440 Content Area Literacies | 3"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "EDSC 4450G",
+      "alts": [],
+      "credits": 3,
+      "src": "Discipline Core Requirements (97 credits) › EDSC 4450G Multicultural and Multilingual Education | 3"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "EDSC 4550G",
+      "alts": [],
+      "credits": 3,
+      "src": "Discipline Core Requirements (97 credits) › EDSC 4550G Secondary Curriculum Instruction and Assessment | 3"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "EDSC 4850",
+      "alts": [],
+      "credits": 6,
+      "src": "Discipline Core Requirements (97 credits) › EDSC 4850 Student Teaching Secondary (4-10) | 6"
+    },
+    {
+      "type": "course",
+      "area": "Discipline Core Requirements",
+      "code": "EDSC 4990",
+      "alts": [],
+      "credits": 2,
+      "src": "Discipline Core Requirements (97 credits) › EDSC 4990 Teacher Assessment Project | 2"
     }
-   ]
-  },
-  {
-   "label": "Semester 7",
-   "items": [
-    {
-     "code": "MUSC 3490G",
-     "credits": 3
-    },
-    {
-     "code": "MUSC 4780",
-     "credits": 2
-    },
-    {
-     "label": "Choral/Instrumental Track",
-     "credits": 3,
-     "alts": [
-      "MUSC 3630",
-      "MUSC 3679",
-      "MUSC 3690",
-      "MUSC 4340"
-     ],
-     "options": [
-      [
-       "MUSC 3630"
-      ],
-      [
-       "MUSC 3679"
-      ],
-      [
-       "MUSC 3690"
-      ],
-      [
-       "MUSC 4340"
-      ]
-     ]
-    },
-    {
-     "code": "EDSC 3250G",
-     "credits": 2
-    },
-    {
-     "code": "EDSC 4440",
-     "credits": 3
-    },
-    {
-     "code": "EDSC 4550G",
-     "credits": 3
-    },
-    {
-     "label": "Apply for Student Teaching",
-     "credits": null
-    }
-   ]
-  },
-  {
-   "label": "Semester 8",
-   "items": [
-    {
-     "code": "MUSC 4785",
-     "credits": 2
-    },
-    {
-     "code": "EDSC 4850",
-     "credits": 6
-    },
-    {
-     "code": "EDSC 4990",
-     "credits": 2
-    }
-   ]
-  }
- ],
- "courses": {
-  "EDSC 1010": {
-   "title": "Introduction to Education",
-   "credits": 2
-  },
-  "EDSC 3000": {
-   "title": "Educational Psychology",
-   "credits": 3,
-   "prereqText": "Admission to Professional Education Program and University Advanced Standing",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "Admission to Professional Education Program",
-    "University Advanced Standing"
-   ],
-   "gate": "admission",
-   "gateText": "Admission to Professional Education Program and University Advanced Standing"
-  },
-  "EDSC 3250G": {
-   "title": "Equitable Technology Integration",
-   "credits": 2,
-   "prereqText": "Admission to Professional Education Program and University Advanced Standing",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "Admission to Professional Education Program",
-    "University Advanced Standing"
-   ],
-   "gate": "admission",
-   "gateText": "Admission to Professional Education Program and University Advanced Standing"
-  },
-  "EDSC 4440": {
-   "title": "Content Area Literacies",
-   "credits": 3,
-   "prereqText": "University Advanced Standing and admission to Professional Education Program or permission of department chair",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing",
-    "admission to Professional Education Program or permission of department chair"
-   ],
-   "gate": "admission",
-   "gateText": "University Advanced Standing and admission to Professional Education Program or permission of department chair"
-  },
-  "EDSC 4450G": {
-   "title": "Multicultural and Multilingual Education",
-   "credits": 3,
-   "prereqText": "University Advanced Standing and admission to Professional Education Program or permission of department chair",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing",
-    "admission to Professional Education Program or permission of department chair"
-   ],
-   "gate": "admission",
-   "gateText": "University Advanced Standing and admission to Professional Education Program or permission of department chair"
-  },
-  "EDSC 4550G": {
-   "title": "Secondary Curriculum Instruction and Assessment",
-   "credits": 3,
-   "prereqText": "University Advanced Standing and admission to Professional Education Program or permission of department chair",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing",
-    "admission to Professional Education Program or permission of department chair"
-   ],
-   "gate": "admission",
-   "gateText": "University Advanced Standing and admission to Professional Education Program or permission of department chair"
-  },
-  "EDSC 4850": {
-   "title": "Student Teaching Secondary",
-   "credits": 4,
-   "creditsMax": 10,
-   "prereqText": "University Advanced Standing, admission to Professional Education Program or permission of department chair, and successful completion of all other professional coursework",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "coreqText": "EDSC 4250 and EDSC 4990",
-   "coreqs": [
-    "EDSC 4250",
-    "EDSC 4990"
-   ],
-   "prereqWords": [
-    "University Advanced Standing",
-    "admission to Professional Education Program or permission of department chair",
-    "successful completion of all other professional coursework"
-   ],
-   "gate": "admission",
-   "gateText": "admission to Professional Education Program or permission of department chair, and successful completion of all other professional coursework"
-  },
-  "EDSC 4990": {
-   "title": "Teacher Assessment Project",
-   "credits": 2,
-   "prereqText": "Admission to Professional Education Program or permission of department chair, and successful completion of all other professional coursework; University Advanced Standing",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "coreqText": "EDSC 4250 and EDSC 4850",
-   "coreqs": [
-    "EDSC 4250",
-    "EDSC 4850"
-   ],
-   "prereqWords": [
-    "Admission to Professional Education Program or permission of department chair",
-    "successful completion of all other professional coursework",
-    "University Advanced Standing"
-   ],
-   "gate": "admission",
-   "gateText": "Admission to Professional Education Program or permission of department chair, and successful completion of all other professional coursework"
-  },
-  "EDSP 3400G": {
-   "title": "Exceptional Students",
-   "credits": 2
-  },
-  "ENGL 1005": {
-   "title": "Foundations of Academic Writing",
-   "credits": 4,
-   "prereqText": "Appropriate placement scores",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "Appropriate placement scores"
-   ]
-  },
-  "ENGL 1010": {
-   "title": "Introduction to Academic Writing",
-   "credits": 3,
-   "prereqText": "Appropriate test scores taken within the last five years.",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "Appropriate test scores taken within the last five years"
-   ]
-  },
-  "ENGL 2010": {
-   "title": "Intermediate Academic Writing",
-   "credits": 3,
-   "prereqText": "Appropriate ACT test scores taken within the last three years or completion of ENGL 1010 or ENGL 1010H or ENGL 1005 with a grade of C- or higher.",
-   "prereqs": {
-    "or": [
-     "ENGL 1010",
-     "ENGL 1010H",
-     "ENGL 1005"
-    ]
-   },
-   "prereqNonCourse": true,
-   "prereqMinGrade": "C-"
-  },
-  "HIST 1700": {
-   "title": "American History",
-   "credits": 3
-  },
-  "HIST 1740": {
-   "title": "US Economic History",
-   "credits": 3
-  },
-  "HIST 2700": {
-   "title": "US History to 1877",
-   "credits": 3
-  },
-  "HIST 2710": {
-   "title": "US History since 1877",
-   "credits": 3
-  },
-  "MAT 1030": {
-   "title": "Quantitative Reasoning",
-   "credits": 3,
-   "prereqText": "One of the following (within department time limits): MAT 1020 (preferred), or MAT1015 or MAT 1010 with a grade of C– or higher; or appropriate placement by a placement exam.",
-   "prereqs": {
-    "or": [
-     "MAT 1020",
-     "MAT 1015",
-     "MAT 1010"
-    ]
-   },
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "appropriate placement by a placement exam"
-   ],
-   "prereqMinGrade": "C"
-  },
-  "MAT 1035": {
-   "title": "Quantitative Reasoning with Integrated Algebra",
-   "credits": 6,
-   "prereqText": "One of the following (within department time limits): MAT 0950 with a grade of C- or higher, or MAT 0980 with a grade of C- or higher, or appropriate placement by a placement exam.",
-   "prereqs": {
-    "or": [
-     "MAT 0950",
-     "MAT 0980"
-    ]
-   },
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "appropriate placement by a placement exam"
-   ],
-   "prereqMinGrade": "C-"
-  },
-  "MUSC 1110": {
-   "title": "Music Theory I",
-   "credits": 3,
-   "prereqText": "Music majors only or department approval. Complete music theory diagnostic exam. Students who do not earn at least 80% on the music department theory diagnostic exam must complete MUSC 1105 before MUSC 1110 .",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "coreqText": "MUSC 1130",
-   "coreqs": [
-    "MUSC 1130"
-   ],
-   "prereqWords": [
-    "Music majors only or department approval",
-    "Complete music theory diagnostic exam"
-   ]
-  },
-  "MUSC 1115": {
-   "title": "Music Notation and Score Preparation",
-   "credits": 1,
-   "prereqText": "Music major or minor only.",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "Music major or minor only"
-   ]
-  },
-  "MUSC 1120": {
-   "title": "Music Theory II",
-   "credits": 3,
-   "prereqText": "MUSC 1110",
-   "prereqs": "MUSC 1110",
-   "coreqText": "MUSC 1140",
-   "coreqs": [
-    "MUSC 1140"
-   ]
-  },
-  "MUSC 1130": {
-   "title": "Aural Skills I",
-   "credits": 1,
-   "coreqText": "MUSC 1110",
-   "coreqs": [
-    "MUSC 1110"
-   ]
-  },
-  "MUSC 1140": {
-   "title": "Aural Skills II",
-   "credits": 1,
-   "prereqText": "MUSC 1130",
-   "prereqs": "MUSC 1130",
-   "coreqText": "MUSC 1120",
-   "coreqs": [
-    "MUSC 1120"
-   ]
-  },
-  "MUSC 1390": {
-   "title": "Survey of Recording Techniques",
-   "credits": 1,
-   "prereqText": "Music majors or minors only. Not applicable for BM Commercial Music students.",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "Music majors or minors only",
-    "Not applicable for BM Commercial Music students"
-   ]
-  },
-  "MUSC 1800": {
-   "title": "Introduction to Music Education",
-   "credits": 3
-  },
-  "MUSC 2001": {
-   "title": "Diction for Singers I",
-   "credits": 1
-  },
-  "MUSC 2002": {
-   "title": "Diction for Singers II",
-   "credits": 1
-  },
-  "MUSC 2110": {
-   "title": "Music Theory III",
-   "credits": 3,
-   "prereqText": "MUSC 1120",
-   "prereqs": "MUSC 1120"
-  },
-  "MUSC 2125": {
-   "title": "Music Theory IV",
-   "credits": 3,
-   "prereqText": "MUSC 2110",
-   "prereqs": "MUSC 2110"
-  },
-  "MUSC 2130": {
-   "title": "Aural Skills III",
-   "credits": 1,
-   "prereqText": "MUSC 1140",
-   "prereqs": "MUSC 1140",
-   "coreqText": "MUSC 2110",
-   "coreqs": [
-    "MUSC 2110"
-   ]
-  },
-  "MUSC 2140": {
-   "title": "Aural Skills IV",
-   "credits": 1,
-   "prereqText": "MUSC 2130",
-   "prereqs": "MUSC 2130"
-  },
-  "MUSC 2350": {
-   "title": "Fundamentals of Conducting",
-   "credits": 2,
-   "prereqText": "MUSC 1120",
-   "prereqs": "MUSC 1120"
-  },
-  "MUSC 2500R": {
-   "title": "Private Lessons for Music Majors",
-   "credits": 1,
-   "prereqText": "Music major entrance audition required.",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "coreqText": "MUSC 2510R",
-   "coreqs": [
-    "MUSC 2510R"
-   ],
-   "prereqWords": [
-    "Music major entrance audition required"
-   ]
-  },
-  "MUSC 2510R": {
-   "title": "Performance Class",
-   "credits": 1,
-   "coreqText": "MUSC 2500R",
-   "coreqs": [
-    "MUSC 2500R"
-   ]
-  },
-  "MUSC 3150": {
-   "title": "Advanced Instrumental Conducting",
-   "credits": 2,
-   "prereqText": "MUSC 2350 and University Advanced Standing",
-   "prereqs": "MUSC 2350",
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 3220R": {
-   "title": "Chamber Choir",
-   "credits": 1,
-   "prereqText": "Audition",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "Audition"
-   ]
-  },
-  "MUSC 3270R": {
-   "title": "Deep Green-Tenor/Bass Choir",
-   "credits": 1,
-   "prereqText": "Audition",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "Audition"
-   ]
-  },
-  "MUSC 3280R": {
-   "title": "Emerald Singers-Soprano/Alto Choir",
-   "credits": 1,
-   "prereqText": "Audition",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "Audition"
-   ]
-  },
-  "MUSC 3300R": {
-   "title": "Wind Symphony",
-   "credits": 1,
-   "prereqText": "Audition",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "Audition"
-   ]
-  },
-  "MUSC 3320R": {
-   "title": "Jazz Orchestra",
-   "credits": 1,
-   "prereqText": "Audition",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "Audition"
-   ]
-  },
-  "MUSC 3409": {
-   "title": "Secondary General Music Methods",
-   "credits": 2,
-   "prereqText": "University Advanced Standing",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 3415": {
-   "title": "Instrumental Pedagogy and Literature I",
-   "credits": 2,
-   "prereqText": "University Advanced Standing",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "precoreqText": "MUSC 2110 or department audition",
-   "precoreqs": "MUSC 2110",
-   "preco": [
-    "MUSC 2110"
-   ],
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 3450": {
-   "title": "Music History and Literature I",
-   "credits": 3,
-   "prereqText": "MUSC 2125 and University Advanced Standing",
-   "prereqs": "MUSC 2125",
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 3451": {
-   "title": "Music History and Literature II",
-   "credits": 3,
-   "prereqText": "MUSC 3450 and University Advanced Standing",
-   "prereqs": "MUSC 3450",
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 3490G": {
-   "title": "Global Musical Styles and Ideas",
-   "credits": 3,
-   "prereqText": "MUSC 1110 and University Advanced Standing",
-   "prereqs": "MUSC 1110",
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 3620": {
-   "title": "Percussion Techniques I",
-   "credits": 1,
-   "precoreqText": "MUSC 2110",
-   "precoreqs": "MUSC 2110",
-   "preco": [
-    "MUSC 2110"
-   ]
-  },
-  "MUSC 3630": {
-   "title": "Vocal Techniques",
-   "credits": 1,
-   "prereqText": "University Advanced Standing",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "precoreqText": "MUSC 2110",
-   "precoreqs": "MUSC 2110",
-   "preco": [
-    "MUSC 2110"
-   ],
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 3649": {
-   "title": "String Techniques I",
-   "credits": 1,
-   "prereqText": "University Advanced Standing",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "precoreqText": "MUSC 2110",
-   "precoreqs": "MUSC 2110",
-   "preco": [
-    "MUSC 2110"
-   ],
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 3659": {
-   "title": "Woodwind Techniques I",
-   "credits": 1,
-   "prereqText": "University Advanced Standing",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "precoreqText": "MUSC 2110",
-   "precoreqs": "MUSC 2110",
-   "preco": [
-    "MUSC 2110"
-   ],
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 3679": {
-   "title": "Brass Techniques I",
-   "credits": 1,
-   "prereqText": "University Advanced Standing",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "precoreqText": "MUSC 2110",
-   "precoreqs": "MUSC 2110",
-   "preco": [
-    "MUSC 2110"
-   ],
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 3690": {
-   "title": "Jazz Techniques",
-   "credits": 1,
-   "prereqText": "Music major and University Advanced Standing",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "Music major",
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 3700R": {
-   "title": "Symphony Orchestra",
-   "credits": 1,
-   "prereqText": "Audition",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "Audition"
-   ]
-  },
-  "MUSC 4130": {
-   "title": "Scoring and Arranging",
-   "credits": 2,
-   "prereqText": "MUSC 3120 and University Advanced Standing",
-   "prereqs": "MUSC 3120",
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 4150": {
-   "title": "Advanced Choral Conducting",
-   "credits": 2,
-   "prereqText": "MUSC 2350 and University Advanced Standing",
-   "prereqs": "MUSC 2350",
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 4220": {
-   "title": "Choral Literature and Methods",
-   "credits": 2,
-   "prereqText": "MUSC 2350 and University Advanced Standing",
-   "prereqs": "MUSC 2350",
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 4221": {
-   "title": "Advanced Choral Literature and Methods",
-   "credits": 2,
-   "prereqText": "MUSC 4220 and University Advanced Standing",
-   "prereqs": "MUSC 4220",
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 4240": {
-   "title": "Vocal Pedagogy",
-   "credits": 2,
-   "prereqText": "MUSC 2002 and University Advanced Standing",
-   "prereqs": "MUSC 2002",
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 4340": {
-   "title": "Marching Band Techniques",
-   "credits": 1,
-   "prereqText": "University Advanced Standing",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 4360": {
-   "title": "Instrumental Literature and Methods",
-   "credits": 2,
-   "prereqText": "MUSC 2350 and University Advanced Standing",
-   "prereqs": "MUSC 2350",
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 4370": {
-   "title": "Advanced Instrumental Literature and Methods",
-   "credits": 2,
-   "prereqText": "MUSC 2350 , MUSC 4360 , and University Advanced Standing",
-   "prereqs": {
-    "and": [
-     "MUSC 2350",
-     "MUSC 4360"
-    ]
-   },
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 4500R": {
-   "title": "Advanced Private Lessons for Music Majors",
-   "credits": 1,
-   "prereqText": "Sophomore Review required and University Advanced Standing",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "coreqText": "MUSC 4510R",
-   "coreqs": [
-    "MUSC 4510R"
-   ],
-   "prereqWords": [
-    "Sophomore Review required",
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 4510R": {
-   "title": "Performance Class",
-   "credits": 1,
-   "prereqText": "University Advanced Standing",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "coreqText": "MUSC 4500R or MUSC 4550R",
-   "coreqs": [
-    "MUSC 4500R",
-    "MUSC 4550R"
-   ],
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 4780": {
-   "title": "Pre-Service Student Teaching",
-   "credits": 2,
-   "prereqText": "University Advanced Standing",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "precoreqText": "MUSC 4221 , MUSC 4360 , or MUSC 4370",
-   "precoreqs": {
-    "or": [
-     "MUSC 4221",
-     "MUSC 4360",
-     "MUSC 4370"
-    ]
-   },
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "MUSC 4785": {
-   "title": "Student Teaching Seminar",
-   "credits": 2,
-   "prereqText": "University Advanced Standing",
-   "prereqs": null,
-   "prereqNonCourse": true,
-   "prereqWords": [
-    "University Advanced Standing"
-   ],
-   "gate": "advanced-standing",
-   "gateText": "University Advanced Standing"
-  },
-  "POLS 1000": {
-   "title": "American Heritage",
-   "credits": 3
-  },
-  "POLS 1100": {
-   "title": "American National Government",
-   "credits": 3
-  }
- },
- "admission": true,
- "admissionNote": "Students will apply for formal admission to the Secondary Ed program in the semester prior to the beginning of their junior year.",
- "admissionInfo": {
-  "note": "Students will apply for formal admission to the Secondary Ed program in the semester prior to the beginning of their junior year.",
-  "text": "For acceptance to the B.S. Music Education degree: Pass performance audition. Pass MUSC 1800 with a C or better. Students will apply for formal admission to the Secondary Ed program in the semester prior to the beginning of their junior year. Admission criteria include: 1. ENGL and MATH QL courses must have a grade C or higher. 2. GPA of 3.0 or higher with no grade lower than a C in content area courses. 3. Completion of all General Education requirements and 70% of content area courses. 4. Pass LiveScan Criminal Background Check.",
-  "before": [
-   "MUSC 1800"
   ],
-  "gated": [
-   "EDSC 3000",
-   "EDSC 3250G",
-   "EDSC 4440",
-   "EDSC 4450G",
-   "EDSC 4550G",
-   "EDSC 4850",
-   "EDSC 4990"
+  "gradPlan": [
+    {
+      "label": "Semester 1",
+      "items": [
+        {
+          "code": "MUSC 1110",
+          "credits": 3
+        },
+        {
+          "code": "MUSC 1130",
+          "credits": 1
+        },
+        {
+          "label": "MUSC 1150 , or equivalent exam",
+          "credits": null,
+          "recommended": [
+            "MUSC 1150"
+          ]
+        },
+        {
+          "code": "MUSC 1800",
+          "credits": 3
+        },
+        {
+          "code": "MUSC 2500R",
+          "credits": 1
+        },
+        {
+          "code": "MUSC 2510R",
+          "credits": 1
+        },
+        {
+          "label": "Large Ensemble",
+          "credits": 1
+        },
+        {
+          "code": "ENGL 1010",
+          "credits": 3
+        },
+        {
+          "code": "MAT 1030",
+          "credits": 3
+        },
+        {
+          "label": "Concert Attendance",
+          "credits": null
+        }
+      ]
+    },
+    {
+      "label": "Semester 2",
+      "items": [
+        {
+          "code": "MUSC 1120",
+          "credits": 3
+        },
+        {
+          "code": "MUSC 1140",
+          "credits": 1
+        },
+        {
+          "code": "MUSC 2500R",
+          "credits": 1
+        },
+        {
+          "label": "MUSC 1160 , or equivalent exam",
+          "credits": null,
+          "recommended": [
+            "MUSC 1160"
+          ]
+        },
+        {
+          "code": "MUSC 2510R",
+          "credits": 1
+        },
+        {
+          "label": "Large Ensemble",
+          "credits": 1
+        },
+        {
+          "code": "MUSC 1115",
+          "credits": 1
+        },
+        {
+          "code": "MUSC 1390",
+          "credits": 1
+        },
+        {
+          "code": "ENGL 2010",
+          "credits": 3
+        },
+        {
+          "label": "American Institutions Distribution",
+          "credits": 3
+        },
+        {
+          "code": "EDSC 1010",
+          "credits": 2
+        },
+        {
+          "label": "Concert Attendance",
+          "credits": null
+        }
+      ]
+    },
+    {
+      "label": "Semester 3",
+      "items": [
+        {
+          "code": "MUSC 2110",
+          "credits": 3
+        },
+        {
+          "code": "MUSC 2130",
+          "credits": 1
+        },
+        {
+          "label": "MUSC 2150 , or equivalent exam",
+          "credits": null,
+          "recommended": [
+            "MUSC 2150"
+          ]
+        },
+        {
+          "code": "MUSC 2500R",
+          "credits": 1
+        },
+        {
+          "code": "MUSC 2510R",
+          "credits": 1
+        },
+        {
+          "label": "Large Ensemble",
+          "credits": 1
+        },
+        {
+          "code": "MUSC 2350",
+          "credits": 2
+        },
+        {
+          "code": "MUSC 3620",
+          "credits": 1
+        },
+        {
+          "label": "Choral/Instrumental Track",
+          "credits": 1,
+          "alts": [
+            "MUSC 2001",
+            "MUSC 3649"
+          ],
+          "options": [
+            [
+              "MUSC 2001"
+            ],
+            [
+              "MUSC 3649"
+            ]
+          ]
+        },
+        {
+          "label": "Physical Science",
+          "credits": 3,
+          "recommended": [
+            "PHYS 1750"
+          ],
+          "text": "Physical Science Distribution (PHYS 1750 recommended)"
+        },
+        {
+          "label": "Concert Attendance",
+          "credits": null
+        }
+      ]
+    },
+    {
+      "label": "Semester 4",
+      "items": [
+        {
+          "label": "Humanities",
+          "credits": 3,
+          "text": "Humanities Distribution"
+        },
+        {
+          "label": "Personal, Professional and Civic Growth",
+          "credits": 3,
+          "text": "Personal, Professional and Civic Growth Distribution"
+        },
+        {
+          "label": "Social/Behavioral Science",
+          "credits": 3,
+          "recommended": [
+            "PSY 1100"
+          ],
+          "text": "Social/Behavioral Science Distribution (PSY 1100 recommended)"
+        },
+        {
+          "code": "MUSC 2125",
+          "credits": 3
+        },
+        {
+          "code": "MUSC 2140",
+          "credits": 1
+        },
+        {
+          "label": "MUSC 2160 , or equivalent exam",
+          "credits": null,
+          "recommended": [
+            "MUSC 2160"
+          ]
+        },
+        {
+          "code": "MUSC 2500R",
+          "credits": 1
+        },
+        {
+          "code": "MUSC 2510R",
+          "credits": 1
+        },
+        {
+          "label": "Large Ensemble",
+          "credits": 1
+        },
+        {
+          "label": "Choral/Instrumental Track",
+          "credits": 1,
+          "alts": [
+            "MUSC 2002",
+            "MUSC 3630"
+          ],
+          "options": [
+            [
+              "MUSC 2002"
+            ],
+            [
+              "MUSC 3630"
+            ]
+          ]
+        },
+        {
+          "label": "Concert Attendance",
+          "credits": null
+        },
+        {
+          "label": "Pass Sophomore Review",
+          "credits": null
+        }
+      ]
+    },
+    {
+      "label": "Semester 5",
+      "items": [
+        {
+          "code": "MUSC 3450",
+          "credits": 3
+        },
+        {
+          "code": "MUSC 4130",
+          "credits": 2
+        },
+        {
+          "code": "MUSC 4500R",
+          "credits": 1
+        },
+        {
+          "code": "MUSC 4510R",
+          "credits": 1
+        },
+        {
+          "label": "Large Ensemble",
+          "credits": 1
+        },
+        {
+          "label": "Choral/Instrumental Track",
+          "credits": 3,
+          "alts": [
+            "MUSC 4240",
+            "MUSC 4220",
+            "MUSC 4360",
+            "MUSC 3659",
+            "MUSC 3415"
+          ],
+          "options": [
+            [
+              "MUSC 4240"
+            ],
+            [
+              "MUSC 4220"
+            ],
+            [
+              "MUSC 4360"
+            ],
+            [
+              "MUSC 3659"
+            ],
+            [
+              "MUSC 3415"
+            ]
+          ],
+          "text": "Choral or Instrumental Track"
+        },
+        {
+          "label": "Biology",
+          "credits": 3,
+          "text": "Biology Distribution"
+        },
+        {
+          "code": "EDSP 3400G",
+          "credits": 2
+        },
+        {
+          "label": "Concert Attendance",
+          "credits": null
+        }
+      ]
+    },
+    {
+      "label": "Semester 6",
+      "items": [
+        {
+          "code": "MUSC 3451",
+          "credits": 3
+        },
+        {
+          "code": "MUSC 4500R",
+          "credits": 1
+        },
+        {
+          "code": "MUSC 4510R",
+          "credits": 1
+        },
+        {
+          "label": "Large Ensemble",
+          "credits": 1
+        },
+        {
+          "code": "MUSC 3409",
+          "credits": 2
+        },
+        {
+          "label": "Choral/Instrumental Track",
+          "credits": 2,
+          "alts": [
+            "MUSC 4221",
+            "MUSC 4370"
+          ],
+          "options": [
+            [
+              "MUSC 4221"
+            ],
+            [
+              "MUSC 4370"
+            ]
+          ]
+        },
+        {
+          "label": "Choral/Instrumental Track",
+          "credits": 2,
+          "alts": [
+            "MUSC 4150",
+            "MUSC 3150"
+          ],
+          "options": [
+            [
+              "MUSC 4150"
+            ],
+            [
+              "MUSC 3150"
+            ]
+          ]
+        },
+        {
+          "code": "EDSC 3000",
+          "credits": 3
+        },
+        {
+          "code": "EDSC 4450G",
+          "credits": 3
+        },
+        {
+          "label": "Concert Attendance",
+          "credits": null
+        },
+        {
+          "label": "Pass Music Education Recital",
+          "credits": null
+        }
+      ]
+    },
+    {
+      "label": "Semester 7",
+      "items": [
+        {
+          "code": "MUSC 3490G",
+          "credits": 3
+        },
+        {
+          "code": "MUSC 4780",
+          "credits": 2
+        },
+        {
+          "label": "Choral/Instrumental Track",
+          "credits": 3,
+          "alts": [
+            "MUSC 3630",
+            "MUSC 3679",
+            "MUSC 3690",
+            "MUSC 4340"
+          ],
+          "options": [
+            [
+              "MUSC 3630"
+            ],
+            [
+              "MUSC 3679"
+            ],
+            [
+              "MUSC 3690"
+            ],
+            [
+              "MUSC 4340"
+            ]
+          ]
+        },
+        {
+          "code": "EDSC 3250G",
+          "credits": 2
+        },
+        {
+          "code": "EDSC 4440",
+          "credits": 3
+        },
+        {
+          "code": "EDSC 4550G",
+          "credits": 3
+        },
+        {
+          "label": "Apply for Student Teaching",
+          "credits": null
+        }
+      ]
+    },
+    {
+      "label": "Semester 8",
+      "items": [
+        {
+          "code": "MUSC 4785",
+          "credits": 2
+        },
+        {
+          "code": "EDSC 4850",
+          "credits": 6
+        },
+        {
+          "code": "EDSC 4990",
+          "credits": 2
+        }
+      ]
+    }
   ],
-  "beforeFrom": "matriculation section",
-  "minGrade": "C"
- }
+  "courses": {
+    "EDSC 1010": {
+      "title": "Introduction to Education",
+      "credits": 2
+    },
+    "EDSC 3000": {
+      "title": "Educational Psychology",
+      "credits": 3,
+      "prereqText": "Admission to Professional Education Program and University Advanced Standing",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "Admission to Professional Education Program",
+        "University Advanced Standing"
+      ],
+      "gate": "admission",
+      "gateText": "Admission to Professional Education Program and University Advanced Standing"
+    },
+    "EDSC 3250G": {
+      "title": "Equitable Technology Integration",
+      "credits": 2,
+      "prereqText": "Admission to Professional Education Program and University Advanced Standing",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "Admission to Professional Education Program",
+        "University Advanced Standing"
+      ],
+      "gate": "admission",
+      "gateText": "Admission to Professional Education Program and University Advanced Standing"
+    },
+    "EDSC 4440": {
+      "title": "Content Area Literacies",
+      "credits": 3,
+      "prereqText": "University Advanced Standing and admission to Professional Education Program or permission of department chair",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing",
+        "admission to Professional Education Program or permission of department chair"
+      ],
+      "gate": "admission",
+      "gateText": "University Advanced Standing and admission to Professional Education Program or permission of department chair"
+    },
+    "EDSC 4450G": {
+      "title": "Multicultural and Multilingual Education",
+      "credits": 3,
+      "prereqText": "University Advanced Standing and admission to Professional Education Program or permission of department chair",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing",
+        "admission to Professional Education Program or permission of department chair"
+      ],
+      "gate": "admission",
+      "gateText": "University Advanced Standing and admission to Professional Education Program or permission of department chair"
+    },
+    "EDSC 4550G": {
+      "title": "Secondary Curriculum Instruction and Assessment",
+      "credits": 3,
+      "prereqText": "University Advanced Standing and admission to Professional Education Program or permission of department chair",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing",
+        "admission to Professional Education Program or permission of department chair"
+      ],
+      "gate": "admission",
+      "gateText": "University Advanced Standing and admission to Professional Education Program or permission of department chair"
+    },
+    "EDSC 4850": {
+      "title": "Student Teaching Secondary",
+      "credits": 4,
+      "creditsMax": 10,
+      "prereqText": "University Advanced Standing, admission to Professional Education Program or permission of department chair, and successful completion of all other professional coursework",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "coreqText": "EDSC 4250 and EDSC 4990",
+      "coreqs": [
+        "EDSC 4250",
+        "EDSC 4990"
+      ],
+      "prereqWords": [
+        "University Advanced Standing",
+        "admission to Professional Education Program or permission of department chair",
+        "successful completion of all other professional coursework"
+      ],
+      "gate": "admission",
+      "gateText": "admission to Professional Education Program or permission of department chair, and successful completion of all other professional coursework"
+    },
+    "EDSC 4990": {
+      "title": "Teacher Assessment Project",
+      "credits": 2,
+      "prereqText": "Admission to Professional Education Program or permission of department chair, and successful completion of all other professional coursework; University Advanced Standing",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "coreqText": "EDSC 4250 and EDSC 4850",
+      "coreqs": [
+        "EDSC 4250",
+        "EDSC 4850"
+      ],
+      "prereqWords": [
+        "Admission to Professional Education Program or permission of department chair",
+        "successful completion of all other professional coursework",
+        "University Advanced Standing"
+      ],
+      "gate": "admission",
+      "gateText": "Admission to Professional Education Program or permission of department chair, and successful completion of all other professional coursework"
+    },
+    "EDSP 3400G": {
+      "title": "Exceptional Students",
+      "credits": 2
+    },
+    "ENGL 1005": {
+      "title": "Foundations of Academic Writing",
+      "credits": 4,
+      "prereqText": "Appropriate placement scores",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "Appropriate placement scores"
+      ]
+    },
+    "ENGL 1010": {
+      "title": "Introduction to Academic Writing",
+      "credits": 3,
+      "prereqText": "Appropriate test scores taken within the last five years.",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "Appropriate test scores taken within the last five years"
+      ]
+    },
+    "ENGL 2010": {
+      "title": "Intermediate Academic Writing",
+      "credits": 3,
+      "prereqText": "Appropriate ACT test scores taken within the last three years or completion of ENGL 1010 or ENGL 1010H or ENGL 1005 with a grade of C- or higher.",
+      "prereqs": {
+        "or": [
+          "ENGL 1010",
+          "ENGL 1010H",
+          "ENGL 1005"
+        ]
+      },
+      "prereqNonCourse": true,
+      "prereqMinGrade": "C-"
+    },
+    "HIST 1700": {
+      "title": "American History",
+      "credits": 3
+    },
+    "HIST 1740": {
+      "title": "US Economic History",
+      "credits": 3
+    },
+    "HIST 2700": {
+      "title": "US History to 1877",
+      "credits": 3
+    },
+    "HIST 2710": {
+      "title": "US History since 1877",
+      "credits": 3
+    },
+    "MAT 1030": {
+      "title": "Quantitative Reasoning",
+      "credits": 3,
+      "prereqText": "One of the following (within department time limits): MAT 1020 (preferred), or MAT1015 or MAT 1010 with a grade of C– or higher; or appropriate placement by a placement exam.",
+      "prereqs": {
+        "or": [
+          "MAT 1020",
+          "MAT 1015",
+          "MAT 1010"
+        ]
+      },
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "appropriate placement by a placement exam"
+      ],
+      "prereqMinGrade": "C"
+    },
+    "MAT 1035": {
+      "title": "Quantitative Reasoning with Integrated Algebra",
+      "credits": 6,
+      "prereqText": "One of the following (within department time limits): MAT 0950 with a grade of C- or higher, or MAT 0980 with a grade of C- or higher, or appropriate placement by a placement exam.",
+      "prereqs": {
+        "or": [
+          "MAT 0950",
+          "MAT 0980"
+        ]
+      },
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "appropriate placement by a placement exam"
+      ],
+      "prereqMinGrade": "C-"
+    },
+    "MUSC 1110": {
+      "title": "Music Theory I",
+      "credits": 3,
+      "prereqText": "Music majors only or department approval. Complete music theory diagnostic exam. Students who do not earn at least 80% on the music department theory diagnostic exam must complete MUSC 1105 before MUSC 1110 .",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "coreqText": "MUSC 1130",
+      "coreqs": [
+        "MUSC 1130"
+      ],
+      "prereqWords": [
+        "Music majors only or department approval",
+        "Complete music theory diagnostic exam"
+      ]
+    },
+    "MUSC 1115": {
+      "title": "Music Notation and Score Preparation",
+      "credits": 1,
+      "prereqText": "Music major or minor only.",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "Music major or minor only"
+      ]
+    },
+    "MUSC 1120": {
+      "title": "Music Theory II",
+      "credits": 3,
+      "prereqText": "MUSC 1110",
+      "prereqs": "MUSC 1110",
+      "coreqText": "MUSC 1140",
+      "coreqs": [
+        "MUSC 1140"
+      ]
+    },
+    "MUSC 1130": {
+      "title": "Aural Skills I",
+      "credits": 1,
+      "coreqText": "MUSC 1110",
+      "coreqs": [
+        "MUSC 1110"
+      ]
+    },
+    "MUSC 1140": {
+      "title": "Aural Skills II",
+      "credits": 1,
+      "prereqText": "MUSC 1130",
+      "prereqs": "MUSC 1130",
+      "coreqText": "MUSC 1120",
+      "coreqs": [
+        "MUSC 1120"
+      ]
+    },
+    "MUSC 1390": {
+      "title": "Survey of Recording Techniques",
+      "credits": 1,
+      "prereqText": "Music majors or minors only. Not applicable for BM Commercial Music students.",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "Music majors or minors only",
+        "Not applicable for BM Commercial Music students"
+      ]
+    },
+    "MUSC 1800": {
+      "title": "Introduction to Music Education",
+      "credits": 3
+    },
+    "MUSC 2001": {
+      "title": "Diction for Singers I",
+      "credits": 1
+    },
+    "MUSC 2002": {
+      "title": "Diction for Singers II",
+      "credits": 1
+    },
+    "MUSC 2110": {
+      "title": "Music Theory III",
+      "credits": 3,
+      "prereqText": "MUSC 1120",
+      "prereqs": "MUSC 1120"
+    },
+    "MUSC 2125": {
+      "title": "Music Theory IV",
+      "credits": 3,
+      "prereqText": "MUSC 2110",
+      "prereqs": "MUSC 2110"
+    },
+    "MUSC 2130": {
+      "title": "Aural Skills III",
+      "credits": 1,
+      "prereqText": "MUSC 1140",
+      "prereqs": "MUSC 1140",
+      "coreqText": "MUSC 2110",
+      "coreqs": [
+        "MUSC 2110"
+      ]
+    },
+    "MUSC 2140": {
+      "title": "Aural Skills IV",
+      "credits": 1,
+      "prereqText": "MUSC 2130",
+      "prereqs": "MUSC 2130"
+    },
+    "MUSC 2350": {
+      "title": "Fundamentals of Conducting",
+      "credits": 2,
+      "prereqText": "MUSC 1120",
+      "prereqs": "MUSC 1120"
+    },
+    "MUSC 2500R": {
+      "title": "Private Lessons for Music Majors",
+      "credits": 1,
+      "prereqText": "Music major entrance audition required.",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "coreqText": "MUSC 2510R",
+      "coreqs": [
+        "MUSC 2510R"
+      ],
+      "prereqWords": [
+        "Music major entrance audition required"
+      ]
+    },
+    "MUSC 2510R": {
+      "title": "Performance Class",
+      "credits": 1,
+      "coreqText": "MUSC 2500R",
+      "coreqs": [
+        "MUSC 2500R"
+      ]
+    },
+    "MUSC 3150": {
+      "title": "Advanced Instrumental Conducting",
+      "credits": 2,
+      "prereqText": "MUSC 2350 and University Advanced Standing",
+      "prereqs": "MUSC 2350",
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 3220R": {
+      "title": "Chamber Choir",
+      "credits": 1,
+      "prereqText": "Audition",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "Audition"
+      ]
+    },
+    "MUSC 3270R": {
+      "title": "Deep Green-Tenor/Bass Choir",
+      "credits": 1,
+      "prereqText": "Audition",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "Audition"
+      ]
+    },
+    "MUSC 3280R": {
+      "title": "Emerald Singers-Soprano/Alto Choir",
+      "credits": 1,
+      "prereqText": "Audition",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "Audition"
+      ]
+    },
+    "MUSC 3300R": {
+      "title": "Wind Symphony",
+      "credits": 1,
+      "prereqText": "Audition",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "Audition"
+      ]
+    },
+    "MUSC 3320R": {
+      "title": "Jazz Orchestra",
+      "credits": 1,
+      "prereqText": "Audition",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "Audition"
+      ]
+    },
+    "MUSC 3409": {
+      "title": "Secondary General Music Methods",
+      "credits": 2,
+      "prereqText": "University Advanced Standing",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 3415": {
+      "title": "Instrumental Pedagogy and Literature I",
+      "credits": 2,
+      "prereqText": "University Advanced Standing",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "precoreqText": "MUSC 2110 or department audition",
+      "precoreqs": "MUSC 2110",
+      "preco": [
+        "MUSC 2110"
+      ],
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 3450": {
+      "title": "Music History and Literature I",
+      "credits": 3,
+      "prereqText": "MUSC 2125 and University Advanced Standing",
+      "prereqs": "MUSC 2125",
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 3451": {
+      "title": "Music History and Literature II",
+      "credits": 3,
+      "prereqText": "MUSC 3450 and University Advanced Standing",
+      "prereqs": "MUSC 3450",
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 3490G": {
+      "title": "Global Musical Styles and Ideas",
+      "credits": 3,
+      "prereqText": "MUSC 1110 and University Advanced Standing",
+      "prereqs": "MUSC 1110",
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 3620": {
+      "title": "Percussion Techniques I",
+      "credits": 1,
+      "precoreqText": "MUSC 2110",
+      "precoreqs": "MUSC 2110",
+      "preco": [
+        "MUSC 2110"
+      ]
+    },
+    "MUSC 3630": {
+      "title": "Vocal Techniques",
+      "credits": 1,
+      "prereqText": "University Advanced Standing",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "precoreqText": "MUSC 2110",
+      "precoreqs": "MUSC 2110",
+      "preco": [
+        "MUSC 2110"
+      ],
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 3649": {
+      "title": "String Techniques I",
+      "credits": 1,
+      "prereqText": "University Advanced Standing",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "precoreqText": "MUSC 2110",
+      "precoreqs": "MUSC 2110",
+      "preco": [
+        "MUSC 2110"
+      ],
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 3659": {
+      "title": "Woodwind Techniques I",
+      "credits": 1,
+      "prereqText": "University Advanced Standing",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "precoreqText": "MUSC 2110",
+      "precoreqs": "MUSC 2110",
+      "preco": [
+        "MUSC 2110"
+      ],
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 3679": {
+      "title": "Brass Techniques I",
+      "credits": 1,
+      "prereqText": "University Advanced Standing",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "precoreqText": "MUSC 2110",
+      "precoreqs": "MUSC 2110",
+      "preco": [
+        "MUSC 2110"
+      ],
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 3690": {
+      "title": "Jazz Techniques",
+      "credits": 1,
+      "prereqText": "Music major and University Advanced Standing",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "Music major",
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 3700R": {
+      "title": "Symphony Orchestra",
+      "credits": 1,
+      "prereqText": "Audition",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "Audition"
+      ]
+    },
+    "MUSC 4130": {
+      "title": "Scoring and Arranging",
+      "credits": 2,
+      "prereqText": "MUSC 3120 and University Advanced Standing",
+      "prereqs": "MUSC 3120",
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 4150": {
+      "title": "Advanced Choral Conducting",
+      "credits": 2,
+      "prereqText": "MUSC 2350 and University Advanced Standing",
+      "prereqs": "MUSC 2350",
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 4220": {
+      "title": "Choral Literature and Methods",
+      "credits": 2,
+      "prereqText": "MUSC 2350 and University Advanced Standing",
+      "prereqs": "MUSC 2350",
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 4221": {
+      "title": "Advanced Choral Literature and Methods",
+      "credits": 2,
+      "prereqText": "MUSC 4220 and University Advanced Standing",
+      "prereqs": "MUSC 4220",
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 4240": {
+      "title": "Vocal Pedagogy",
+      "credits": 2,
+      "prereqText": "MUSC 2002 and University Advanced Standing",
+      "prereqs": "MUSC 2002",
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 4340": {
+      "title": "Marching Band Techniques",
+      "credits": 1,
+      "prereqText": "University Advanced Standing",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 4360": {
+      "title": "Instrumental Literature and Methods",
+      "credits": 2,
+      "prereqText": "MUSC 2350 and University Advanced Standing",
+      "prereqs": "MUSC 2350",
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 4370": {
+      "title": "Advanced Instrumental Literature and Methods",
+      "credits": 2,
+      "prereqText": "MUSC 2350 , MUSC 4360 , and University Advanced Standing",
+      "prereqs": {
+        "and": [
+          "MUSC 2350",
+          "MUSC 4360"
+        ]
+      },
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 4500R": {
+      "title": "Advanced Private Lessons for Music Majors",
+      "credits": 1,
+      "prereqText": "Sophomore Review required and University Advanced Standing",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "coreqText": "MUSC 4510R",
+      "coreqs": [
+        "MUSC 4510R"
+      ],
+      "prereqWords": [
+        "Sophomore Review required",
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 4510R": {
+      "title": "Performance Class",
+      "credits": 1,
+      "prereqText": "University Advanced Standing",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "coreqText": "MUSC 4500R or MUSC 4550R",
+      "coreqs": [
+        "MUSC 4500R",
+        "MUSC 4550R"
+      ],
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 4780": {
+      "title": "Pre-Service Student Teaching",
+      "credits": 2,
+      "prereqText": "University Advanced Standing",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "precoreqText": "MUSC 4221 , MUSC 4360 , or MUSC 4370",
+      "precoreqs": {
+        "or": [
+          "MUSC 4221",
+          "MUSC 4360",
+          "MUSC 4370"
+        ]
+      },
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "MUSC 4785": {
+      "title": "Student Teaching Seminar",
+      "credits": 2,
+      "prereqText": "University Advanced Standing",
+      "prereqs": null,
+      "prereqNonCourse": true,
+      "prereqWords": [
+        "University Advanced Standing"
+      ],
+      "gate": "advanced-standing",
+      "gateText": "University Advanced Standing"
+    },
+    "POLS 1000": {
+      "title": "American Heritage",
+      "credits": 3
+    },
+    "POLS 1100": {
+      "title": "American National Government",
+      "credits": 3
+    }
+  },
+  "admission": true,
+  "admissionNote": "Students will apply for formal admission to the Secondary Ed program in the semester prior to the beginning of their junior year.",
+  "admissionInfo": {
+    "note": "Students will apply for formal admission to the Secondary Ed program in the semester prior to the beginning of their junior year.",
+    "text": "For acceptance to the B.S. Music Education degree: Pass performance audition. Pass MUSC 1800 with a C or better. Students will apply for formal admission to the Secondary Ed program in the semester prior to the beginning of their junior year. Admission criteria include: 1. ENGL and MATH QL courses must have a grade C or higher. 2. GPA of 3.0 or higher with no grade lower than a C in content area courses. 3. Completion of all General Education requirements and 70% of content area courses. 4. Pass LiveScan Criminal Background Check.",
+    "before": [
+      "MUSC 1800"
+    ],
+    "gated": [
+      "EDSC 3000",
+      "EDSC 3250G",
+      "EDSC 4440",
+      "EDSC 4450G",
+      "EDSC 4550G",
+      "EDSC 4850",
+      "EDSC 4990"
+    ],
+    "beforeFrom": "matriculation section",
+    "minGrade": "C"
+  }
 }

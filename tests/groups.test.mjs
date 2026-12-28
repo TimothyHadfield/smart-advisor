@@ -104,6 +104,10 @@ test('every program: every box is placed once, groups never overlap the chart or
     const { G, chart } = build(f.replace('.json', ''));
     n++;
     for (const b of G.boxes) assert.ok(chart.boxes.has(b.id), `${f}: ${b.id} placed`);
+    // (one box per id: a class listed under several tracks was drawn twice, the two exactly on top of each other)
+    assert.equal(new Set(G.boxes.map((b) => b.id)).size, G.boxes.length, `${f}: a box drawn twice`);
+    for (const g of G.groups) assert.equal(new Set([...g.items, ...g.more]).size, g.items.length + g.more.length, `${f}: ${g.id} holds a class twice`);
+    for (const g of G.groups) for (let i = 0; i < g.items.length; i++) for (let j = i + 1; j < g.items.length; j++) assert.ok(!overlap(chart.boxes.get(g.items[i]), chart.boxes.get(g.items[j])), `${f}: ${g.items[i]} on ${g.items[j]}`);
     const fr = [...chart.frames.entries()];
     frames += fr.length;
     for (let i = 0; i < fr.length; i++) for (let j = i + 1; j < fr.length; j++) assert.ok(!overlap(fr[i][1], fr[j][1]), `${f}: ${fr[i][0]} / ${fr[j][0]}`);

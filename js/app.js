@@ -3,7 +3,7 @@ import { edgeRoles, hintText, placeHint } from './hover.js';
 import { genEdList, filterList, pickedOf, withPick, pickKeysOf } from './gened.js';
 import { flowChart, foldLabs } from './layout.js';
 import { groupNodes, placeGroups, groupProgress, groupList, shortName as groupName } from './groups.js';
-import { boxName, reqName, optionCode, shortTitle } from './shortnames.js';
+import { boxName, reqName, optionCode, shortTitle, rowName } from './shortnames.js';
 import { isHard, hardIn, HEAVY } from './difficulty.js';
 import { parseAudit, matchAudit, gradeInfo } from './audit.js';
 import { toDoc, applyDoc } from './sync.js';
@@ -309,14 +309,24 @@ async function boot() {
   fillProfile();
   wireGlossary();
   await loadCatalog();
-  if (LINK) {
-    const ids = programsFromLink(state.plan.programs, LINK, (id) => (entry(id) ? programGroup(entry(id)) : ''));
+  // (a program in the link that UVU's catalog doesn't have is left out: it never replaces the saved major)
+  const link = (LINK || []).filter((id) => !gone(id)), missed = link.length < (LINK || []).length;
+  if (link.length) {
+    const ids = programsFromLink(state.plan.programs, link, (id) => (entry(id) ? programGroup(entry(id)) : ''));
     if (JSON.stringify(ids) !== JSON.stringify(state.plan.programs)) setPlan(ids, state.plan.catalogYear);
   }
   tidyPlan();
+  if (missed && !state.plan.programs.length && tabNow() !== 'home') { // nothing to draw: Home, not an empty chart
+    history.replaceState({ ...history.state, tab: 'home' }, '', location.href);
+    showTab('home');
+  }
   // a first visit lands on Home, whose "Pick your major" opens the picker (it used to open by itself)
   await loadPlan();
+  if (missed) openPicker(true);
 }
+// a program id the catalog no longer has (or never had): a bad link, or a saved program UVU dropped
+const gone = (id) => catalog.list.length > 0 && !entry(id) && !entry(ALIAS[id]);
+const lostMajor = () => !!major() && gone(major());
 
 // load the chosen programs (major + minors) and draw them as one chart and one plan
 // programs (major first) + catalog year -> { parts, model }, or null when the major can't be loaded
@@ -384,6 +394,9 @@ let loadGen = 0;
 async function loadPlan() {
   const gen = ++loadGen;
   if (!state.plan.programs.length) { showEmpty(); return; }
+  // the saved major is gone from the catalog: say so and ask for another. It stays saved until one is picked, so
+  // the classes taken move to the new major (setPlan)
+  if (lostMajor()) { showEmpty(); if (!$('pick').open) openPicker(); return; }
   $('main').classList.remove('empty');
   const built = await buildFor([...state.plan.programs], state.plan.catalogYear);
   if (gen !== loadGen) return;
@@ -447,7 +460,7 @@ function showEmpty() {
 }
 // the address bar names the chosen programs (?p=major,minor), so a bookmark or shared link keeps them
 function syncURL() {
-  try { history.replaceState(history.state, '', urlWithPrograms(location.href, state.plan.programs)); } catch {}
+  try { history.replaceState(history.state, '', urlWithPrograms(location.href, state.plan.programs.filter((id) => !gone(id)))); } catch {}
 }
 
 // ---------- flowchart ----------
@@ -508,7 +521,7 @@ function buildBoxes() {
     if (g.more.length) {
       const m = document.createElement('button');
       m.type = 'button'; m.className = 'gmore'; m.dataset.gm = g.id;
-      m.textContent = `See all ${g.unit.options.length}`;
+      m.textContent = `See all ${g.items.length + g.more.length}`;
       m.addEventListener('click', (e) => { if (!chartDragged(e)) openGroupList(g); });
       host.appendChild(m);
     }
@@ -1257,7 +1270,7 @@ function renderLegend(plan, anyIP) {
 function itemName(it) {
   if (it.kind !== 'course' && it.kind !== 'option') return esc(it.upper ? 'Upper-div elective' : reqLabel(it.label, unitOf(it.unitId) || it.unit));
   const codes = it.codes?.length ? it.codes : [it.code].filter(Boolean), view = labelsNow();
-  const name = it.kind === 'option' ? boxName(shortData?.titles, { kind: 'option', codes, title: it.title }, model.program.courses) : shortTitle(shortData?.titles, it.title);
+  const name = rowName(shortData, { kind: it.kind, codes, title: it.title }, model.program.courses);
   const code = codes.length ? shortCode(codes) : it.label;
   if (view === 'code' || !name) return esc(code);
   return view === 'title' ? esc(name) : `${esc(code)} <small>${esc(name)}</small>`;
@@ -1327,7 +1340,7 @@ function renderHome() {
   $('hmName').textContent = name || 'Welcome';
   const panel = $('homePanel');
   panel.classList.toggle('named', !!name);
-  const none = !state.plan.programs.length;
+  const none = !state.plan.programs.length || lostMajor();
   panel.classList.toggle('none', none);
   // the profile circle (top right): the name's first letter once signed in
   $('pfInit').textContent = who ? (name || '').trim().charAt(0).toUpperCase() : '';
@@ -3034,11 +3047,14 @@ let openPicker = () => {};
 function wirePicker() {
   const dlg = $('pick');
   let group = 'major';
+  let missed = false; // opened from a link to a program the catalog doesn't have
   const chosen = () => {
     const ids = state.plan.programs;
+    $('pickMiss').hidden = !missed && !lostMajor();
     $('pickChosen').innerHTML = ids.map((id, i) => {
+      if (!i && gone(id)) return '';
       const e = entry(id);
-      const name = e?.name || (model?.program.parts?.find((p) => p.id === id)?.name) || id;
+      const name = e?.name || (model?.program.parts?.find((p) => p.id === id)?.name) || (gone(id) ? 'Program not found' : id);
       const role = i === 0 ? 'Major' : TAG[programGroup(e || {})] || 'Minor';
       return `<li><em>${role}</em><span>${esc(name)}</span>${i ? `<button type="button" class="x" data-x="${esc(id)}" aria-label="Remove">×</button>` : ''}</li>`;
     }).join('');
@@ -3059,10 +3075,12 @@ function wirePicker() {
   const apply = (ids, year = state.plan.catalogYear) => {
     if (JSON.stringify([ids, year ?? null]) === planSig()) return;
     setPlan(ids, year);
+    missed = false;
     chosen(); list();
     loadPlan();
   };
-  openPicker = async () => {
+  openPicker = async (notFound = false) => {
+    missed = notFound;
     $('pickQ').value = '';
     openDlg(dlg);
     await loadCatalog();

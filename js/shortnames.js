@@ -54,3 +54,7 @@ export function boxName(map, node, courses = {}) {
   }
   return shortTitle(map, node?.title);
 }
+
+// the name a class's plan row shows: its box name, or a shorter one when that is too long for the row's one line
+// (data.rows; the labs too, which have no box of their own)
+export const rowName = (data, node, courses = {}) => data?.rows?.[node?.title] || boxName(data?.titles, node, courses);

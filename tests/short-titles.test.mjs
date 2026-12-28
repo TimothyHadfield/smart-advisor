@@ -14,9 +14,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { boxTitles, buildShortTitles, reqLabels, buildReqLabels } from '../scripts/build-short-titles.mjs';
-import { fitsBox, BOX, ruleShort, fitsReq, PLAN } from '../scripts/lib/short-titles.mjs';
-import { shortTitle, boxName, shortJoin, reqName, NO_NAME, shortCodes, optionCode } from '../js/shortnames.js';
+import { boxTitles, buildShortTitles, reqLabels, buildReqLabels, planTitles, buildRowNames } from '../scripts/build-short-titles.mjs';
+import { fitsBox, BOX, ruleShort, fitsReq, fitsRow, PLAN } from '../scripts/lib/short-titles.mjs';
+import { shortTitle, boxName, rowName, shortJoin, reqName, NO_NAME, shortCodes, optionCode } from '../js/shortnames.js';
 import { buildModel, flowNodes, flowEdges } from '../js/planner.js';
 import { foldLabs } from '../js/layout.js';
 import { groupNodes } from '../js/groups.js';
@@ -167,6 +167,32 @@ test('every requirement row label fits its box (2 lines) and its plan row (1 lin
   }
   assert.ok(n > 5000, `only ${n} requirement rows found`);
   assert.deepEqual([...bad], [], 'add hand labels in scripts/short-titles-hand.json (labels / names), then node scripts/build-short-titles.mjs');
+});
+
+// the review of 2026-12-28: Nursing's plan had ten rows ending in "…", automotive's eleven (their labs, which have
+// no box of their own, and box names that take two lines)
+test('every class row in the plan fits its one line, and no two classes of one program read the same', () => {
+  const per = planTitles();
+  const bad = new Set(), clash = new Set();
+  let n = 0;
+  for (const [prog, list] of per) {
+    const seen = new Map();
+    for (const x of list) {
+      n++;
+      const courses = Object.fromEntries((x.codes || []).map((c, i) => [c, { title: x.parts[i] }]));
+      const s = rowName(DATA, { kind: x.codes ? 'option' : 'course', codes: x.codes, title: x.title }, courses);
+      if (!fitsRow(s)) bad.add(`${x.title} -> ${s}`);
+      const had = seen.get(s);
+      if (had !== undefined && had !== x.title && (DATA.rows[had] || DATA.rows[x.title])) clash.add(`${prog}: "${had}" and "${x.title}" -> ${s}`);
+      else seen.set(s, x.title);
+    }
+  }
+  assert.ok(n > 10000, `only ${n} class rows found`);
+  assert.deepEqual([...bad], [], 'add hand names in scripts/short-titles-hand.json (rows), then node scripts/build-short-titles.mjs');
+  assert.deepEqual([...clash], []);
+  assert.deepEqual(DATA.rows, buildRowNames(MAP, per).rows, 'rerun node scripts/build-short-titles.mjs');
+  assert.equal(rowName(DATA, { kind: 'course', title: 'Communication Systems and Circuits Lab' }), 'Comm Systems Lab');
+  assert.equal(rowName(DATA, { kind: 'course', title: 'Calculus III' }), 'Calc 3');
 });
 
 test('the plan-row width the label check assumes matches the CSS (12px, one line)', () => {

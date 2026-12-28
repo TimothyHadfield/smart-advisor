@@ -735,7 +735,8 @@ function computeDepths(model) {
 export function flowNodes(model) {
   const out = [];
   for (const u of model.units) {
-    if (u.kind === 'choice' && u.showOptions) out.push(...u.options);
+    // (a class listed twice in one list is one box)
+    if (u.kind === 'choice' && u.showOptions) out.push(...u.options.filter((o, i) => u.options.findIndex((x) => x.id === o.id) === i));
     else out.push(u);
   }
   return out;
