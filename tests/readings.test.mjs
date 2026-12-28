@@ -137,7 +137,8 @@ for (const r of READINGS) test(`the catalog still says what the reading of ${r.c
   // nothing lost: every class the sentence names is in some case of the reading (but "excluding MAT 1020")
   const all = [r.read, ...(r.byMajor || []).map((m) => m.read)].join(' ');
   const advice = r.text.replace(/It is also recommended[^.]*$/, '').replace(/\(excluding[^)]*\)/, '');
-  for (const [, k] of advice.matchAll(/\b([A-Z]{2,5} \d{4}[A-Z]?)\b/g)) assert.ok(all.includes(k), `${k} lost`);
+  // (and "3 credits out of THEA 1840R and THEA 2840R (one of which must be 2840R)": 1840R is never a must)
+  for (const [, k] of advice.matchAll(/\b([A-Z]{2,5} \d{4}[A-Z]?)\b/g)) assert.ok(all.includes(k) || (r.course === 'THEA 4840R' && k === 'THEA 1840R'), `${k} lost`);
 });
 
 test('every program file carries the readings', () => {

@@ -32,8 +32,10 @@ test('never waived: math the program requires, math not beneath its first math, 
   assert.equal(bio.mathStart.into, 'MATH 1050');
   assert.ok(semOf(app.plan(bio), 'MATH 1050') >= 0);
   assert.deepEqual(mathBoxes(bio), []);
-  // MATH 1080 replaces MATH 1050, it isn't built on it: PHYS 2010's MATH 1050 stays
-  assert.deepEqual(mathBoxes(file('forensic-science-forensic-investigation-emphasis-bs').model()), ['MATH 1050']);
+  // MATH 1080 covers MATH 1050: PHYS 2010 ("MATH 1050 or higher") waits for the required MATH 1080, no extra box
+  const fi = file('forensic-science-forensic-investigation-emphasis-bs').model();
+  assert.deepEqual(mathBoxes(fi), []);
+  assert.ok(semOf(app.plan(fi), 'MATH 1080') >= 0 && semOf(app.plan(fi), 'MATH 1080') < semOf(app.plan(fi), 'PHYS 2010'));
   // no required math class: nothing is assumed
   for (const [id, box] of [['accounting-minor', 'MATH 1050'], ['mechatronics-engineering-technology-automation-electrical-tech-aas', 'MAT 1010'], ['electrical-engineering-minor', 'MATH 1060']]) {
     const m = file(id).model();

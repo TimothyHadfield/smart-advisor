@@ -551,7 +551,7 @@ function buildBoxes() {
     const shown = (t) => (hidden ? ` aria-hidden="true"` : '') + `>${esc(t)}`;
     b.innerHTML = flex
       ? `<b${shown(short)}</b>${hidden}`
-      : `<b${oc && !oc.more ? ' class="oc"' : ''}>${esc(oc ? oc.code : n.label)}${oc?.more ? `<small>${esc(oc.more)}</small>` : labs.length ? '<small>+Lab</small>' : ''}</b><i${shown(short)}</i>${hidden}`;
+      : `<b${oc && !oc.more ? ' class="oc"' : /\d[A-Z]+$/.test(oc ? oc.code : n.label) ? ' class="sfx"' : ''}>${esc(oc ? oc.code : n.label)}${oc?.more ? `<small>${esc(oc.more)}</small>` : labs.length ? '<small>+Lab</small>' : ''}</b><i${shown(short)}</i>${hidden}`;
     b.insertAdjacentHTML('beforeend', `<em class="gr"></em>${labs.length ? '<em class="gr lgr"></em>' : ''}`);
     // a minor's box (also when an arrow keeps it in the major's chart) carries a small tag
     const sec = sections.find((s) => s.key === n.prog);
@@ -1260,10 +1260,13 @@ const semCls = (i) => (state.settings.semColors === false ? '' : ` s${i % 10}`);
 const shortTerm = (t) => { const [season, year] = t.split(' '); return `${season.slice(0, 2)} ${String(year).slice(2)}`; };
 function renderLegend(plan, anyIP) {
   // a dotted line = one of several prerequisites is enough (shown when the chart has one)
-  const anyOr = !!graph?.edges.some((e) => e.or);
+  // ("Any 3": a class that needs at least three of its list, CIVE 4810)
+  const ors = (graph?.edges || []).filter((e) => e.or), anyOr = ors.length > 0;
+  const countOf = new Map((nodes || []).filter((n) => n.prereqs?.n).map((n) => [n.id, n.prereqs.n]));
+  const orText = `Any ${[...new Set(ors.map((e) => countOf.get(e.to) || 'one'))].sort((a, b) => (a === 'one' ? -1 : b === 'one' ? 1 : a - b)).join(' or ')}`;
   $('legendItems').innerHTML = '<span class="lp done">Taken</span>' + (anyIP ? '<span class="lp ip">Current</span>' : '')
     + (semCls(0) ? plan.semesters.map((s, i) => `<span class="lp${semCls(i)}">${shortTerm(s.term)}</span>`).join('') : '')
-    + (anyOr ? '<span class="lp-or"><svg class="sw-or" viewBox="0 0 16 4" width="16" height="4" aria-hidden="true"><path d="M0 2H16"/></svg>Any one</span>' : '');
+    + (anyOr ? '<span class="lp-or"><svg class="sw-or" viewBox="0 0 16 4" width="16" height="4" aria-hidden="true"><path d="M0 2H16"/></svg>' + orText + '</span>' : '');
 }
 
 // a plan row's name, per Labels (Title: "Calc 3", Code: "MATH 2210", Both)
@@ -2258,7 +2261,7 @@ function keepAboveSheet(id, sheet) {
 function boxOf(code) {
   return nodes?.find((n) => (n.codes || [n.code]).includes(code) || n.labs?.some((l) => (l.codes || [l.code]).includes(code))) || null;
 }
-const needCodes = (t) => (!t ? [] : typeof t === 'string' ? [t] : (t.and || t.or || []).flatMap(needCodes));
+const needCodes = (t) => (!t ? [] : typeof t === 'string' ? [t] : t.of || (t.and || t.or || []).flatMap(needCodes));
 // the plan's term for a unit (or class code), '' when not planned
 function plannedTerm(id, code) {
   for (const s of lastPlan?.semesters || []) if (s.items.some((it) => it.unitId === id || (code && (it.code === code || it.codes?.includes(code))))) return s.term;

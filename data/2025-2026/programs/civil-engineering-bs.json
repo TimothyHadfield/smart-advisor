@@ -1344,6 +1344,129 @@
    "prereqText": "University Advanced Standing, Formal Acceptance into Civil Engineering Program, and at least three of the following courses: CIVE 3010 , CIVE 3130 , CIVE 3210 , CIVE 3320 , CIVE 3410 , and CIVE 3610 , or Program Approval.",
    "prereqs": {
     "and": [
+     {
+      "or": [
+       "CIVE 3010",
+       "CIVE 3130",
+       "CIVE 3210",
+       "CIVE 3320"
+      ]
+     },
+     {
+      "or": [
+       "CIVE 3010",
+       "CIVE 3130",
+       "CIVE 3210",
+       "CIVE 3410"
+      ]
+     },
+     {
+      "or": [
+       "CIVE 3010",
+       "CIVE 3130",
+       "CIVE 3210",
+       "CIVE 3610"
+      ]
+     },
+     {
+      "or": [
+       "CIVE 3010",
+       "CIVE 3130",
+       "CIVE 3320",
+       "CIVE 3410"
+      ]
+     },
+     {
+      "or": [
+       "CIVE 3010",
+       "CIVE 3130",
+       "CIVE 3320",
+       "CIVE 3610"
+      ]
+     },
+     {
+      "or": [
+       "CIVE 3010",
+       "CIVE 3130",
+       "CIVE 3410",
+       "CIVE 3610"
+      ]
+     },
+     {
+      "or": [
+       "CIVE 3010",
+       "CIVE 3210",
+       "CIVE 3320",
+       "CIVE 3410"
+      ]
+     },
+     {
+      "or": [
+       "CIVE 3010",
+       "CIVE 3210",
+       "CIVE 3320",
+       "CIVE 3610"
+      ]
+     },
+     {
+      "or": [
+       "CIVE 3010",
+       "CIVE 3210",
+       "CIVE 3410",
+       "CIVE 3610"
+      ]
+     },
+     {
+      "or": [
+       "CIVE 3010",
+       "CIVE 3320",
+       "CIVE 3410",
+       "CIVE 3610"
+      ]
+     },
+     {
+      "or": [
+       "CIVE 3130",
+       "CIVE 3210",
+       "CIVE 3320",
+       "CIVE 3410"
+      ]
+     },
+     {
+      "or": [
+       "CIVE 3130",
+       "CIVE 3210",
+       "CIVE 3320",
+       "CIVE 3610"
+      ]
+     },
+     {
+      "or": [
+       "CIVE 3130",
+       "CIVE 3210",
+       "CIVE 3410",
+       "CIVE 3610"
+      ]
+     },
+     {
+      "or": [
+       "CIVE 3130",
+       "CIVE 3320",
+       "CIVE 3410",
+       "CIVE 3610"
+      ]
+     },
+     {
+      "or": [
+       "CIVE 3210",
+       "CIVE 3320",
+       "CIVE 3410",
+       "CIVE 3610"
+      ]
+     }
+    ],
+    "n": 3,
+    "of": [
      "CIVE 3010",
      "CIVE 3130",
      "CIVE 3210",
@@ -1352,7 +1475,6 @@
      "CIVE 3610"
     ]
    },
-   "uncertain": true,
    "prereqNonCourse": true,
    "prereqWords": [
     "University Advanced Standing",

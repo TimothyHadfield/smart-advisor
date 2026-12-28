@@ -11,6 +11,10 @@ export function needTree(tree) {
   const walk = (t, depth) => {
     if (!t) return [];
     if (typeof t === 'string') { if (seen.has(t)) return []; seen.add(t); return [{ code: t }]; }
+    if (t.n) { // "at least 3 of A, B, C"
+      const kids = t.of.flatMap((x) => walk(x, depth + 1));
+      return depth > 0 ? [{ open: true }, { word: `${t.n} of` }, ...kids, { close: true }] : [{ word: `${t.n} of` }, ...kids];
+    }
     const op = t.and ? 'and' : t.or ? 'or' : null;
     if (!op) return [];
     const kids = t[op].map((x) => walk(x, depth + 1)).filter((p) => p.length);
@@ -29,7 +33,7 @@ export function needTree(tree) {
 export function treeCodes(tree) {
   if (!tree) return [];
   if (typeof tree === 'string') return [tree];
-  return (tree.and || tree.or || []).flatMap(treeCodes);
+  return tree.of ? [...tree.of] : (tree.and || tree.or || []).flatMap(treeCodes);
 }
 
 // Catalog wording for a non-class requirement -> a short plain phrase ('' = leave it to the catalog text).

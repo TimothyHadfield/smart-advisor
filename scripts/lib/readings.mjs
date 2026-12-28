@@ -13,11 +13,21 @@
 // Rule: a requirement that really applies must never disappear. A sentence that can be read two ways is not here
 // (LEFT below lists those on purpose).
 
-// 'A & (B | C)' -> { and: ['A', { or: ['B', 'C'] }] }, '' -> null
+// "at least n of" these classes, as "and" / "or" so that every reader of the data understands it: of any (size - n + 1)
+// of them, one must be taken (3 of 6: every group of four holds one). n and of are for showing it ("3 of ...").
+export function atLeast(n, of) {
+  const groups = (k, from) => (k === 0 ? [[]] : from.flatMap((c, i) => groups(k - 1, from.slice(i + 1)).map((r) => [c, ...r])));
+  return { and: groups(of.length - n + 1, of).map((or) => ({ or })), n, of };
+}
+// 'A & (B | C)' -> { and: ['A', { or: ['B', 'C'] }] }, '3 of (A | B | C | D)' -> atLeast, '' -> null
 export function expr(s) {
-  const t = s.match(/[()&|]|[A-Z]{2,5} \d{4}[A-Z]{0,2}/g) || [];
+  const t = s.match(/[()&|]|\b\d of\b|[A-Z]{2,5} \d{4}[A-Z]{0,2}/g) || [];
   let i = 0;
-  const item = () => { if (t[i] !== '(') return t[i++]; i++; const e = list(); i++; return e; };
+  const item = () => {
+    if (/^\d of$/.test(t[i])) return atLeast(+t[i++][0], item().or);
+    if (t[i] !== '(') return t[i++];
+    i++; const e = list(); i++; return e;
+  };
   const list = () => {
     const out = [item()];
     let op = null;
@@ -155,6 +165,15 @@ export const READINGS = [
   { course: 'ASL 3710', field: 'prereqs', text: 'ASL 3050 and ( ASL 3510 or 3520 or 3530 ) and University Advanced Standing',
     read: 'ASL 3050 & (ASL 3510 | ASL 3520 | ASL 3530)' },
 
+  // ----- a count ("at least three of") read as "all" -----
+  { course: 'CIVE 4810', field: 'prereqs',
+    text: 'University Advanced Standing, Formal Acceptance into Civil Engineering Program, and at least three of the following courses: CIVE 3010 , CIVE 3130 , CIVE 3210 , CIVE 3320 , CIVE 3410 , and CIVE 3610 , or Program Approval.',
+    read: '3 of (CIVE 3010 | CIVE 3130 | CIVE 3210 | CIVE 3320 | CIVE 3410 | CIVE 3610)' },
+  // (three 1-credit enrollments, at least one of them 2840R: only 2840R is a must. The one program with it takes 2840R three times)
+  { course: 'THEA 4840R', field: 'prereqs',
+    text: 'Theatre Major in BFA Theatre Arts; complete a total of 3 credits out of THEA 1840R and THEA 2840R (one of which must be 2840R), or receive department approval; Successful Completion of Sophomore Review; University Advanced Standing',
+    read: 'THEA 2840R' },
+
   // ----- "all" read as any-of, or a class lost (too loose) -----
   { course: ['ART 2400', 'ART 2430'], field: 'prereqs', text: ART_AAS, read: 'ART 1110 & ART 1120 & ART 1400 & ART 1410 & ART 1420' },
   { course: 'ART 2440', field: 'prereqs',
@@ -219,8 +238,7 @@ export const LEFT = {
   'CMGT 3050': APPROVAL, 'CMGT 3160': APPROVAL, 'CMGT 4010': APPROVAL, 'CMGT 4020': APPROVAL, 'CMGT 4050G': APPROVAL,
   'CJ 1340': 'advice only', 'BIOL 1610H': 'advice for two majors; the class stays for everyone',
   'ARTH 3080': 'B-ARCH students may get approval instead', 'ARTH 3100': 'B-ARCH students may get approval instead',
-  'CIVE 4810': '"at least three of" six classes, or approval; a count cannot be stored, so all six stay',
-  'THEA 3231': 'unclear', 'THEA 4840R': '"3 credits out of" two classes; a count cannot be stored',
+  'THEA 3231': 'unclear',
   'AVSC 2090': 'unclear', 'AVSC 2250': 'unclear', 'EXSC 3750': 'unclear "pre or co" list',
   'HLTH 3750': 'alternatives lost; stays strict', 'IS 3000R': 'alternatives lost; stays strict', 'BIOL 4700': 'CHEM/BIOL 3600 is one class',
   'DMT 1510': 'AUT 1260 "or any MAT or MATH course": a subject, not a list; stays strict', 'DMT 1510L': 'same as DMT 1510',

@@ -320,9 +320,20 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts, ms = null, assu
     // (the class's own lab or lecture is not a higher class: DCPR 2410 and DCPR 2410L both need DCPR 2400)
     return progCourses.some((c) => !dep.codes.includes(c) && !(dep.planCoreqs || []).includes(c) && c.split(' ')[0] === subj && courseLevel(c) > num && beneathOf(c).has(x));
   };
+  const orHigher = (known, dep) => known.find((k) => /^MATH? /.test(k) && new RegExp(`${k.replace(' ', '\\s*')}[^.;]{0,12}\\bor (?:higher|above)`, 'i').test(courses[dep.code]?.prereqText || ''));
   const mathAbove = (known, dep) => {
-    const c = known.find((k) => /^MATH? /.test(k) && new RegExp(`${k.replace(' ', '\\s*')}[^.;]{0,12}\\bor (?:higher|above)`, 'i').test(courses[dep.code]?.prereqText || ''));
+    const c = orHigher(known, dep);
     return c && units.find((u) => u.kind === 'choice' && !u.tracks && u.options.length && u.options.every((o) => o.codes.every((k) => MATHS.test(k) && courseLevel(k) > courseLevel(c))));
+  };
+  // "MATH 1050 or higher" where the program itself requires a higher math class that isn't built on MATH 1050 (Forensic
+  // Investigation: PHYS 2010, and MATH 1080, which covers MATH 1050 and 1060): that class is the one it waits for
+  const mathRow = (known, dep) => {
+    const c = orHigher(known, dep);
+    const waits = (k, seen = new Set()) => codesOf(courses[k]?.prereqs).some((x) => dep.codes.includes(x) || (!seen.has(x) && waits(x, seen.add(x))));
+    // (a class beneath the first math class is already assumed done: no line for it)
+    const rows = c && !ms?.under?.includes(c) ? units.filter((u) => u.kind === 'course' && !u.outside && u !== dep && /^MATH? /.test(u.code) && courseLevel(u.code) > courseLevel(c) && !waits(u.code)) : [];
+    const row = rows.sort((a, b) => courseLevel(a.code) - courseLevel(b.code))[0];
+    return row && { c, by: row.code };
   };
   const added = new Map();
   // codes: the alternatives (any one will do); group: every outside code of that "or" (MATH 1050 + 1060 or
@@ -334,6 +345,8 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts, ms = null, assu
     const known = codes.filter((c) => courses[c] && courseLevel(c) >= 1000);
     if (!known.length) return;
     // "MAT 1010 or higher": the degree's own math choice, every option of which is higher, already covers it
+    const own = mathRow(known, dep);
+    if (own) { dep.prereqs = swapCode(dep.prereqs, own.c, own.by); dep.planPrereqs = swapCode(dep.planPrereqs, own.c, own.by); return; }
     const higher = mathAbove(known, dep);
     if (higher) { (dep.afterUnits ??= []).includes(higher.id) || dep.afterUnits.push(higher.id); return; }
     const ge = geBoxes.find((b) => known.some((c) => b.codes.has(c)));
@@ -403,6 +416,13 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts, ms = null, assu
   }
 }
 
+// the expression with class c also met by class `by`
+function swapCode(e, c, by) {
+  if (!e || typeof e === 'string') return e === c ? { or: [c, by] } : e;
+  if (e.n) return e;
+  const k = e.and ? 'and' : 'or';
+  return { [k]: e[k].flatMap((x) => (x === c && k === 'or' ? [c, by] : [swapCode(x, c, by)])) };
+}
 function andAll(list) {
   const a = list.filter(Boolean);
   return a.length === 0 ? null : a.length === 1 ? a[0] : { and: a };
@@ -417,6 +437,7 @@ function orAll(list) {
 export function stripCodes(e, codes) {
   if (!e) return null;
   if (typeof e === 'string') return codes.includes(e) ? null : e;
+  if (e.n && !e.of.some((c) => codes.includes(c))) return e; // "at least 3 of": kept whole, with its count
   const k = e.and ? 'and' : 'or';
   const v = (e[k] || []).map((x) => stripCodes(x, codes)).filter(Boolean);
   return v.length === 0 ? null : v.length === 1 ? v[0] : { [k]: v };
@@ -504,7 +525,7 @@ export function rowSem(u, at) {
 export function codesOf(expr) {
   if (!expr) return [];
   if (typeof expr === 'string') return [expr];
-  return (expr.and || expr.or || []).flatMap(codesOf);
+  return expr.of ? [...expr.of] : (expr.and || expr.or || []).flatMap(codesOf);
 }
 
 // Three-valued check: true / false / null (= course outside this program, assumed handled by placement).
@@ -670,6 +691,11 @@ export function haveSet(model, completed) {
 function missingOf(expr, have, inProgram) {
   if (!expr) return [];
   if (typeof expr === 'string') return have.has(expr) || !inProgram(expr) ? [] : [expr];
+  if (expr.n) { // "at least 3 of": how many more, and of which
+    if (evalReq(expr, have, inProgram)) return [];
+    const got = expr.of.filter((c) => have.has(c)).length, left = expr.of.filter((c) => !have.has(c) && inProgram(c));
+    return [`${expr.n - got} of ${left.map((c, i) => (i && c.split(' ')[0] === left[0].split(' ')[0] ? c.split(' ')[1] : c)).join(' / ')}`];
+  }
   if (expr.and) return expr.and.flatMap((e) => missingOf(e, have, inProgram));
   if (evalReq(expr, have, inProgram)) return [];
   const alts = expr.or.map((e) => missingOf(e, have, inProgram)).filter((m) => m.length);

@@ -276,7 +276,8 @@ Electrical from 9 semesters to 8." His answer: "could you just do the recommende
 2. **Assumed** (no "Needed first" box): only the math classes *beneath* it, its prerequisites and theirs, that the
    program doesn't hold itself.
 3. **Never assumed**: a math class the program requires; a prerequisite that isn't math; a math class that isn't
-   beneath the first one (Forensic Investigation BS: MATH 1050 for PHYS 2010 stays, MATH 1080 isn't built on it).
+   beneath the first one (Forensic Investigation BS: MATH 1050 for PHYS 2010 stays, MATH 1080 isn't built on it; since later on 12-28 PHYS 2010
+   waits for MATH 1080 instead, "MATH 1050 or higher").
 4. **Nothing is assumed** when the program requires no math class (both the Automation AAS and most business
    minors), or when an all-math pick list of the program offers a lower class than its first one.
 5. With a minor added, the major's first math decides; the minor's own only when the major requires none.
@@ -303,7 +304,7 @@ outside-not-planned 251 / 330 -> 197 / 272, placement-below-1000 114 / 118 -> 20
 | Mechatronics AAS, Mechatronics emphasis | 4 | 5 | **4** | 15 / 15 / 16 / 14, equals UVU's map |
 | Mechatronics AAS, Automation emphasis | 4 | 5 | 5 | it requires no math class, and AET 1050 names no placement route; EGDT 1200 (Fall only) would hold it at 5 anyway |
 | Mechanical BS | 8 | 10 | 9 | 128 credits, UVU's map has two 18-credit semesters; with an 18 limit ours is 8 |
-| Civil BS | 8 | 10 | 10 | 132 -> 127 credits; the last two semesters hold only CIVE 4810, then 4820. UVU: CIVE 4810 needs "at least three of" six classes, our data asks for all six. With an 18 limit ours is 8 |
+| Civil BS | 8 | 10 | 10 | 132 -> 127 credits; the last two semesters hold only CIVE 4810, then 4820. UVU: CIVE 4810 needs "at least three of" six classes, our data asks for all six. With an 18 limit ours is 8. **Fixed later on 12-28 ("3 of" is stored now): 9 semesters from Fall and from Spring** |
 | Mechatronics BS | 8 | 10 | 10 | 16-credit limit (UVU's map has a 19 and a 17) |
 
 **Started in Spring instead** (the site's default from late December): Electrical 9 -> 9 (both graduate Spring 2031;
@@ -365,7 +366,8 @@ was the one-time repair of the stored files; `nameChoices` in `scripts/lib/post.
 Current catalog, 16-credit cap, no summers. Longer than UVU's sample: 45 from a Spring start, 29 from Fall. With a
 semester of 6 credits or fewer before the last: 18 and 17. Biggest: Digital Audio BS +4; Respiratory Therapy, Music
 BA/BS and Web Design (Interaction/UX) +3; Illustration BFA, Dental Hygiene, OTA BS +2; from Fall also Civil,
-Mechatronics, Deaf Studies interpreting, Special Education (severe) +2. Civil runs 15/16/15/15/16/15/15/14/3/3.
+Mechatronics, Deaf Studies interpreting, Special Education (severe) +2. Civil ran 15/16/15/15/16/15/15/14/3/3;
+with CIVE 4810's "3 of" (later that day) it is 15/16/15/15/16/15/15/14/6, +1.
 - **One-season classes** (measured): over 20 of the Spring ones are back to 8 from a Fall start or with seasons off.
 - **UVU's samples have 17 to 19 credit semesters**, or eight full 15s with no slack for our 16 cap (Sociology,
   Mechanical, Theatre, English, Information Systems, Music).

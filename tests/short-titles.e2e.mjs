@@ -53,7 +53,7 @@ const cutBoxes = (p) => p.evaluate(() => {
   }
   // the code line of a class / option box (one line, "…" when cut)
   for (const el of document.querySelectorAll('.box:not(.ph) > b')) {
-    if (!el.closest('.box').hidden && el.scrollWidth > el.clientWidth + 0.5) out.push(`${el.closest('.box').dataset.id}: code "${el.textContent}" cut`);
+    if (!el.closest('.box').hidden && (el.scrollWidth > el.clientWidth + 0.5 || el.offsetWidth > el.closest('.box').clientWidth)) out.push(`${el.closest('.box').dataset.id}: code"${el.textContent}" cut`);
   }
   return out;
 });
@@ -61,7 +61,7 @@ const cutBoxes = (p) => p.evaluate(() => {
 const cutRows = (p) => p.evaluate(() => [...document.querySelectorAll('.sem li span:first-child')]
   .filter((s) => s.scrollWidth > s.clientWidth + 0.5).map((s) => s.textContent));
 
-const PROGRAMS = ['electrical-engineering-bs', 'computer-engineering-bs', 'mechanical-engineering-bs', 'nursing-bs', 'computer-science-bs', 'accounting-bs', 'marketing-bs', 'art-design-bs', 'automotive-technology-aas'];
+const PROGRAMS = ['electrical-engineering-bs', 'computer-engineering-bs', 'mechanical-engineering-bs', 'nursing-bs', 'computer-science-bs', 'accounting-bs', 'marketing-bs', 'art-design-bs', 'automotive-technology-aas', 'music-education-bs'];
 
 for (const desktop of [false, true]) {
   test(`no class name or requirement box is cut (${desktop ? 'laptop' : 'iPhone'}): ${PROGRAMS.join(', ')}`, async () => {
@@ -69,7 +69,7 @@ for (const desktop of [false, true]) {
       const p = await open(id, { desktop });
       assert.deepEqual(await cutBoxes(p), [], id);
       // the box label modes next to the flowchart (Code only, Title only; 2026-10-23): still nothing cut
-      for (const mode of ['code', 'title']) {
+      for (const mode of ['both', 'code', 'title']) {
         await p.click(`#lblSeg button[data-v="${mode}"]`);
         assert.deepEqual(await cutBoxes(p), [], `${id} (${mode})`);
       }
