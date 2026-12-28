@@ -3,7 +3,7 @@
 //   ORDER_JS=<folder with an older js/> node --test tests/class-order.test.mjs   (the code before the fix: must fail)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadAll, checkOrder, planFacts, CLEAR, ti } from './lib/order.mjs';
+import { loadAll, checkOrder, planFacts, CLEAR, STARTS, ti } from './lib/order.mjs';
 
 const app = await loadAll(process.env.ORDER_JS || undefined);
 const plans = new Map();
@@ -13,20 +13,23 @@ const planOf = (f) => { if (!plans.has(f.key)) { const model = f.model(); plans.
 // line, "Humanities Distribution ... ASL 2020G recommended"; that box is now planned first and names it.)
 const KNOWN = {};
 
-test('every default plan: no class before what it needs, no corequisite later (clear kinds)', () => {
-  const bad = {};
-  for (const f of app.programs) {
-    const { model, plan } = planOf(f);
-    const n = checkOrder(model, plan, app.ctx(f.key)).filter((v) => CLEAR.includes(v.kind)).length;
-    if (n) bad[f.key] = n;
-  }
-  assert.deepEqual(bad, KNOWN);
-});
+// Both starts: until 12-28 only Fall was checked, while a visitor in fall gets a Spring start.
+for (const start of STARTS) {
+  const key = (f) => `${f.key} (${start.season})`;
+  const made = new Map(app.programs.map((f) => { const model = f.model(); return [f, { model, plan: app.plan(model, { start }) }]; }));
+  test(`every default plan, ${start.season} start: no class or pick list before what it needs, no corequisite later, student teaching last (clear kinds)`, () => {
+    const bad = {};
+    for (const [f, { model, plan }] of made) {
+      const n = checkOrder(model, plan, app.ctx(f.key)).filter((v) => CLEAR.includes(v.kind)).length;
+      if (n) bad[key(f)] = n;
+    }
+    assert.deepEqual(bad, KNOWN);
+  });
 
-test('every default plan: no semester over the credit limit', () => {
-  const over = app.programs.filter((f) => planFacts(planOf(f).plan).overCap.length).map((f) => f.key);
-  assert.deepEqual(over, []);
-});
+  test(`every default plan, ${start.season} start: no semester over the credit limit`, () => {
+    assert.deepEqual([...made].filter(([, { plan }]) => planFacts(plan).overCap.length).map(([f]) => key(f)), []);
+  });
+}
 
 // Hand-checked against the UVU catalog (links in the plan file): [program, the class needed first, the class after]
 const ORDER = [

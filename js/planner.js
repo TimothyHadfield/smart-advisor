@@ -3,6 +3,7 @@
 import { gatesOf, mainGate, STANDING_RULE } from './phases.js';
 import { seasonTable, offeredIn, offeredLabel, gradeMeets, electiveKind, courseLevel, isUpper, isBachelor, BACHELOR } from './rules.js';
 import { areasFor } from './gened.js';
+import { admissionGrades } from './matric.js';
 export { planPhases } from './phases.js';
 
 // ---------- model ----------
@@ -594,8 +595,18 @@ export function electiveCover(model, completed, planned = []) {
 
 // ---------- grade minimums ----------
 // The lowest grade a class may have to fill its requirement here (the requirement row, its list, or the
-// track's "with a minimum C-"), or null.
-export function minGradeFor(model, code) {
+// track's "with a minimum C-") and, for a student not in the program yet (applying), to be admitted (the grade the
+// page's matriculation section asks of this class); the higher of the two, or null.
+export function minGradeFor(model, code, applying = false) {
+  const own = rowMinGrade(model, code);
+  if (!applying) return own;
+  model.admissionGrades ??= admissionGrades(model.program.admissionInfo);
+  const adm = model.admissionGrades[code];
+  return adm && !(own && gradeMeets(own, adm)) && model.units.some((u) => (u.codes || []).includes(code) || (u.options || []).some((o) => o.codes.includes(code) || o.alts.includes(code))) ? adm : own;
+}
+// In the program already: a class that needs admission is finished.
+export const isAdmitted = (model, completed) => model.units.some((u) => (u.kind === 'choice' ? u.options : [u]).some((x) => Object.entries(x.gates || {}).some(([c, g]) => g.includes('admission') && completed.has(c))));
+function rowMinGrade(model, code) {
   for (const u of model.units) {
     if (u.kind === 'course' && u.codes.includes(code) && u.minGrade) return u.minGrade;
     if (u.kind === 'choice') {
@@ -605,12 +616,13 @@ export function minGradeFor(model, code) {
   }
   return null;
 }
-// Taken classes whose grade is below what their requirement needs: [{code, grade, min}]
-export function belowMinimum(model, completed, grades = {}) {
+// Taken classes whose grade is below what their requirement (or the program's admission) needs: [{code, grade, min}]
+export function belowMinimum(model, completed, grades = {}, admitted = false) {
   const out = [];
+  const applying = !admitted && !isAdmitted(model, completed);
   for (const [code, grade] of Object.entries(grades || {})) {
     if (!completed.has(code)) continue;
-    const min = minGradeFor(model, code);
+    const min = minGradeFor(model, code, applying);
     if (min && !gradeMeets(grade, min)) out.push({ code, grade, min });
   }
   return out;
@@ -868,7 +880,7 @@ function planOnce(model, completed, opts) {
   const { units, byCode } = model;
   const courses = model.program.courses || {};
   // grade minimums: a class taken with too low a grade doesn't fill its requirement (taken again)
-  const low = opts.grades ? belowMinimum(model, completed, opts.grades) : [];
+  const low = opts.grades ? belowMinimum(model, completed, opts.grades, opts.admitted) : [];
   if (low.length) { completed = new Set(completed); for (const x of low) completed.delete(x.code); }
   const lowOf = new Map(low.map((x) => [x.code, x]));
   const seasons = opts.seasons ? (opts.seasons.of ? opts.seasons : seasonTable(opts.seasons)) : model.seasons;
@@ -991,6 +1003,9 @@ function planOnce(model, completed, opts) {
       });
     });
   };
+  // the gates every class of a pick list has: the row waits for them, as a class does
+  const optGates = (o) => new Set(Object.values(o.gates || {}).flat());
+  const sharedGates = (list) => (list.length ? [...optGates(list[0])].filter((g) => list.every((o) => optGates(o).has(g))) : []);
   const tracks = [];
   const lastTake = new Map(); // a course listed twice (SW 4810R field placement): the second take comes later
   for (const u of units) {
@@ -1051,7 +1066,7 @@ function planOnce(model, completed, opts) {
           const need = Math.min(left, Math.max(0, (sb.credits || 0) - doneCr));
           if (!need) return;
           const subOpts = mine.filter((o) => !optionDone(o, completed)).map((o) => ({ ...o, prereqs: o.planPrereqs }));
-          chunksOf(need).forEach((c, j) => todo.push({ id: `${u.id}#s${k}.${j}`, kind: 'choice', label: sb.label || u.label, title: u.title, credits: c, unit: u, order: u.order + (k + 1) / 100 + j / 1000, planSem: u.planSem, options: subOpts, minGrade: sb.minGrade ?? grade }));
+          chunksOf(need).forEach((c, j) => todo.push({ id: `${u.id}#s${k}.${j}`, kind: 'choice', label: sb.label || u.label, title: u.title, credits: c, unit: u, order: u.order + (k + 1) / 100 + j / 1000, planSem: u.planSem, options: subOpts, minGrade: sb.minGrade ?? grade, gateList: sharedGates(subOpts) }));
           left -= need;
         });
         // the rest of the group's credits: the tracks' shared list, plus this track's recommended classes
@@ -1067,7 +1082,7 @@ function planOnce(model, completed, opts) {
       const opts2 = optsLeft.map((o) => ({ ...o, prereqs: o.planPrereqs }));
       let at = Math.max(0, u.credits - left);
       const semOf = (c) => { const x = u.planSem < 99 ? Math.max(u.planSem, rowSem(u, at)) : 99; at += c; return x; };
-      if (left > 0) chunksOf(left).forEach((c, k) => todo.push({ id: `${u.id}#${k}`, kind: 'choice', label: u.label, title: u.title, credits: c, unit: u, order: u.order + k / 100, planSem: semOf(c), options: opts2, minGrade: u.minGrade }));
+      if (left > 0) chunksOf(left).forEach((c, k) => todo.push({ id: `${u.id}#${k}`, kind: 'choice', label: u.label, title: u.title, credits: c, unit: u, order: u.order + k / 100, planSem: semOf(c), options: opts2, minGrade: u.minGrade, gateList: sharedGates(opts2) }));
     }
   }
   // courses this plan schedules (a track's courses count; other tracks' do not)
@@ -1125,6 +1140,22 @@ function planOnce(model, completed, opts) {
     }
   }
   const height = heights(model, todo);
+
+  // ----- student teaching -----
+  // "Successful completion of all other professional coursework" (EDSC 4850, 4990 and the like): these go after
+  // everything else, as in UVU's own maps. The last few classes may share their semester when they aren't
+  // education classes, or UVU's map puts them there too (MUSC 4785, the student teaching seminar).
+  const isLast = (it) => (it.kind === 'choice' ? it.options.length > 0 && it.options.every((o) => o.codes.some(asksAll)) : (it.codeList || [it.code]).some(asksAll));
+  const asksAll = (c) => /\ball (?:other )?professional\b/i.test(String(courses[c]?.prereqText || ''));
+  const lastIds = new Set(todo.filter(isLast).map((x) => x.id));
+  const lastCodes = new Set(todo.filter((x) => lastIds.has(x.id)).flatMap((x) => x.codes || []));
+  const profess = (x) => /^ED[A-Z]{2} /.test(x.code || '') || isAdm(x);
+  // (a class that goes with student teaching, or after it, can't come first: EDSC 4250, "corequisite EDSC 4850")
+  const withLast = new Set(todo.filter((x) => [...codesOf(x.prereqs), ...codesOf(x.precoreqs), ...(x.coreqs || [])].some((c) => lastCodes.has(c))
+    || todo.some((y) => lastIds.has(y.id) && [...codesOf(y.precoreqs), ...(y.coreqs || [])].some((c) => (x.codes || []).includes(c)))).map((x) => x.id));
+  const lastSem = Math.min(99, ...todo.filter((x) => lastIds.has(x.id)).map((x) => x.planSem ?? 99)); // where UVU's map has it
+  const lastWait = (now) => todo.some((x) => !lastIds.has(x.id) && !withLast.has(x.id)
+    && (!now.includes(x) || (profess(x) && !(x.planSem >= lastSem && x.planSem < 99))));
 
   // ----- gates -----
   const gate = gateSetup(model, todo, completed, opts);
@@ -1263,10 +1294,16 @@ function planOnce(model, completed, opts) {
       if (early && first(it) === 2 && it.cohort == null && it.planSem < 99 && it.planSem - planBase > semesters.length + EARLY_SLACK) return false;
       if (isAdm(it) && !open) return false;
       if (isStd(it) && !hasStanding) return false;
+      if (lastIds.has(it.id) && lastWait(sem.items)) return false;
       if (it.cohort != null && it.cohort !== cohortNow) return false;
       if (it.afterUnits && it.afterUnits.some((id) => leftUnits.has(id))) return false;
       if (it.kind === 'course' || it.kind === 'option') return evalReq(it.prereqs, before, inProgram);
-      if (it.kind === 'choice') return !it.options.length || it.options.some((o) => evalReq(o.prereqs, before, inProgram));
+      // (an option that needs a class from outside the plan doesn't count while another needs only the plan's own)
+      if (it.kind === 'choice') {
+        const sure = it.options.filter((o) => planReq(o.prereqs, planCodes, () => true, boxCode));
+        return !it.options.length || (sure.length ? sure : it.options).some((o) => evalReq(o.prereqs, before, sure.length ? () => true : inProgram)
+          && (open || !optGates(o).has('admission')) && (hasStanding || !optGates(o).has('advanced-standing')));
+      }
       return true;
     };
     // (a corequisite list counts only classes with a row of their own: the list has no "or" to read a box by)
@@ -1352,7 +1389,7 @@ function planOnce(model, completed, opts) {
         : pre.length ? needs(pre)
         : unitsLeft.length ? needs(unitsLeft)
         : it.after && !placed.has(it.after) ? 'an earlier class comes first'
-        : it.cohort != null && it.cohort !== cohortNow ? 'earlier program classes come first'
+        : (it.cohort != null && it.cohort !== cohortNow) || (lastIds.has(it.id) && lastWait(sem.items)) ? 'earlier program classes come first'
         : it.kind === 'choice' && !avail(it) ? 'needs its prerequisites first'
         : sem.credits + it.credits > cap ? `over ${cap} credits`
         : pco.length ? `goes with or after ${pco[0]}`
@@ -1376,7 +1413,7 @@ function planOnce(model, completed, opts) {
       // runs in): it goes in anyway, with a warning, rather than being left out.
       const free = todo.filter((x) => (!x.after || placed.has(x.after)) && (skipped >= 6 || seasonOk(x, term.season)));
       if (!free.length && skipped < 6) { skipped++; term = after(term); continue; }
-      const it = free.filter((x) => !isAdm(x) && !isStd(x)).sort(sortKey)[0] || free.sort(sortKey)[0] || todo[0];
+      const it = free.filter((x) => !isAdm(x) && !isStd(x)).sort(sortKey)[0] || free.filter((x) => !lastIds.has(x.id)).sort(sortKey)[0] || free.sort(sortKey)[0] || todo[0];
       warnings.push(seasonOk(it, term.season) ? `${it.label}: placed without its prerequisites or over the credit limit` : `${it.label}: placed in ${termLabel(term)}, a semester it is not usually offered`);
       sem.items.push(it); sem.credits += it.credits;
     }

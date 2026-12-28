@@ -18,7 +18,7 @@
 //   codes look like "ECE 2250", "ECE 4810R", "SLSS 101R"; req = the requirement label printed before
 //   the course on its row (used to fill Gen Ed boxes like "Fine Arts Distribution").
 
-import { minGradeFor } from './planner.js';
+import { minGradeFor, isAdmitted } from './planner.js';
 import { gradeMeets } from './rules.js';
 
 const PASS = /^(A|A-|B\+|B|B-|C\+|C|C-|D\+|D|D-|P|CR|S|T|TR|TP|TCR|TS|T[ABCD][+-]?)$/;
@@ -252,11 +252,12 @@ export function matchAudit(parsed, model) {
   const STOP = new Set(['and', 'the', 'of', 'distribution', 'requirement', 'requirements']);
   const boxes = model.units.filter((u) => u.kind === 'placeholder').map((u) => ({ u, need: words(u.label).filter((w) => !STOP.has(w)) })).filter((b) => b.need.length);
   const rows = [], usedBox = new Set(), others = [];
+  const applying = !isAdmitted(model, new Set(parsed.taken.map((r) => r.code))); // (the program's admission grades count too)
   for (const [list, status] of [[parsed.taken, 'taken'], [parsed.inProgress, 'ip']]) {
     for (const r of list) {
       if (inProgram(r.code)) {
         const row = { key: r.code, code: r.code, status, grade: gradeText(r, status), label: r.code, title: courses[r.code]?.title || '', ...(r.term ? { term: r.term } : {}) };
-        const min = status === 'taken' ? minGradeFor(model, r.code) : null;
+        const min = status === 'taken' ? minGradeFor(model, r.code, applying) : null;
         if (min) { row.min = min; if (!gradeMeets(row.grade, min)) row.low = true; }
         rows.push(row);
         continue;

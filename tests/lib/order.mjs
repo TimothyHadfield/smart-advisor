@@ -7,6 +7,7 @@ import { areasFor } from '../../js/gened.js';
 
 const HERE = fileURLToPath(new URL('../../', import.meta.url));
 export const START = { season: 'Fall', year: 2027 };
+export const STARTS = [START, { season: 'Spring', year: 2027 }]; // UVU's maps start in Fall; the site starts next semester
 export const CAP = 16;
 const SE = { Spring: 0, Summer: 1, Fall: 2 };
 export const ti = (label) => { const [s, y] = String(label).split(' '); return +y * 3 + SE[s]; };
@@ -38,9 +39,12 @@ export const KINDS = {
   'coreq-later-no-shared-season': 'a corequisite is later because the two never run in the same season',
   'coreq-box': 'a corequisite is only an option of a box (never named)',
   'coreq-not-planned': 'a corequisite from outside the program is nowhere in the plan',
+  'list-gated': 'a pick list comes before admission / Advanced Standing, and every class in it needs that',
+  'list-order': 'a pick list comes before the plan holds what every class in it needs',
+  'not-last': '"all other professional coursework" first (student teaching), but other classes come after it',
 };
 // The ones a plain rule forbids ("never before its prerequisite; a corequisite in the same or an earlier semester").
-export const CLEAR = ['order-class', 'order-box', 'coreq-later'];
+export const CLEAR = ['order-class', 'order-box', 'coreq-later', 'list-gated', 'list-order', 'not-last'];
 
 // The catalog's corequisite sentence as an expression: "( A and B ) or ( C and D or E )", "A or B", "A, B".
 // ("and" binds tighter than "or"; classes side by side are all needed.) A sentence that doesn't name exactly
@@ -174,6 +178,41 @@ export function checkOrder(model, plan, ctx = {}) {
     const apart = (k) => { const x = ranIn(ctx.seasons, c), y = ranIn(ctx.seasons, k); return !!x && !!y && ![...x].some((s) => y.has(s)); };
     const kind = within('ok', 'later') ? (cq.some((k, i) => ss[i] === 'later' && apart(k)) ? 'coreq-later-no-shared-season' : 'coreq-later') : within('ok', 'later', 'box') ? 'coreq-box' : 'coreq-not-planned';
     V(kind, it, c, `${c} in ${it.term} goes with ${txt || cq.join(', ')}: ${cq.map((k, i) => `${k} ${ss[i]}`).join(', ')}`);
+  }
+
+  // ----- pick lists: some class of the list can be taken in the semester the row is in -----
+  const sems = plan.semesters.map((s) => ({ t: ti(s.term), cr: s.items.reduce((a, x) => a + x.credits, 0) }));
+  const total = sems.reduce((a, s) => a + s.cr, 0);
+  const admT = plan.admission?.admitted ? -Infinity : plan.admission ? ti(plan.semesters[plan.admission.at]?.term || 'Fall 9999') : total < 60 ? -Infinity : Infinity; // (a minor has no admission step: "or Departmental Approval")
+  const admit = (c) => fact(c).gate === 'admission' || (model.program.admissionInfo?.gated || []).includes(c);
+  const stand = (c) => fact(c).gate === 'advanced-standing' || (admit(c) && /advanced standing/i.test(fact(c).prereqText || ''));
+  // (Advanced Standing: ENGL 2010 behind it and, in a degree, 24 credits; a minor or certificate assumes the rest)
+  const standing = (t) => (!namedAt.has('ENGL 2010') || namedAt.get('ENGL 2010') < t) && (total < 60 || sems.filter((s) => s.t < t).reduce((a, s) => a + s.cr, 0) >= 24);
+  for (const it of items) {
+    if (it.kind !== 'choice') continue;
+    const u = unitById.get(it.unitId) || unitById.get(String(it.unitId).split('/')[0]);
+    const opts = (u?.options || []).filter((o) => !o.codes.some((c) => namedAt.has(c))); // (a named one has its own row)
+    if (!opts.length || opts.some((o) => o.codes.some((c) => !fact(c).title))) continue;
+    const gated = (o) => o.codes.some((c) => (admit(c) && it.t < admT) || (stand(c) && !standing(it.t)));
+    const early = (o) => o.codes.some((c) => {
+      const own = [...o.codes, ...(o.alts || [])];
+      const has = (k) => [namedAt, altAt, altOutAt, hintAt, boxAt].some((m) => m.has(k) && m.get(k) < it.t);
+      const ev = (e) => (typeof e === 'string' ? (has(e) ? true : inPlan(e) ? false : null) : (() => { const v = (e.and || e.or).map(ev); return e.and ? (v.includes(false) ? false : v.includes(null) ? null : true) : v.includes(true) ? true : v.includes(false) ? false : null; })());
+      const e = strip(fact(c).prereqs, own);
+      return e && ev(e) === false && !(o.alts || []).length;
+    });
+    const say = (kind) => V(kind, it, it.label, `"${it.label}" in ${it.term}: ${opts.slice(0, 3).map((o) => o.codes.join(' + ')).join(', ')}${opts.length > 3 ? ` and ${opts.length - 3} more` : ''}`);
+    if (opts.every(gated)) say('list-gated');
+    else if (opts.every((o) => early(o) || gated(o))) say('list-order');
+  }
+
+  // ----- student teaching last -----
+  const lastC = (c) => /\ball (other )?professional\b/i.test(fact(c).prereqText || '');
+  const lasts = named.filter((it) => it.codes.some(lastC));
+  if (lasts.length) {
+    const lc = lasts.flatMap((x) => x.codes), t0 = Math.min(...lasts.map((x) => x.t));
+    const after = items.filter((x) => x.t > t0 && !lasts.includes(x) && !(x.codes || []).some((c) => leaves(fact(c).prereqs).some((k) => lc.includes(k))));
+    if (after.length) V('not-last', lasts.find((x) => x.t === t0), lc[0], `${lc.join(', ')} from ${lasts.find((x) => x.t === t0).term}; after it: ${after.slice(0, 5).map((x) => `${x.label} (${x.term})`).join(', ')}`);
   }
   return out;
 }

@@ -192,6 +192,7 @@ export function combinePrograms(parts) {
     requirements,
     gradPlan: first.gradPlan || [],
     courses,
+    ...(first.admissionInfo ? { admissionInfo: first.admissionInfo } : {}), // (the major's own way in)
     parts: info,
     shared: sharedList,
   };

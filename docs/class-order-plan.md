@@ -323,6 +323,31 @@ Read one by one (longer, or 2+ semesters / a year):
 Charts: without the math box 18 charts would have crossed more lines than their limit; each has a hand layout in
 `HINTS` (js/layout.js).
 
+## Review fixes (2026-12-28, from an independent review of the live site)
+
+The checker had two blind spots: it looked only at named classes, and only at plans that start in Fall, while a
+visitor in late fall gets a Spring start. It now runs both starts (1,732 plans) and has three more clear rules:
+`list-gated`, `list-order` (pick lists) and `not-last` (student teaching). On the code before: 130 clear findings in
+90 plans; now 0.
+
+1. **Student teaching goes last.** A class whose catalog prerequisite says "all (other) professional coursework"
+   (EDSC 4850, 4990 and the like) waits for everything else (`lastWait` in planOnce). Its last semester may be shared
+   by classes that aren't education classes, by classes UVU's own map puts there, and by classes that go with it.
+2. **A grade too low for admission is taken again.** `admissionGrades` (js/matric.js) reads the page's matriculation
+   section class by class (Computer Science: C+ in the CS classes, C in MATH 1210); `minGradeFor` uses the stricter
+   of that and the requirement's own. Not for a student already in the program (`isAdmitted`, `opts.admitted`).
+3. **A pick list waits until one of its classes can be taken**: the admission / Advanced Standing step that option
+   needs, and its prerequisites. An option that needs a class from outside the plan doesn't count while another
+   option needs only the plan's own classes. (Electrical Engineering minor: the 9 elective credits came first.)
+
+Left as designed: minors, certificates and graduate programs still assume Advanced Standing (STANDING_RULE), so
+their upper-division lists may be in the first semester (37 of the review's 39 programs, Psychology minor included).
+
+Before / after: 84 plans changed from a Spring start (10 end later, none sooner), 76 from Fall (10 later, 2 sooner).
+The later ones wait for something real: Illustration BFA (electives behind admission), Physical Education Teacher
+(PETE 4250 runs in Fall only), Chinese Studies / HR Management / Peace and Justice / Statistics / Electrical minors
+(a list behind a class of the same minor). Tests: `tests/plan-gates.test.mjs` (7), `tests/class-order.test.mjs`.
+
 ## What does not change (Tim's calls, listed in the report)
 
 - **Outside prerequisites that are nowhere in the plan** (outside-not-planned, coreq-not-planned,

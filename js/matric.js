@@ -68,6 +68,44 @@ export function matricFacts(program = {}) {
   };
 }
 
+// The grade the page's matriculation section asks of each class it lists: { code: 'C+' }. One section often has
+// several ("CS 1400 ... with a C+ or better. MATH 1210 ... with a C or better"), so each phrase counts only for the
+// classes it speaks of; a class the words don't settle gets none. (Lists read off the sample plan: none either.)
+const GRADE = /(?:\b(?:[Gg]rade|minimum) of (?:a )?|\bwith (?:a )?|\bgrade )["“]?([A-D][+-]?)["”]?(?=[\s.,)]|$)/g;
+export function admissionGrades(info) {
+  const out = {};
+  if (info?.beforeFrom !== 'matriculation section' || !info.minGrade) return out;
+  const t = String(info.text || '').replace(/\s+/g, ' ');
+  const ends = [...t.matchAll(/\.\s+(?=[A-Z“\d])/g)].map((m) => m.index).concat(t.length);
+  const endOf = (i) => ends.find((e) => e >= i);
+  const phrases = [...t.matchAll(GRADE)].map((m) => {
+    const at = m.index, end = at + m[0].length, open = t.lastIndexOf('(', at);
+    const after = t.slice(end, endOf(end));
+    const kind = /\bfollowing (?:courses|classes)\b[^.:]*$/i.test(t.slice(Math.max(0, at - 60), at)) ? 'list'
+      : /^[^.:(]{0,24}:/.test(after) ? 'colon'
+      : /\ball (?:\w+ )?(?:courses|classes)\b/i.test(after) ? 'all'
+      : open > t.lastIndexOf(')', at) && /^[^()]{0,24}\)/.test(t.slice(end)) ? 'one' : 'before';
+    return { at, end, grade: m[1], kind };
+  });
+  // where each listed class is named ("MATH 1210, 1220" names MATH 1220 too)
+  const spots = (info.before || []).map((code) => {
+    const [subj, num] = code.split(' ');
+    let l = [...t.matchAll(new RegExp(`\\b${reEsc(code)}\\b`, 'g'))].map((m) => m.index);
+    if (!l.length) l = [...t.matchAll(new RegExp(`\\b${reEsc(num)}\\b`, 'g'))].filter((m) => (t.slice(0, m.index).match(/\b[A-Z]{2,4}(?= \d{4})/g) || []).at(-1) === subj).map((m) => m.index);
+    return { code, l };
+  });
+  const all = spots.flatMap((s) => s.l);
+  for (const { code, l } of spots) for (const p of l) {
+    if (out[code]) break;
+    const own = phrases.find((g) => g.at > p && g.kind === 'one' && !all.some((q) => q > p && q < g.at));
+    const next = phrases.find((g) => g.at > p && g.kind !== 'one' && g.kind !== 'all');
+    const g = own || (next?.kind === 'before' && next.at < endOf(p) ? next : null)
+      || phrases.filter((x) => x.end < p && (x.kind === 'list' || (x.kind === 'colon' && endOf(x.end) === endOf(p)))).at(-1) || phrases.find((x) => x.kind === 'all');
+    if (g) out[code] = g.grade;
+  }
+  return out;
+}
+
 // the program's catalog page, scrolled to the matriculation section where the browser supports text
 // fragments (Safari 16.1+, Chrome): its first words
 export function catalogLink(url, text) {

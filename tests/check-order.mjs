@@ -1,4 +1,5 @@
-// Counts every kind of class-order problem in every program's default plan (docs/class-order-plan.md).
+// Counts every kind of class-order problem in every program's default plan, started in Fall and in Spring
+// (docs/class-order-plan.md).
 //   node tests/check-order.mjs                    the table: program files affected + findings, per kind
 //   node tests/check-order.mjs --list order-box   every finding of one kind (or --list all)
 //   node tests/check-order.mjs --only <program id>
@@ -7,7 +8,7 @@
 //   node tests/check-order.mjs --compare a.json b.json   what changed between two saved runs
 //   node tests/check-order.mjs --mutate reverse   self-test: the semesters backwards must light the order kinds up
 import { readFileSync, writeFileSync } from 'node:fs';
-import { loadAll, checkOrder, planFacts, KINDS, CLEAR, ti } from './lib/order.mjs';
+import { loadAll, checkOrder, planFacts, KINDS, CLEAR, START, STARTS, ti } from './lib/order.mjs';
 
 const arg = (k, d = null) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1] ?? true; };
 const pad = (s, n) => String(s).padEnd(n);
@@ -40,13 +41,14 @@ const app = await loadAll(arg('js') || undefined);
 const only = arg('only'), list = arg('list'), mutate = arg('mutate');
 const res = { findings: [], plans: {}, crashes: [] };
 const t0 = Date.now();
-for (const f of app.programs) {
+for (const f of app.programs) for (const start of STARTS) {
   if (only && f.id !== only) continue;
+  const key = start === START ? f.key : `${f.key} (${start.season} start)`;
   let model, plan;
-  try { model = f.model(); plan = app.plan(model); } catch (e) { res.crashes.push(`${f.key}: ${e.message}`); continue; }
+  try { model = f.model(); plan = app.plan(model, { start }); } catch (e) { res.crashes.push(`${key}: ${e.message}`); continue; }
   if (mutate === 'reverse') { const it = plan.semesters.map((s) => s.items).reverse(); plan.semesters.forEach((s, k) => { s.items = it[k]; }); }
-  res.plans[f.key] = planFacts(plan);
-  for (const v of checkOrder(model, plan, app.ctx(f.key))) res.findings.push({ ...v, prog: f.key });
+  res.plans[key] = planFacts(plan);
+  for (const v of checkOrder(model, plan, app.ctx(f.key))) res.findings.push({ ...v, prog: key });
 }
 const kinds = Object.keys(KINDS);
 console.log(`${Object.keys(res.plans).length} default plans, ${Math.round((Date.now() - t0) / 1000)} s${res.crashes.length ? `, ${res.crashes.length} CRASHED` : ''}`);
