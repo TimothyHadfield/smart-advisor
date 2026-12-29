@@ -396,6 +396,11 @@ and says why each longer one is longer by planning it again with one rule off at
 6. A "Needed first" class whose own prerequisite sits in a Gen Ed box goes after that box (ZOOL 1090 after Biology).
    The checker accepts a whole summer over 9 credits when UVU's own map has that block (`wholeBlock`, tests/lib/order.mjs).
 
+With "Max credits" beside the plan (2026-12-29, 6 to 18, js/plancap.js) two more rules matter:
+- Classes that must be taken together and are more than the limit (Culinary Arts AAS: 13 credits, with a 12 limit) get a
+  semester of their own when nothing else fits, and the plan says "taken together, 13 credits".
+- A locked semester keeps its classes when the limit is lowered afterwards.
+
 Digital Audio 9 to 11 → 8 from Fall, 12 → 9 from Spring; Respiratory Therapy 12 → 8 and 13 → 9; Web Design (IUX) 10 → 8
 and 11 → 9; Music BA/BS 8.
 
