@@ -91,9 +91,8 @@ test('first sign-in merges guest classes into the account; a second device sees 
   assert.ok(await a.evaluate(() => document.querySelector('.box[data-id="COMM 1020"]').classList.contains('done')));
 
   // a settings change on A reaches B
-  await openGear(a);
+  await goTab(a, 'plan');
   await a.selectOption('#setMax', '12');
-  await a.keyboard.press('Escape');
   assert.ok(await until(async () => (await remote(uid))?.max === 12));
   assert.ok(await until(() => b.evaluate(() => JSON.parse(localStorage.getItem('smart-advisor:v1')).settings.max === 12)));
 

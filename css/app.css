@@ -180,6 +180,8 @@ main[data-tab="flow"] .flow, main[data-tab="plan"] .plan { display: flex; }
 .sum p { flex-basis: 100%; margin: 0; font-size: 12px; color: var(--muted); }
 .sum a { color: var(--green); font-weight: 600; }
 .sum .adm { color: var(--warn); font-weight: 600; }
+.sum-max { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.sum-max select { margin-left: 4px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; }
 .chip { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; min-height: 28px; padding: 4px 10px; border: 1px solid var(--green); border-radius: 14px; background: none; color: var(--green); font-size: 12px; font-weight: 600; cursor: pointer; }
 .chip span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chip span::after { content: " ▾"; font-size: 10px; }

@@ -18,6 +18,7 @@ import { normIntro } from './start.js';
 import { saveAudit, loadAudit, clearAudit, auditURL } from './auditfile.js';
 // every outside fact links to its source (Tim, 2026-10-22): build each link with sourceLink(), never by hand
 import { sourceLink, linkHTML, sourceLine, programSources, checked, CATALOG } from './sources.js';
+import { capOf, capChoices } from './plancap.js';
 import { difficultyOf, easiest, groupWords } from './panel.js';
 import { urlPrograms, programsFromLink, urlWithPrograms, isFirstVisit, clearTaken, undoClear, pickLabel, tracksOf, milestonesOf, needsOf, advisorLink, gatedNeed, officialChart } from './uistate.js';
 import { initReport } from './reportui.js';
@@ -1075,7 +1076,10 @@ function wireGenEd() {
 const chosenTracks = () => state.settings.tracks?.[major()] || {};
 // own: the student's moved classes and locked semesters count (never in Explore, which shows nothing personal)
 const parseTerm = (s) => { const [season, year] = String(s || '').split(' '); return year ? { season, year: +year } : null; };
-const planOpts = (own = !sandbox()) => ({ maxCredits: state.settings.max, summers: state.settings.summers, start: startTerm(), track: chosenTracks(), tracks: chosenTracks(), grades: viewGrades(),
+// credits a semester (settings.max): 16 unless the student picks 6 to 18 in the plan's summary; UVU lets a graduate
+// student take 17 at most. (The gear offered up to 21 until 2026-12-29: a saved 19 to 21 still counts, js/plancap.js)
+const gradPlan = () => /^grad/i.test(entry(progParts[0]?.id)?.level || '');
+const planOpts = (own = !sandbox()) => ({ maxCredits: capOf(state.settings.max, gradPlan()), summers: state.settings.summers, start: startTerm(), track: chosenTracks(), tracks: chosenTracks(), grades: viewGrades(),
   moves: own ? movesNow() : {}, locks: own ? locksNow() : {},
   hard: diffData ? (it, partners) => isHard(it, diffData, partners) : null });
 // Tim picked (2026-10-22): "Difficulty balance (flag heavy semesters from RMP difficulty/labs/upper-level; auto plan
@@ -1289,10 +1293,12 @@ function renderPlan(plan) {
   $('sum').innerHTML = (plan.graduation
     ? `<b>Graduate ${plan.graduation}</b><span>${plan.creditsLeft} credits · ${n} semester${n === 1 ? '' : 's'}</span>`
     : `<b>All done</b>`)
+    + (plan.graduation ? `<label class="sum-max">Max credits <select id="setMax">${capChoices(state.settings.max, gradPlan()).map((v) => `<option${v === planOpts().maxCredits ? ' selected' : ''}>${v}</option>`).join('')}</select></label>` : '')
     + mathLine(completed)
     + `<p class="caveat">Unofficial plan — confirm with ${advA(progParts[0]?.id, 'your advisor', 'sumAdvisor') || 'your advisor'}. <button type="button" class="lnk" id="sumReport">Report a mistake</button></p>`
     // where the requirements come from: each program's catalog page (requirements tab), the sample plan, the date read
-    + `<p class="src">${programSources(progParts)}</p>`
+    // and UVU's own limit on credits a semester
+    + `<p class="src">${[programSources(progParts), plan.graduation ? linkHTML(sourceLink('load', { graduate: gradPlan() })) : ''].filter(Boolean).join(' · ')}</p>`
     // (its source = the catalog link on the line above, and the Matriculation sheet's ↗ links)
     + (gated ? `<p class="adm">Requires admission — apply after these classes. ${advA(progParts[0]?.id)}</p>` : '')
     // (amber: the student's scores couldn't be read, so nothing they give is counted)
@@ -1985,13 +1991,18 @@ function wireSettings() {
     for (let i = 0; i < 8; i++) { t = nextTerm(t, state.settings.summers); terms.push(t); }
     const cur = termLabel(startTerm());
     $('setStart').innerHTML = terms.map(termLabel).map((l) => `<option${l === cur ? ' selected' : ''}>${l}</option>`).join('');
-    $('setMax').innerHTML = Array.from({ length: 16 }, (_, i) => i + 6).map((v) => `<option${v === state.settings.max ? ' selected' : ''}>${v}</option>`).join('');
     $('setSummer').checked = !!state.settings.summers;
   };
   wireSchedPrefs();
   $('gear').addEventListener('click', () => { fill(); openDlg(dlg); }); // no focus ring on Start
   $('setStart').addEventListener('change', (e) => { state.settings.start = e.target.value; save(); refresh(); });
-  $('setMax').addEventListener('change', (e) => { state.settings.max = +e.target.value; save(); refresh(); });
+  // "Max credits" sits beside the plan it changes; the summary is drawn again, so the keyboard stays on the new one
+  $('sum').addEventListener('change', (e) => {
+    if (e.target.id !== 'setMax') return;
+    state.settings.max = +e.target.value;
+    save(); refresh();
+    $('setMax')?.focus({ preventScroll: true });
+  });
   $('setSummer').addEventListener('change', (e) => { state.settings.summers = e.target.checked; save(); fill(); refresh(); });
   // Clear taken: a second tap clears (the button asks first), then "Cleared · Undo" for a few seconds.
   // lastTerm becomes null, not deleted, so the account's copy (and other devices) clear it too

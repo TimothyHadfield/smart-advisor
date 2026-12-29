@@ -20,6 +20,10 @@ export const uvuEmail = (uvid) => (/^\d{8}$/.test(String(uvid || '')) ? `${uvid}
 // UVU's limits on outside credit: the catalog's graduation page (UVU credits) and the CPL FAQ (prior learning)
 export const GRADUATION = `${CATALOG}/graduation/`;
 export const CPL_FAQ = 'https://www.uvu.edu/cpl/faq.html';
+// UVU's academic policies: "By default, the maximum credit hour load per semester per student is 20 for undergraduates
+// and 17 for graduates." More needs the department chair's or program director's approval (read 2026-12-29)
+export const ACADEMIC_STANDARDS = `${CATALOG}/academic-policies-standards/`;
+export const UVU_LOAD = { undergraduate: 20, graduate: 17 };
 // UVU's Transfer Guide (its lookup page; it has no link to one school or class)
 export const TRANSFER_GUIDE = 'https://userve.uvu.edu/BannerExtensibility/customPage/page/SZSTUTRANS';
 // CourseLeaf program page tabs
@@ -66,6 +70,8 @@ export function sourceLink(kind, d = {}) {
       return { url: d.term?.url || UVU_DATES, label: 'UVU dates' };
     case 'limits':
       return { url: GRADUATION, label: 'UVU graduation rules', date: '2026-12-01' };
+    case 'load': // the most credits a semester without the department's approval ("20 for undergraduates and 17 for graduates")
+      return { url: ACADEMIC_STANDARDS, label: `UVU limit: ${UVU_LOAD[d.graduate ? 'graduate' : 'undergraduate']} credits`, date: '2026-12-29' };
     case 'cpl':
       return { url: CPL_FAQ, label: 'Prior learning', date: '2026-12-01' };
     case 'url':
