@@ -1,6 +1,8 @@
 // What a vague requirement row says (js/picknames.js). Tim, 2026-12-29 ("do whatever you recommend"): the Business
 // Management AS plan listed "Discipline Core" six times; a row says what to take when the data knows it.
 //   node --test tests/pick-names.test.mjs
+//   OLD_NAMES=1 node --test tests/pick-names.test.mjs   (the names the site had until 2026-12-29: must fail)
+//   ROW_REPORT=1 ...   prints how many rows are vague, before and now
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -21,12 +23,18 @@ function rowsOf(f) {
     if ((it.kind !== 'choice' && it.kind !== 'placeholder') || it.upper) continue;
     const u = units.get(it.unitId), src = m.program.requirements?.[u.order]?.src || '';
     const base = reqName(DATA, it.label, shortName(u, src)), track = plan.tracks?.find((x) => x.groupId === u.id)?.track ?? null;
-    const name = pickName(u, { label: it.label, base, src, prog: u.prog || f.id, itemId: it.id, track, courses: m.program.courses, data: DATA });
+    const name = process.env.OLD_NAMES ? base : pickName(u, { label: it.label, base, src, prog: u.prog || f.id, itemId: it.id, track, courses: m.program.courses, data: DATA });
     out.push({ key: f.key, base, name, label: it.label, options: rowOptions(u, it.id, track) });
   }
   return out;
 }
 const ROWS = app.programs.flatMap(rowsOf);
+if (process.env.ROW_REPORT) {
+  const cur = ROWS.filter((r) => r.key.startsWith('current/')), n = (l, k) => l.filter((r) => isVague(r[k]) && !/^1 of /.test(r[k])).length, of = (l) => l.filter((r) => /^1 of /.test(r.name)).length;
+  for (const [w, l] of [['both years', ROWS], ['current', cur]]) console.log(`${w}: ${l.length} rows, vague ${n(l, 'base')} -> ${n(l, 'name')}, "1 of N classes" ${of(l)}, hand names among the vague ${l.filter((r) => isVague(r.name) && DATA.picks[`${r.key.split('/')[1]}|${r.label}`]).length}`);
+  const c = {}; for (const r of ROWS) if (isVague(r.name)) c[r.name] = (c[r.name] || 0) + 1;
+  console.log(c);
+}
 const names = (key) => ROWS.filter((r) => r.key === key).map((r) => r.name);
 
 test('Business Management AS: no "Discipline Core" row; what its lists hold instead', () => {
@@ -38,7 +46,7 @@ test('Business Management AS: no "Discipline Core" row; what its lists hold inst
 
 test('every program, both years: no row says only the catalog\'s section name', () => {
   assert.ok(ROWS.length > 7000, `${ROWS.length} rows`);
-  const vague = new Set(ROWS.filter((r) => isVague(r.name) && !DATA.picks[`${r.key.split('/')[1]}|${r.label}`]).map((r) => `${r.key}: ${r.name} (${r.label.slice(0, 80)})`));
+  const vague = new Set(ROWS.filter((r) => isVague(r.name) && !/^1 of \d/.test(r.name) && !DATA.picks[`${r.key.split('/')[1]}|${r.label}`]).map((r) => `${r.key}: ${r.name} (${r.label.slice(0, 80)})`));
   assert.ok(vague.size <= SLACK, `name them in scripts/short-titles-hand.json (picks), then node scripts/build-short-titles.mjs:\n${[...vague].join('\n')}`);
 });
 
@@ -51,7 +59,7 @@ test('a name never promises more than the list: the classes it names are in it, 
   for (const r of ROWS) {
     if (r.name === r.base || !r.options) continue;
     const codes = new Set(r.options.flatMap((o) => [...o.codes, ...(o.alts || [])]));
-    const named = r.name.match(/\b[A-Z]{2,5} \d{4}[A-Z]{0,2}/g) || [];
+    const named = r.name.match(/\b[A-Z]{2,5} \d{4}(?!-level)[A-Z]{0,2}/g) || [];
     if (named.some((c) => !codes.has(c))) bad.push(`${r.key}: ${r.name}`);
     const n = +(/^1 of (\d+)/.exec(r.name)?.[1] || 0);
     if (n > r.options.length) bad.push(`${r.key}: ${r.name}, ${r.options.length} options`);
