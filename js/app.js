@@ -501,7 +501,7 @@ function reqLabel(label, u, item = null) {
 const progOf = (u) => u.prog || progParts[0]?.id || major();
 const trackOf = (u) => lastPlan?.tracks?.find((x) => x.groupId === u.id)?.track ?? chosenTracks()[u.id] ?? null;
 // a plan row whose list comes down to one class reads like that class's own row
-const oneClass = (it) => (it.kind === 'choice' && onlyChoice(rowOptions(unitOf(it.unitId) || it.unit, it.id, trackOf({ id: it.unitId })), doneSet(), model.program.courses)) || null;
+const oneClass = (it) => (it.kind === 'choice' && onlyChoice(rowOptions(unitOf(it.unitId) || it.unit, it.id, trackOf({ id: it.unitId }), model.program.courses), doneSet(), model.program.courses)) || null;
 function buildBoxes() {
   const host = $('boxes');
   host.innerHTML = '';

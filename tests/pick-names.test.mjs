@@ -24,7 +24,7 @@ function rowsOf(f) {
     const u = units.get(it.unitId), src = m.program.requirements?.[u.order]?.src || '';
     const base = reqName(DATA, it.label, shortName(u, src)), track = plan.tracks?.find((x) => x.groupId === u.id)?.track ?? null;
     const name = process.env.OLD_NAMES ? base : pickName(u, { label: it.label, base, src, prog: u.prog || f.id, itemId: it.id, track, courses: m.program.courses, data: DATA });
-    out.push({ key: f.key, base, name, label: it.label, options: rowOptions(u, it.id, track) });
+    out.push({ key: f.key, base, name, label: it.label, options: rowOptions(u, it.id, track, m.program.courses) });
   }
   return out;
 }
@@ -78,6 +78,14 @@ test('the rules: one class, two or three, one subject, a field, a mixed list', (
   assert.equal(listName([o('ACC 2110'), o('ECON 2010'), o('MGMT 2240'), o('MKTG 2200')]), 'Business class');
   assert.equal(listName([o('ANTH 1010'), o('MATH 1010'), o('DANC 1010'), o('AUT 1000')]), '1 of 4 classes');
   assert.equal(listName(['HIST 1700', 'HIST 1740', 'POLS 1000', 'POLS 1100'].map((c) => o(c))), 'American Institutions');
+});
+
+test('a list whose classes are fewer credits than it asks for is not the whole choice: no row is named after them', () => {
+  const said = (key, base) => [...new Set(ROWS.filter((r) => r.key === key && r.base === base).map((r) => r.name))];
+  assert.deepEqual(said('current/software-engineering-bs', 'CS Elective'), ['CS Elective'], '15 credits, not CS 2550 five times');
+  assert.deepEqual(said('current/exercise-science-as', 'Free elective'), ['Free elective'], '12 credits of any class, not Chemistry four times');
+  assert.deepEqual(said('current/languages-minor', 'Elective'), ['Language elective']);
+  assert.deepEqual(said('current/entertainment-design-bfa', 'Capstone'), ['ART 4990R'], 'a class taken twice (R) does fill 6 credits');
 });
 
 test('one class left to take: the row is that class', () => {

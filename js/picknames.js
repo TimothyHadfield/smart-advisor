@@ -92,11 +92,18 @@ export function mainChoices(options, courses = {}) {
   }
   return [...seen.values()];
 }
+// all the list's classes together are fewer credits than it asks for (none of them can be taken again)
+function short(u, courses) {
+  const codes = uniq(u.options.flatMap((o) => o.codes || []));
+  if (!codes.length || codes.some((c) => /\dR/.test(c) || !courses[c]?.credits) || u.options.some((o) => o.repeat > 1)) return false;
+  return codes.reduce((a, c) => a + courses[c].credits, 0) < u.credits;
+}
 // the classes a row may be filled with. itemId: a plan row's, for a list with tracks: "#s2.0" is the third pick list
-// of the track, "#0" what the track leaves open. null: a box for all the tracks
-export function rowOptions(u, itemId = '', track = null) {
+// of the track, "#0" what the track leaves open. null: a box for all the tracks, or a list that isn't the whole choice
+// (Software Engineering BS: 15 credits from CS 2550 "or any CS course numbered 3000 or higher", a note of the page)
+export function rowOptions(u, itemId = '', track = null, courses = {}) {
   if (u?.kind !== 'choice' || !u.options?.length) return null;
-  if (!(u.tracks?.length > 1)) return u.options;
+  if (!(u.tracks?.length > 1)) return short(u, courses) ? null : u.options;
   const s = /#s(\d+)\.\d+$/.exec(itemId || '');
   if (s) { const sb = u.subs?.[+s[1]]; return sb ? u.options.filter((o) => o.sub === +s[1] && o.section === sb.section) : null; }
   if (!/#\d+$/.test(itemId || '')) return null;
@@ -141,7 +148,7 @@ export function listName(options, { courses = {}, elective = false, gened = fals
 // (its catalog line), prog (program id), itemId, track, done (the classes taken), courses, data (short-titles.json)
 export function pickName(u, { label = u?.label, base = '', src = '', prog = '', itemId = '', track = null, done = null, courses = {}, data = null } = {}) {
   if (!u) return base;
-  const options = rowOptions(u, itemId, track);
+  const options = rowOptions(u, itemId, track, courses);
   const only = onlyChoice(options, done, courses);
   if (only) return listName([only], { courses }) || base;
   if (!isVague(base)) return base;
