@@ -390,6 +390,12 @@ and says why each longer one is longer by planning it again with one rule off at
 4. Two false "Needed first" boxes: a lab asking for the lecture's prerequisite when the lecture accepts another class
    (CHEM 1110 in Biomedical Science and OTA), and an old number for a class the program has (PSY 3110 for SOC 3110).
 
+5. A lock or a moved class keeps the order the plan had without it (`inOrder`): the plan is also made without the
+   moves and locks, and that order is used first (the plain order is the fallback), so locking a semester changes
+   nothing and a move changes only what it must. With a lock there is no further looking for a shorter plan.
+6. A "Needed first" class whose own prerequisite sits in a Gen Ed box goes after that box (ZOOL 1090 after Biology).
+   The checker accepts a whole summer over 9 credits when UVU's own map has that block (`wholeBlock`, tests/lib/order.mjs).
+
 Digital Audio 9 to 11 → 8 from Fall, 12 → 9 from Spring; Respiratory Therapy 12 → 8 and 13 → 9; Web Design (IUX) 10 → 8
 and 11 → 9; Music BA/BS 8.
 
