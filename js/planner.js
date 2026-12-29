@@ -1449,7 +1449,7 @@ function planOnce(model, completed, opts) {
     // Respiratory Therapy's 13 credits)
     const wholeSummer = term.season === 'Summer' && opts.summerMax == null && blockOf(cohortNow).some(summerOnly) && blockOf(cohortNow).every((x) => seasonOk(x, 'Summer')) ? Math.min(maxCredits, blockCr(cohortNow)) : 0;
     // (a locked semester keeps its classes when the student lowers the limit afterwards: nothing else can go in it)
-    const cap = isLocked ? Infinity : term.season === 'Summer' ? Math.max(summerMax, wholeSummer) : maxCredits;
+    const limit = term.season === 'Summer' ? Math.max(summerMax, wholeSummer) : maxCredits, cap = isLocked ? Infinity : limit;
     // the other half of "A or B" is named only once its own "prerequisite or corequisite" classes are behind it
     // (the row carries A's; EXSC 3270 went in a semester before ZOOL 2420)
     const altCoOk = (it, c) => c === it.code || evalReq(stripCodes(courses[c]?.precoreqs ?? null, it.codes), before, inProgram);
@@ -1614,7 +1614,7 @@ function planOnce(model, completed, opts) {
         }
       }
     }
-    if (sem.items.some((x) => x.cohort === cohortNow)) for (const x of blockOf(cohortNow)) if (!sem.items.includes(x) && (blockCr(cohortNow) > cap || !seasonOk(x, term.season))) spilled.add(x.id);
+    if (sem.items.some((x) => x.cohort === cohortNow)) for (const x of blockOf(cohortNow)) if (!sem.items.includes(x) && (blockCr(cohortNow) > limit || !seasonOk(x, term.season))) spilled.add(x.id);
     for (const it of sem.items) { todo.splice(todo.indexOf(it), 1); placed.add(it.id); gives(it).forEach((c) => done.add(c)); }
     sem.items.sort((a, b) => (a.kind === 'course' ? 0 : 1) - (b.kind === 'course' ? 0 : 1) || String(a.label).localeCompare(String(b.label)));
     semesters.push(sem);

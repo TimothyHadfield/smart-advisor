@@ -19,7 +19,10 @@ let better = 0, heavyBefore = 0, heavyAfter = 0;
 
 function same(plain, p, model, cap, taken, what) {
   const was = checkPlan(model, plain, cap, taken);
-  assert.deepEqual(checkPlan(model, p, cap, taken).filter((x) => !was.includes(x)), [], what);
+  // (classes taken together that are more than the limit, which the plan says: they may sit in another semester)
+  const sets = p.warnings.map((w) => /taken together, (\d+) credits/.exec(w)?.[1]).filter(Boolean);
+  const said = (x) => sets.includes(/: (\d+) credits > cap/.exec(x)?.[1]);
+  assert.deepEqual(checkPlan(model, p, cap, taken).filter((x) => !was.includes(x) && !said(x)), [], what);
   assert.ok(peak(p) <= peak(plain), `${what}: hardest semester ${peak(p)} <= ${peak(plain)}`);
   if (plain.graduation) assert.ok(at(p.graduation) <= at(plain.graduation), `${what}: graduates ${p.graduation}, was ${plain.graduation}`);
   assert.ok(light(p) <= light(plain), `${what}: part-time semesters`);

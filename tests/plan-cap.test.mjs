@@ -69,6 +69,15 @@ test('a locked semester keeps its classes when the limit is lowered; the rest is
   }
 });
 
+test('with a lowered limit, locking any semester as it is changes nothing (a program that runs in blocks too)', () => {
+  for (const id of ['dental-hygiene-aas', 'nursing-bs', 'electrical-engineering-bs']) {
+    const f = app.programs.find((x) => x.id === id && x.yr === 'current');
+    const see = (p) => p.semesters.map((s) => `${s.term}: ${s.items.map((x) => x.id).sort().join(', ')}`);
+    const plan = app.plan(f.model(), { start: FALL, maxCredits: 12 });
+    for (const s of plan.semesters) assert.deepEqual(see(app.plan(f.model(), { start: FALL, maxCredits: 12, locks: { [s.term]: s.items.map((x) => x.id) } })), see(plan), `${id}, ${s.term}`);
+  }
+});
+
 test('more credits a semester never makes a plan longer; fewer never makes it shorter (the bachelor\'s students know)', () => {
   const odd = [];
   for (const id of ['electrical-engineering-bs', 'mechanical-engineering-bs', 'civil-engineering-bs', 'computer-science-bs', 'accounting-bs', 'nursing-bs', 'psychology-bs', 'biology-bs', 'business-management-bs', 'digital-audio-bs']) {

@@ -19,7 +19,10 @@ const sizeOK = (model, p) => p.semesters.every((s) => !s.term.startsWith('Summer
 
 // seasons too (checkPlan has the rest); a class the plan without moves also puts off-season is not the move's doing
 function check(model, p, base, what) {
-  const probs = checkPlan(model, p, base.cap, base.taken).filter((x) => !base.probs.includes(x));
+  // (classes taken together that are more than the limit, which the plan says: they may sit in another semester)
+  const sets = p.warnings.map((w) => /taken together, (\d+) credits/.exec(w)?.[1]).filter(Boolean);
+  const said = (x) => sets.includes(/: (\d+) credits > cap/.exec(x)?.[1]);
+  const probs = checkPlan(model, p, base.cap, base.taken).filter((x) => !base.probs.includes(x) && !said(x));
   for (const s of p.semesters) for (const it of s.items) {
     const codes = it.kind === 'course' ? model.byCode[it.code]?.codes || [it.code] : it.kind === 'option' ? it.codes : [];
     if (codes.length && !offeredIn(table, codes, s.term.split(' ')[0])) probs.push(`${it.label} in ${s.term}, not offered then`);
