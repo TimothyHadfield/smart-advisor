@@ -218,12 +218,18 @@ export function checkOrder(model, plan, ctx = {}) {
 }
 
 // What a plan looks like from outside, for before / after comparisons.
-export function planFacts(plan, cap = CAP) {
-  const sems = plan.semesters.map((s) => ({ term: s.term, credits: s.items.reduce((a, x) => a + x.credits, 0), n: s.items.length }));
+// A summer holds 9 credits, except classes UVU's own map puts together in one semester (Respiratory Therapy's
+// 13-credit summer of the program's second year): those are taken as UVU runs them.
+export const wholeBlock = (model, s) => !!model && (model.program.gradPlan || []).some((t) => {
+  const of = new Set(t.items.flatMap((x) => [x.code, ...(x.alts || [])]));
+  return s.items.every((x) => (x.codes || []).length && x.codes.some((c) => of.has(c)));
+});
+export function planFacts(plan, cap = CAP, model = null) {
+  const sems = plan.semesters.map((s) => ({ term: s.term, credits: s.items.reduce((a, x) => a + x.credits, 0), n: s.items.length, whole: wholeBlock(model, s) }));
   return {
     graduation: plan.graduation, n: sems.length, credits: sems.map((s) => s.credits), total: sems.reduce((a, s) => a + s.credits, 0),
     // (one class bigger than the limit is not a broken limit; a summer holds 9)
-    overCap: sems.filter((s) => s.credits > (s.term.startsWith('Summer') ? Math.min(cap, 9) : cap) && s.n > 1).map((s) => s.term),
+    overCap: sems.filter((s) => s.credits > (s.term.startsWith('Summer') && !s.whole ? Math.min(cap, 9) : cap) && s.n > 1).map((s) => s.term),
     warnings: plan.warnings.length, apart: plan.apart?.length || 0,
     rows: plan.semesters.map((s) => [s.term, s.items.map((x) => `${x.id}=${x.label}`).sort()]),
   };

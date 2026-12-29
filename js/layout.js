@@ -60,7 +60,7 @@ const HINTS = {
   'xvwggm': { cols: { 'INFO 2200': 2 }, seed: 4 }, // cybersecurity-bs 2025-26
   '11tkcis': { cols: { 'BTEC 1010': 4, 'choice:20/MICR 2065': 3, 'BIOL 3400': 4 }, seed: 14 }, // molecular-biosciences-and-biotechnology-bs
   'dwzc8h': { cols: { 'BTEC 2010': 3, 'BIOL 3550': 3, 'choice:19/BTEC 4810R': 3 }, seed: 34 }, // biotechnology-bs 2025-26
-  '7zvvpm': { cols: { 'ZOOL 2420': 4, 'ENGL 1010': 1 }, seed: 9 }, // biomedical-science-bs
+  '13k6px7': { cols: { 'ZOOL 2420': 4, 'choice:34/MICR 3450': 3, 'BIOL 3600': 2 }, seed: 3 }, // biomedical-science-bs
   'pxdi9q': { cols: { 'MATH 1050': 2, 'CS 1400': 1 }, seed: 8 }, // bioinformatics-bs
   '9n4gbi': { cols: { 'INFO 1200': 2, 'INFO 2410': 1, 'INFO 2200': 4 }, seed: 33 }, // information-systems-application-development-emphasis-bs 2025-26
   'f9658q': { cols: { 'MKTG 2200G': 2 }, seed: 26 }, // information-systems-business-intelligence-systems-emphasis-bs 2025-26

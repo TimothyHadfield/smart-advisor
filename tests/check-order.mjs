@@ -47,7 +47,7 @@ for (const f of app.programs) for (const start of STARTS) {
   let model, plan;
   try { model = f.model(); plan = app.plan(model, { start }); } catch (e) { res.crashes.push(`${key}: ${e.message}`); continue; }
   if (mutate === 'reverse') { const it = plan.semesters.map((s) => s.items).reverse(); plan.semesters.forEach((s, k) => { s.items = it[k]; }); }
-  res.plans[key] = planFacts(plan);
+  res.plans[key] = planFacts(plan, 16, model);
   for (const v of checkOrder(model, plan, app.ctx(f.key))) res.findings.push({ ...v, prog: key });
 }
 const kinds = Object.keys(KINDS);

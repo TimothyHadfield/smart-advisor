@@ -8,13 +8,14 @@ import assert from 'node:assert/strict';
 import { makePlan, moveOptions } from '../js/planner.js';
 import { offeredIn, seasonTable } from '../js/rules.js';
 import { allPrograms, checkPlan, START, SEASONS } from './lib/plans.mjs';
+import { wholeBlock } from './lib/order.mjs';
 
 const table = seasonTable(SEASONS);
 let seed = 7;
 const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * n); };
 const ids = (s) => s.items.map((x) => x.id).sort();
 const place = (p, id) => p.semesters.find((s) => s.items.some((x) => x.id === id))?.term;
-const sizeOK = (p) => p.semesters.every((s) => !s.term.startsWith('Summer') || s.credits <= 9 || s.items.length === 1);
+const sizeOK = (model, p) => p.semesters.every((s) => !s.term.startsWith('Summer') || s.credits <= 9 || s.items.length === 1 || wholeBlock(model, s));
 
 // seasons too (checkPlan has the rest); a class the plan without moves also puts off-season is not the move's doing
 function check(model, p, base, what) {
@@ -23,7 +24,7 @@ function check(model, p, base, what) {
     const codes = it.kind === 'course' ? model.byCode[it.code]?.codes || [it.code] : it.kind === 'option' ? it.codes : [];
     if (codes.length && !offeredIn(table, codes, s.term.split(' ')[0])) probs.push(`${it.label} in ${s.term}, not offered then`);
   }
-  if (!sizeOK(p)) probs.push('a summer over 9 credits');
+  if (!sizeOK(model, p)) probs.push('a summer over 9 credits');
   assert.deepEqual(probs, [], what);
   assert.ok(p.warnings.length <= base.plan.warnings.length, `${what}: new warning ${p.warnings}`);
 }

@@ -27,7 +27,7 @@ for (const start of STARTS) {
   });
 
   test(`every default plan, ${start.season} start: no semester over the credit limit`, () => {
-    assert.deepEqual([...made].filter(([, { plan }]) => planFacts(plan).overCap.length).map(([f]) => key(f)), []);
+    assert.deepEqual([...made].filter(([, { model, plan }]) => planFacts(plan, 16, model).overCap.length).map(([f]) => key(f)), []);
   });
 }
 

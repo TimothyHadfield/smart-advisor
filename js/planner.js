@@ -405,8 +405,9 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts, ms = null, assu
     if (!e) return;
     if (typeof e === 'string') {
       if (all.has(e)) return;
-      const by = pairTakes(e, dep) || twinOf(e, dep);
-      if (by) { dep.prereqs = swapCode(dep.prereqs, e, by); dep.planPrereqs = swapCode(dep.planPrereqs, e, by); return; }
+      // (the flowchart's lines stay the catalog's: the lecture already draws that one)
+      const pair = pairTakes(e, dep), by = pair || twinOf(e, dep);
+      if (by) { if (!pair) dep.prereqs = swapCode(dep.prereqs, e, by); dep.planPrereqs = swapCode(dep.planPrereqs, e, by); return; }
       need([e], dep);
       return;
     }
@@ -436,6 +437,17 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts, ms = null, assu
     const pre = (k) => stripCodes(courses[k]?.prereqs ?? null, x.codes);
     x.prereqs = x.planPrereqs = x.shown.length > 1 ? orAll(x.shown.map(pre)) : pre(x.code);
     x.altPrereqs = Object.fromEntries(x.shown.map((k) => [k, pre(k)]));
+    // ... but one a Gen Ed box holds (ZOOL 1090 needs BIOL 1010 or 1610, a Biology class) goes after that box, which
+    // names it. (Outdoor Recreation Management in Spring at 15 credits had ZOOL 1090 first and Biology two years later.)
+    const l = x.prereqs?.or || (typeof x.prereqs === 'string' ? [x.prereqs] : []);
+    if (!l.length || l.some((c) => typeof c !== 'string' || all.has(c) || added.has(c) || placed([c]))) continue;
+    const box = geBoxes.find((b) => l.some((c) => b.codes.has(c)));
+    if (!box || (box.u.afterUnits || []).length) continue;
+    x.afterUnits = [box.u.id];
+    const pick = l.find((c) => box.codes.has(c));
+    (box.u.suggest ??= []).includes(pick) || box.u.suggest.push(pick);
+    (box.u.suggestFor ??= []).includes(x.code) || box.u.suggestFor.push(x.code);
+    if (x.planSem < 99) box.u.planSem = Math.min(box.u.planSem, Math.max(0, x.planSem - 1));
   }
   for (const x of extra) {
     units.push(x);
@@ -881,11 +893,31 @@ function makePinned(model, completed, opts) {
   return sooner.unmet.length < plan.unmet.length && sooner.warnings.length <= plan.warnings.length ? sooner : plan;
 }
 export function makePlan(model, completed = new Set(), opts = {}) {
-  const first = rulesPlan(model, completed, opts);
-  const { plan, used } = tighten(model, completed, first.used, first.plan);
+  const { plan, used } = inOrder(model, completed, opts);
   const out = opts.hard ? spread(model, completed, used, plan) : plan;
   if (used.boost) Object.defineProperty(out, 'boost', { value: used.boost, enumerable: false }); // (for moveOptions)
   return out;
+}
+// The plan in its best order in line. With moved classes or locked semesters it starts from the order the plan had
+// without them (the one on the student's screen), so locking a semester changes nothing and a move changes only what it
+// must; the plain order is the fallback. Locked semesters: no further looking for a shorter plan around them.
+// (opts.seed: that order, already known; the Move sheet has it)
+function inOrder(model, completed, opts) {
+  const moves = Object.keys(opts.moves || {}).length, locks = Object.keys(opts.locks || {}).length;
+  if (!moves && !locks) { const f = rulesPlan(model, completed, opts); return tighten(model, completed, f.used, f.plan); }
+  const orderOf = (o) => inOrder(model, completed, { ...opts, hard: null, ...o }).used.boost;
+  const orders = 'seed' in opts ? [() => opts.seed] : [...(moves && locks ? [() => orderOf({ locks: null })] : []), () => orderOf({ moves: null, locks: null })];
+  let best = null, bad = null;
+  for (const order of [...orders, () => null]) {
+    const boost = order();
+    if (!boost && best && !best.used.boost) continue;
+    const r = rulesPlan(model, completed, { ...opts, boost: boost || null }), p = r.plan;
+    const n = [p.unmet.filter((u) => u.lock).length, p.unmet.length, p.warnings.length, p.apart.length];
+    const k = bad ? n.findIndex((x, i) => x !== bad[i]) : 0;
+    if (!best || (k >= 0 && n[k] < bad[k])) { best = r; bad = n; }
+    if (!bad.some(Boolean)) break;
+  }
+  return locks ? best : tighten(model, completed, best.used, best.plan);
 }
 // A plan longer than it has to be (longer than its credits need, and than UVU's own sample plan) is made again with
 // what ran over moved up in line, together with everything those classes wait for: again and again, each time raising
@@ -906,11 +938,11 @@ function tighten(model, completed, opts, plan) {
     && p.warnings.every((w) => plan.warnings.includes(w)) && p.apart.every((x) => plan.apart.includes(x)) && p.checks.every((c) => plan.checks.includes(c))
     && p.unmet.every((u) => plan.unmet.some((v) => v.id === u.id && v.term === u.term));
   let best = none;
-  // (seed, tries: the Move sheet makes ten plans at once, each starting from the order the plan on screen has)
-  const boost = new Map(opts.seed || []);
+  // (tries: the Move sheet makes ten plans at once)
+  const boost = new Map(opts.boost || []);
   for (let k = 0, p = plan; k < (opts.tries ?? TIGHTEN_TRIES); k++) {
     const goalAt = Math.min(goal, p.semesters.length - 1);
-    if (k || !opts.seed) for (const s of p.semesters.slice(goalAt)) for (const it of s.items) boost.set(it.id, (boost.get(it.id) || 0) + 1);
+    for (const s of p.semesters.slice(goalAt)) for (const it of s.items) boost.set(it.id, (boost.get(it.id) || 0) + 1);
     const used = { ...opts, boost: new Map(boost) };
     p = makePinned(model, completed, used);
     if (p.semesters.length && asGood(p) && less(cost(p), cost(best.plan))) best = { plan: p, used };

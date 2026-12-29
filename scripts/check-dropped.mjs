@@ -44,9 +44,17 @@ export function droppedButNamed(key, oldCodes) {
   const said = (k, by) => new RegExp(`${k.replace(' ', '\\s*')} or higher`, 'i').test((model.program.courses[by]?.prereqText || '').replace(/\s+/g, ' '));
   const row = (k, by) => /^MATH? /.test(k) && said(k, by) && model.units.find((u) => u.kind === 'course' && !u.outside && /^MATH? /.test(u.code) && num(u.code) > num(k)
     && semOf((i) => i.unitId === u.id) >= 0 && semOf((i) => i.unitId === u.id) < semOf((i) => (i.codes || []).includes(by)));
+  // ... or its lecture, in the same semester, accepts a class already behind it (ZOOL 2420 takes "CHEM 1110 or CHEM
+  // 1210"; its lab ZOOL 2425 names CHEM 1110 only), or the program's own twin of the class is behind it (SOC 3110 for
+  // PSY 3110: same number, credits and prerequisites)
+  const at = (c) => semOf((i) => (i.codes || []).includes(c)), C = model.program.courses;
+  const pair = (k, by) => [...have].filter((p) => (C[by]?.coreqs || []).includes(p) && (C[p]?.coreqs || []).includes(by) && at(p) === at(by))
+    .flatMap((p) => clauses(C[p]?.prereqs).filter((cl) => cl.includes(k)).flat()).find((c) => c !== k && have.has(c) && at(c) < at(by));
+  const twin = (k, by) => [...have].find((c) => c.split(' ')[1] === k.split(' ')[1] && c.split(' ')[0] === by.split(' ')[0] && at(c) < at(by)
+    && C[k]?.prereqText && C[c]?.prereqText === C[k].prereqText && C[c].credits === C[k].credits);
   const out = [];
   for (const by of have) for (const field of ['prereqs', 'precoreqs']) for (const clause of clauses(model.program.courses[by]?.[field])) {
-    for (const k of clause) if (lost.has(k)) out.push({ key, lost: k, by, field, clause: [...new Set(clause)], covered: clause.find((c) => have.has(c)) || (row(k, by) && `${row(k, by).code} (or higher)`) || (higher(k, by) && `${higher(k, by).label} (or higher)`) || (clause.find((c) => pickable.has(c)) && `${clause.find((c) => pickable.has(c))} in a choice box`) || null });
+    for (const k of clause) if (lost.has(k)) out.push({ key, lost: k, by, field, clause: [...new Set(clause)], covered: clause.find((c) => have.has(c)) || (row(k, by) && `${row(k, by).code} (or higher)`) || (higher(k, by) && `${higher(k, by).label} (or higher)`) || (clause.find((c) => pickable.has(c)) && `${clause.find((c) => pickable.has(c))} in a choice box`) || (pair(k, by) && `${pair(k, by)} (its lecture takes it)`) || (twin(k, by) && `${twin(k, by)} (the same class)`) || null });
   }
   const seen = new Set();
   return out.filter((r) => { const s = [r.lost, r.by, r.field, r.clause].join('|'); return !seen.has(s) && seen.add(s); });
