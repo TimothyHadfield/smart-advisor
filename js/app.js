@@ -4,6 +4,7 @@ import { genEdList, filterList, pickedOf, withPick, pickKeysOf } from './gened.j
 import { flowChart, foldLabs } from './layout.js';
 import { groupNodes, placeGroups, groupProgress, groupList, shortName as groupName } from './groups.js';
 import { boxName, reqName, optionCode, shortTitle, rowName } from './shortnames.js';
+import { pickName, onlyChoice, rowOptions } from './picknames.js';
 import { isHard, hardIn, HEAVY } from './difficulty.js';
 import { parseAudit, matchAudit, gradeInfo } from './audit.js';
 import { toDoc, applyDoc } from './sync.js';
@@ -490,10 +491,17 @@ function pickChart(W) {
 }
 
 // a requirement row's short label (its box, its plan row); a generic "Complete one of the following:"
-// shows its group's name. The catalog's full wording stays on the class sheet.
-function reqLabel(label, u) {
-  return reqName(shortData, label, u ? groupName(u, model?.program?.requirements?.[u.order]?.src) : '');
+// shows its group's name, and a vague one ("Discipline Core") what its list holds (js/picknames.js). item: the plan
+// row, which also knows its track and what is left to take. The catalog's full wording stays on the class sheet.
+function reqLabel(label, u, item = null) {
+  const src = (u && model?.program?.requirements?.[u.order]?.src) || '';
+  const base = reqName(shortData, label, u ? groupName(u, src) : '');
+  return u ? pickName(u, { label, base, src, prog: progOf(u), itemId: item?.id, track: item && trackOf(u), done: item && doneSet(), courses: model?.program?.courses || {}, data: shortData }) : base;
 }
+const progOf = (u) => u.prog || progParts[0]?.id || major();
+const trackOf = (u) => lastPlan?.tracks?.find((x) => x.groupId === u.id)?.track ?? chosenTracks()[u.id] ?? null;
+// a plan row whose list comes down to one class reads like that class's own row
+const oneClass = (it) => (it.kind === 'choice' && onlyChoice(rowOptions(unitOf(it.unitId) || it.unit, it.id, trackOf({ id: it.unitId })), doneSet(), model.program.courses)) || null;
 function buildBoxes() {
   const host = $('boxes');
   host.innerHTML = '';
@@ -1117,7 +1125,7 @@ function openMove(id) {
   moveList = it ? moveOptions(model, doneSet(), planOpts(), id, lastPlan) || [] : [];
   if (!moveList.length) return;
   movingId = id;
-  $('moveName').textContent = it.kind === 'course' ? it.label : reqLabel(it.label, unitOf(it.unitId));
+  $('moveName').textContent = it.kind === 'course' ? it.label : reqLabel(it.label, unitOf(it.unitId), it);
   $('moveList').innerHTML = moveList.map((o, i) => `<li><button type="button" data-i="${i}"${o.here ? ' class="on" aria-pressed="true"' : ''}${o.ok ? '' : ' disabled'}><b>${esc(o.term)}</b><span>${esc(o.here ? '' : !o.ok ? o.why.charAt(0).toUpperCase() + o.why.slice(1) : o.graduation !== lastPlan.graduation ? `Graduate ${o.graduation}` : '')}</span></button></li>`).join('');
   $('moveReset').hidden = !movedKeys(id).length;
   openDlg($('moveDlg'));
@@ -1275,7 +1283,9 @@ function renderLegend(plan, anyIP) {
 
 // a plan row's name, per Labels (Title: "Calc 3", Code: "MATH 2210", Both)
 function itemName(it) {
-  if (it.kind !== 'course' && it.kind !== 'option') return esc(it.upper ? 'Upper-div elective' : reqLabel(it.label, unitOf(it.unitId) || it.unit));
+  const one = oneClass(it);
+  if (one?.codes?.length) it = { ...it, kind: 'option', codes: one.codes, title: one.title };
+  if (it.kind !== 'course' && it.kind !== 'option') return esc(it.upper ? 'Upper-div elective' : reqLabel(it.label, unitOf(it.unitId) || it.unit, it));
   const codes = it.codes?.length ? it.codes : [it.code].filter(Boolean), view = labelsNow();
   const name = rowName(shortData, { kind: it.kind, codes, title: it.title }, model.program.courses);
   const code = codes.length ? shortCode(codes) : it.label;
@@ -1321,7 +1331,7 @@ function renderPlan(plan) {
   $('sems').innerHTML = plan.semesters.map((s, i) => rowsAt(i) + `
     <div class="sem${semCls(i)}"><h3><button type="button" class="sem-go" data-term="${esc(s.term)}" title="Open in Schedule">${s.term}</button>${heavyOf(s, plan) ? `<button type="button" class="sem-heavy" data-heavy="${esc(s.term)}" title="${heavyOf(s, plan).length} hard classes">Heavy</button>` : ''}<span>${s.credits}</span>${sandbox() ? '' : `<button type="button" class="sem-lock${s.locked ? ' on' : ''}" data-lock="${esc(s.term)}" aria-pressed="${!!s.locked}" aria-label="Lock ${esc(s.term)}" title="${s.locked ? 'Unlock' : 'Lock'}">${PADLOCK(s.locked)}</button>`}</h3><ul>${s.items.filter((it) => !milestone(it)).map((it) =>
       `<li class="${it.kind === 'course' ? '' : 'ph'}${it.moved ? ' moved' : ''}" data-unit="${esc(it.unitId)}" data-sem="${i}" data-item="${esc(it.id)}" title="${esc([it.label, it.title, it.offered].filter(Boolean).join(' · '))}"><span>${itemName(it)}</span><span>${it.credits}</span></li>`).join('')}</ul></div>`).join('')
-    + [...plan.unmet.map((u) => `${reqLabel(u.label, null)} can’t ${u.lock ? 'stay' : 'go'} in ${u.term}: ${u.why}`), ...plan.warnings].map((w) => `<div class="warn">${esc(w)}</div>`).join('');
+    + [...plan.unmet.map((u) => `${reqLabel(u.label, unitOf(String(u.id).replace(/#.*$/, '')))} can’t ${u.lock ? 'stay' : 'go'} in ${u.term}: ${u.why}`), ...plan.warnings].map((w) => `<div class="warn">${esc(w)}</div>`).join('');
 }
 // the plan's milestone rows [{ at, gate }] (Apply, Advanced Standing): the plan screen draws them, Home
 // names the Apply one
@@ -2071,7 +2081,7 @@ function openClass({ node, item, peek = false }) {
   // head: code + short name big, the full catalog title under it
   const full = code ? (c.title || u?.title || item?.title || '') : (item?.title || u?.title || '');
   const label = code || item?.label || u.label;
-  const short = code ? (clsNode ? boxName(shortData?.titles, clsNode, model.program.courses) : '') : reqLabel(label, u);
+  const short = code ? (clsNode ? boxName(shortData?.titles, clsNode, model.program.courses) : '') : reqLabel(label, u, item);
   $('clsCode').textContent = code || short || label;
   $('clsShort').textContent = code && short && short !== full ? short : '';
   $('clsTitle').textContent = code ? full : (label !== (short || label) ? label : full);
@@ -2872,7 +2882,7 @@ function drawTermList(code, past) {
     const sem = lastPlan?.semesters.find((s) => s.term === label);
     rows = (sem?.items || []).filter((it) => !milestone(it)).map((it, i) => {
       const course = it.kind === 'course' && it.code;
-      const name = course ? nameLine(it.code, schedName(it.code, it.title)) : `<span class="sc-name"><b>${esc(reqLabel(it.label, unitOf(it.unitId) || it.unit))}</b></span>`;
+      const name = course ? nameLine(it.code, schedName(it.code, it.title)) : `<span class="sc-name"><b>${esc(reqLabel(it.label, unitOf(it.unitId) || it.unit, it))}</b></span>`;
       return `<li><div class="sc-row lt"${course ? ` data-code="${esc(it.code)}"` : ''}><span class="sw s${i % 10}"></span><span class="sc-main">${name}`
         + infoLine('Planned', crLine(it.credits)) + infoLine(esc(it.offered || '')) + '</span></div></li>';
     });

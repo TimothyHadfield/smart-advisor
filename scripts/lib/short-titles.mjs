@@ -6,40 +6,9 @@
 // size class) times a safety factor, so the estimate errs wide; tests/short-titles.e2e.mjs measures the
 // real box in WebKit.
 
-// Helvetica widths per 1000 em, ASCII 32..126
-const HELV = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
-  556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556,
-  1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
-  667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556,
-  333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
-  556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584];
-// Helvetica-Bold, the same range (the requirement boxes' names are bold)
-const HELV_B = [278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278,
-  556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611,
-  975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778,
-  667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556,
-  333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611,
-  611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584];
-export const BOX = { width: 85, fontPx: 12, lines: 2, safety: 1.05 };
-
-export function textWidth(s, fontPx = BOX.fontPx, safety = BOX.safety, bold = false) {
-  const t = bold ? HELV_B : HELV;
-  let w = 0;
-  for (const ch of s) { const c = ch.charCodeAt(0); w += c >= 32 && c <= 126 ? t[c - 32] : 600; }
-  return (w / 1000) * fontPx * safety;
-}
-// greedy word wrap, like the browser: false when it needs more lines or a word alone is wider than a line
-export function fitsBox(text, { width = BOX.width, fontPx = BOX.fontPx, lines = BOX.lines, safety = BOX.safety, bold = false } = {}) {
-  const words = String(text).split(/\s+/).filter(Boolean);
-  let n = 1, line = '';
-  for (const w of words) {
-    if (textWidth(w, fontPx, safety, bold) > width) return false;
-    const next = line ? `${line} ${w}` : w;
-    if (textWidth(next, fontPx, safety, bold) <= width) line = next;
-    else { n++; line = w; }
-  }
-  return n <= lines;
-}
+// (the measuring lives in js/picknames.js: the page names rows with it too)
+import { BOX, textWidth, fitsBox, PLAN, fitsReq } from '../../js/picknames.js';
+export { BOX, textWidth, fitsBox, PLAN, fitsReq };
 
 const ROMAN = { I: '1', II: '2', III: '3', IV: '4', V: '5', VI: '6', VII: '7', VIII: '8' };
 // [pattern, replacement]; applied in order, every title
@@ -140,11 +109,7 @@ function applyAll(s, rules) { for (const [re, to] of rules) s = s.replace(re, to
 
 // ---------- requirement rows (Gen Ed / elective / "Complete one of the following:" boxes and plan rows) ----------
 // They show in a placeholder box (.box.ph b: bold 12.5px, 2 lines, the narrowest box) and as one plan-list row
-// (12px, one line, PLAN.width px of text at the narrowest plan column measured).
-export const PLAN = { width: 150, fontPx: 12 };
-export function fitsReq(s) {
-  return !!s && fitsBox(s, { fontPx: 12.5, bold: true }) && textWidth(s, PLAN.fontPx) <= PLAN.width;
-}
+// (12px, one line, PLAN.width px of text at the narrowest plan column measured): fitsReq.
 // a class name on its one-line plan row
 export const fitsRow = (s) => !!s && textWidth(s, PLAN.fontPx) <= PLAN.width;
 // a label that only says "pick from the list below": the app shows the requirement group's name instead

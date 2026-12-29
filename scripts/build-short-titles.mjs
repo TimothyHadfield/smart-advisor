@@ -137,6 +137,17 @@ export function buildReqLabels(perProgram = reqLabels(), handAll = read('scripts
   return { labels, names, bad, counts: { labels: all.size, labelHand: nHand } };
 }
 
+// "<program id>|<catalog wording>" -> the hand name of a list no rule can name (js/picknames.js); only rows that exist
+export function buildPicks(perProgram = reqLabels(), hand = read('scripts/short-titles-hand.json')?.picks || {}) {
+  const rows = new Set([...perProgram].flatMap(([key, l]) => l.map((x) => `${key.split('/').pop()}|${x.label}`)));
+  const picks = {}, bad = [];
+  for (const [k, s] of Object.entries(hand)) {
+    if (!rows.has(k)) continue;
+    if (fitsReq(s)) picks[k] = s; else bad.push(`pick: ${k} -> ${s}`);
+  }
+  return { picks, bad };
+}
+
 export function buildShortTitles(perProgram = boxTitles(), hand = read('scripts/short-titles-hand.json')?.titles || {}) {
   const titles = {}, bad = [];
   let nHand = 0, nRule = 0, same = 0;
@@ -174,16 +185,17 @@ export function buildRowNames(titles, perProgram = planTitles(), hand = read('sc
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { titles, bad, counts } = buildShortTitles();
-  const req = buildReqLabels();
+  const perReq = reqLabels(), req = buildReqLabels(perReq), pick = buildPicks(perReq);
   const row = buildRowNames(titles);
   const doc = {
     generated: new Date().toISOString().slice(0, 10),
-    about: 'Short names. titles: full catalog class title -> the short name its flowchart box shows. labels: a requirement row\'s catalog wording -> the short label its box and plan row show ("" = the requirement group\'s name). rows: full class title -> the shorter name its one-line plan row shows. Anything not listed is shown as it is. The class sheet keeps the full wording. Built by scripts/build-short-titles.mjs from data/; hand names in scripts/short-titles-hand.json.',
+    about: 'Short names. titles: full catalog class title -> the short name its flowchart box shows. labels: a requirement row\'s catalog wording -> the short label its box and plan row show ("" = the requirement group\'s name). picks: "program id|catalog wording" -> what a list no rule can name is called (js/picknames.js). rows: full class title -> the shorter name its one-line plan row shows. Anything not listed is shown as it is. The class sheet keeps the full wording. Built by scripts/build-short-titles.mjs from data/; hand names in scripts/short-titles-hand.json.',
     ...counts,
     ...req.counts,
     titles,
     labels: req.labels,
     names: req.names,
+    picks: pick.picks,
     rows: row.rows,
   };
   // the same names as before keep the day they were built: the file then does not change (the program refresh
@@ -192,6 +204,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   try { was = readFileSync(ROOT + 'data/short-titles.json', 'utf8'); } catch {}
   writeFileSync(ROOT + 'data/short-titles.json', JSON.stringify(keepDate(doc, was, 'generated'), null, 1) + '\n');
   console.log(`data/short-titles.json: ${counts.titles} box titles (${counts.hand} hand, ${counts.rule} rule, ${counts.unchanged} already short); ${req.counts.labels} requirement labels (${req.counts.labelHand} hand)`);
-  const all = [...bad, ...req.bad, ...row.bad];
+  const all = [...bad, ...req.bad, ...pick.bad, ...row.bad];
   if (all.length) { console.error(`${all.length} short names don't fit; add hand names in scripts/short-titles-hand.json:\n` + all.join('\n')); process.exit(1); }
 }
