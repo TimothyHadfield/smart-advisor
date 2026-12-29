@@ -1152,7 +1152,8 @@ function planOnce(model, completed, opts) {
     });
   };
   // the gates every class of a pick list has: the row waits for them, as a class does
-  const optGates = (o) => new Set(Object.values(o.gates || {}).flat());
+  const gateMemo = new Map();
+  const optGates = (o) => { let g = gateMemo.get(o); if (!g) gateMemo.set(o, g = new Set(Object.values(o.gates || {}).flat())); return g; };
   const sharedGates = (list) => (list.length ? [...optGates(list[0])].filter((g) => list.every((o) => optGates(o).has(g))) : []);
   const tracks = [];
   const lastTake = new Map(); // a course listed twice (SW 4810R field placement): the second take comes later
@@ -1337,10 +1338,9 @@ function planOnce(model, completed, opts) {
   const seasonCodes = (it) => (it.kind === 'course' ? it.codes : it.codeList || it.codes) || [];
   const seasonOk = (it, season) => {
     if (!seasons || !(it.kind === 'course' || it.kind === 'option')) return true;
-    const codes = seasonCodes(it);
-    const k = `${codes.join('|')}@${season}`;
-    if (!seasonMemo.has(k)) seasonMemo.set(k, offeredIn(seasons, codes, season));
-    return seasonMemo.get(k);
+    let m = seasonMemo.get(it);
+    if (!m) seasonMemo.set(it, m = {});
+    return m[season] ??= offeredIn(seasons, seasonCodes(it), season);
   };
   const summerOnly = (it) => !!seasons && (it.kind === 'course' || it.kind === 'option') && seasonOk(it, 'Summer') && !seasonOk(it, 'Fall') && !seasonOk(it, 'Spring');
   let forcedSummer = false, anySeason = false;
@@ -1426,6 +1426,8 @@ function planOnce(model, completed, opts) {
   const sortKey = (a, b) => first(a) - first(b) || (sp?.lead && soft ? hardId.has(b.id) - hardId.has(a.id) : 0)
     || (up.size ? (b.cohort != null) - (a.cohort != null) || upOf(b) - upOf(a) : 0) || planKey(a, b);
 
+  const sureMemo = new Map(); // a pick list -> its options that need only the plan's own classes
+  const sureOf = (it) => { let l = sureMemo.get(it); if (!l) sureMemo.set(it, l = it.options.filter((o) => planReq(o.prereqs, planCodes, () => true, boxCode))); return l; };
   while (todo.length && semesters.length < 40) {
     const nowI = termIndex(term);
     const pinnedNow = (it) => pinOf.get(it.id)?.i === nowI;
@@ -1468,7 +1470,7 @@ function planOnce(model, completed, opts) {
       if (it.kind === 'course' || it.kind === 'option') return evalReq(it.prereqs, before, inProgram);
       // (an option that needs a class from outside the plan doesn't count while another needs only the plan's own)
       if (it.kind === 'choice') {
-        const sure = it.options.filter((o) => planReq(o.prereqs, planCodes, () => true, boxCode));
+        const sure = sureOf(it);
         return !it.options.length || (sure.length ? sure : it.options).some((o) => evalReq(o.prereqs, before, sure.length ? () => true : inProgram)
           && (open || !optGates(o).has('admission')) && (hasStanding || !optGates(o).has('advanced-standing')));
       }
@@ -1919,7 +1921,8 @@ export function requirementFor(model, code, completed = new Set()) {
 // Longest chain of later courses that depend on each item (so long chains start first).
 function heights(model, todo) {
   const h = new Map();
-  const dependents = (it) => todo.filter((x) => x !== it && (codesOf(x.prereqs).some((c) => (it.codes || []).includes(c)) || (x.options || []).some((o) => codesOf(o.prereqs).some((c) => (it.codes || []).includes(c)))));
+  const needs = new Map(todo.map((x) => [x, new Set([...codesOf(x.prereqs), ...(x.options || []).flatMap((o) => codesOf(o.prereqs))])]));
+  const dependents = (it) => (it.codes?.length ? todo.filter((x) => x !== it && it.codes.some((c) => needs.get(x).has(c))) : []);
   const memo = new Map();
   const visit = (it, stack = new Set()) => {
     if (memo.has(it.id)) return memo.get(it.id);
