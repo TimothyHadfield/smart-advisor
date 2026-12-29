@@ -62,8 +62,8 @@ for (const laptop of [false, true]) {
     const s = (await stored(p)).settings;
     assert.equal(s.max, 18);
     assert.ok(!Object.keys(s).some((k) => /cap|credits/i.test(k)), 'no new key');
-    await p.reload();
-    await open(p);
+    await p.reload(); // (the same section opens again)
+    await p.waitForSelector('#setMax');
     assert.equal(await p.inputValue('#setMax'), '18');
     assert.deepEqual(await plan(p), fast);
     // UVU's own limit, linked

@@ -58,6 +58,17 @@ for (const start of [FALL, SPRING]) for (const cap of [12, 13, 14, 15, 17, 18]) 
   });
 }
 
+test('a locked semester keeps its classes when the limit is lowered; the rest is planned to the new limit', () => {
+  for (const id of ['electrical-engineering-bs', 'nursing-bs', 'accounting-bs', 'digital-audio-bs']) {
+    const f = app.programs.find((x) => x.id === id && x.yr === 'current');
+    const first = app.plan(f.model(), { start: FALL }).semesters[0], ids = first.items.map((x) => x.id);
+    const now = app.plan(f.model(), { start: FALL, maxCredits: 9, locks: { [first.term]: ids } });
+    assert.ok(first.credits > 9, id);
+    assert.deepEqual(now.semesters[0].items.map((x) => x.id).sort(), [...ids].sort(), id);
+    assert.deepEqual(now.unmet, [], id);
+  }
+});
+
 test('more credits a semester never makes a plan longer; fewer never makes it shorter (the bachelor\'s students know)', () => {
   const odd = [];
   for (const id of ['electrical-engineering-bs', 'mechanical-engineering-bs', 'civil-engineering-bs', 'computer-science-bs', 'accounting-bs', 'nursing-bs', 'psychology-bs', 'biology-bs', 'business-management-bs', 'digital-audio-bs']) {

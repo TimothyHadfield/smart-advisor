@@ -1448,7 +1448,8 @@ function planOnce(model, completed, opts) {
     // (a block UVU itself runs in Summer, with a class that runs in no other semester, is taken whole there:
     // Respiratory Therapy's 13 credits)
     const wholeSummer = term.season === 'Summer' && opts.summerMax == null && blockOf(cohortNow).some(summerOnly) && blockOf(cohortNow).every((x) => seasonOk(x, 'Summer')) ? Math.min(maxCredits, blockCr(cohortNow)) : 0;
-    const cap = term.season === 'Summer' ? Math.max(summerMax, wholeSummer) : maxCredits;
+    // (a locked semester keeps its classes when the student lowers the limit afterwards: nothing else can go in it)
+    const cap = isLocked ? Infinity : term.season === 'Summer' ? Math.max(summerMax, wholeSummer) : maxCredits;
     // the other half of "A or B" is named only once its own "prerequisite or corequisite" classes are behind it
     // (the row carries A's; EXSC 3270 went in a semester before ZOOL 2420)
     const altCoOk = (it, c) => c === it.code || evalReq(stripCodes(courses[c]?.precoreqs ?? null, it.codes), before, inProgram);
@@ -1564,7 +1565,7 @@ function planOnce(model, completed, opts) {
         : sem.credits + it.credits > cap ? `over ${cap} credits`
         : pco.length ? `goes with or after ${pco[0]}`
         : partner.length ? `can’t go with ${partner.join(', ')} then`
-        : avail(it) ? `over ${cap} credits` : 'needs its prerequisites first');
+        : avail(it) ? (isLocked ? 'nothing else fits around it' : `over ${cap} credits`) : 'needs its prerequisites first');
     }
     for (const [id, pin] of [...pinOf]) if (pin.i === nowI && !sem.items.some((x) => x.id === id)) pinOf.delete(id);
     // nothing here because the rest waits on moved classes, or the semester is locked: on to the next term
