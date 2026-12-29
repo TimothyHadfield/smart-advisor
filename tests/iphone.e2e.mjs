@@ -65,9 +65,10 @@ function fits(p, { scrollY = true } = {}) {
       if (!vis(el) || el.closest('#boxes')) continue; // flowchart boxes scale with the zoom
       if (el.matches('.gt, a.src, a.adv, .src a, .uvuchart a, .noaud button, .sum a, a.rt, #gloss a')) continue;
       const own = (x, y) => { const h = document.elementFromPoint(x, y); return h && (h === el || el.contains(h) || (el.closest('label') && el.closest('label').contains(h))); };
-      // half scrolled under the class sheet's buttons: measured scrolled clear of them, then put back
-      const bar = el.closest('#clsFacts') && document.querySelector('#clsDlg form > .row').getBoundingClientRect().top;
-      const under = bar && el.getBoundingClientRect().bottom > bar, box = under && el.closest('#clsFacts'), at = [];
+      // half scrolled under the class sheet's buttons, or a plan heading cut by the bottom of the screen: measured
+      // scrolled clear, then put back
+      const bar = el.closest('#clsFacts') ? document.querySelector('#clsDlg form > .row').getBoundingClientRect().top : el.closest('.sem h3') ? H - 20 : 0;
+      const under = bar && el.getBoundingClientRect().bottom > bar, box = under && el.closest('#clsFacts, .sem'), at = [];
       if (under) { for (let e = box; e; e = e.parentElement) at.push([e, e.scrollTop]); el.scrollIntoView({ block: 'center' }); }
       const back = () => { for (const [e, t] of at) e.scrollTop = t; };
       const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
