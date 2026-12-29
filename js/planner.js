@@ -1571,6 +1571,18 @@ function planOnce(model, completed, opts) {
     if (!sem.items.length && (isLocked || [...pinOf.values()].some((p) => p.i > nowI))) { term = after(term); continue; }
     // a summer with nothing to take (nothing offered then, or nothing left that can go) is skipped
     if (!sem.items.length && term.season === 'Summer') { term = after(term); continue; }
+    // classes that must be taken together and are more than the limit by themselves (Culinary Arts AAS with a
+    // 12-credit limit): they get a semester of their own, and the plan says so. Never when anything else fits.
+    if (!sem.items.length) {
+      const whole = todo.filter(avail).sort(sortKey).map((it) => grow([it])).find((l) => {
+        const now = new Set([...before, ...l.flatMap(gives)]);
+        return l.length > 1 && l.every((x) => avail(x) && coreqOk(x, now)) && l.reduce((a, x) => a + crNow(x), 0) > cap;
+      });
+      if (whole) {
+        sem.items.push(...whole); sem.credits = whole.reduce((a, x) => a + x.credits, 0);
+        warnings.push(`${whole.map((x) => x.label).join(' + ')}: taken together, ${whole.reduce((a, x) => a + crNow(x), 0)} credits`);
+      }
+    }
     // empty only because what is left doesn't run this season: wait for the next term (no semester)
     if (!sem.items.length && seasons && skipped < 6) {
       anySeason = true; fill(); anySeason = false;

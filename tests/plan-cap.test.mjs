@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { loadAll } from './lib/order.mjs';
+import { loadAll, checkOrder, planFacts, CLEAR } from './lib/order.mjs';
 import { CAP, capOf, capChoices } from '../js/plancap.js';
 import { sourceLink, UVU_LOAD, CATALOG } from '../js/sources.js';
 
@@ -35,27 +35,26 @@ test('one saved number: no new account field, and the page has one control, besi
 });
 
 // 12 to 18 over every program: nothing over the limit, every class placed, no prerequisite broken
-const MUST = /^(order-class|order-box|coreq-later|list-order|list-gated|not-last)$/;
+const BIG = /^(?:culinary-arts-aas|physical-education-teacher-bs)$/;
+const idsOf = (p) => p.semesters.flatMap((s) => s.items.map((x) => x.id)).sort().join(' ');
 for (const start of [FALL, SPRING]) for (const cap of [12, 13, 14, 15, 17, 18]) {
   test(`${cap} credits, ${start.season} start, every program: under the limit, all classes placed, in order`, () => {
-    const over = [], out = [], lost = [];
+    const over = [], out = [], lost = [], warned = [];
     app.programs.forEach((f, i) => {
-      // each program with a third of the numbers (every program and every number, a third of the pairs)
-      if ((i + cap) % 3) return;
+      // each program with one of the six numbers (CAP_ALL=1: with every one, about 25 minutes); at 12, the smallest
+      // full-time load, also the ones whose classes taken together are over the limit by themselves
+      if (!process.env.CAP_ALL && (i + cap - (cap > 16)) % 6 && !(cap === 12 && BIG.test(f.id))) return;
       const m = f.model(), plan = app.plan(m, { start, maxCredits: cap }), usual = app.plan(m, { start });
-      const n = (p) => p.semesters.reduce((a, s) => a + s.items.reduce((b, x) => b + (x.credits || 0), 0), 0);
-      if (Math.abs(n(plan) - n(usual)) > 0.01) lost.push(`${f.key}: ${n(plan)} credits, ${n(usual)} at 16`);
-      for (const s of plan.semesters) {
-        // one item, a take-together set or a program block may be bigger than a small limit by itself
-        const whole = s.items.length === 1 || s.items.some((x) => x.over || x.gate || x.cohort);
-        if (s.credits > cap && !whole && !plan.warnings.length) over.push(`${f.key} ${s.term}: ${s.credits}`);
-      }
-      const bad = app.findings(m, plan).filter((x) => MUST.test(x.kind));
-      if (bad.length) out.push(`${f.key}: ${bad[0].kind} ${bad[0].text ?? ''}`);
+      if (idsOf(plan) !== idsOf(usual)) lost.push(f.key);
+      const bad = checkOrder(m, plan, app.ctx(f.key)).filter((x) => CLEAR.includes(x.kind));
+      if (bad.length) out.push(`${f.key}: ${bad[0].kind} ${bad[0].detail}`);
+      // (classes that must be taken together and are more than the limit: a semester of their own, and the plan says so)
+      const sets = plan.warnings.filter((w) => /taken together/.test(w));
+      const big = planFacts(plan, cap, m).overCap;
+      if (big.length > sets.length) over.push(`${f.key}: ${big.join(', ')}`);
+      warned.push(...plan.warnings.filter((w) => !sets.includes(w) && !usual.warnings.includes(w)).map((w) => `${f.key}: ${w}`));
     });
-    assert.deepEqual(lost, [], 'a class went missing');
-    assert.deepEqual(out, [], 'out of order');
-    assert.deepEqual(over, [], 'over the limit');
+    assert.deepEqual({ lost, out, over, warned }, { lost: [], out: [], over: [], warned: [] });
   });
 }
 
