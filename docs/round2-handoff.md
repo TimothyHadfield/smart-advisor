@@ -34,7 +34,7 @@ Tests now: moves-all 867 of 867 pass, but it started before the ZOOL 1090 change
 Left:
 1. Full unit suite (about 18 min, write TAP to a file): must be 0 failures. `node tests/check-order.mjs`: 0 clear findings.
 2. The lengths above were measured after the ZOOL 1090 change and are the same as before; if they change, `node tests/check-samples.mjs --write` and update `docs/class-order-plan.md`. Add the `inOrder` and whole-summer rules there.
-3. Time the Move sheet: plans with moves or locks now do 2 to 3 times the work (slowest was 1.8 s under load before that).
+3. Time the Move sheet: plans with moves or locks now also build the plan without them (slower by reasoning, not timed; the slowest was 1.8 s under load before that).
 4. Rerun the moves, balance, minors, ui and short-titles browser suites. Look at Digital Audio and Web Design at 393 px and laptop.
 5. Fetch, push `HEAD:main`, check that live `js/planner.js` contains `inOrder`.
 
@@ -52,7 +52,7 @@ Left:
 ## Piece 3: `samples-names`
 Written: `js/picknames.js` (the rules), hand names in `scripts/short-titles-hand.json` under `picks`, built into `data/short-titles.json` by `scripts/build-short-titles.mjs`, wired into `js/app.js` (chart box, plan row, Move, class sheet, Schedule, notes) and `js/fresh.js`.
 
-Vague rows in the default Fall plans: 2151 of 8558 before. 78 after, and 38 more saying "1 of N classes"; 15 hand names were then shortened or removed to fit, and the totals were not measured again.
+Vague rows in the default Fall plans: 2151 of 8558 before. 78 after, and 38 more saying "1 of N classes"; some hand names were then shortened to fit, and the totals were not measured again.
 
 `tests/pick-names.test.mjs`: **5 pass, 2 fail.**
 - "no row says only the section name" lists three "1 of N classes" rows, which are allowed: `isVague` matches that wording, so the test must skip names starting "1 of ".
