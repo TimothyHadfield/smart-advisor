@@ -251,7 +251,7 @@ export async function loadAll(jsDir = `${HERE}js`, dataDir = `${HERE}data`) {
   return {
     programs, P,
     // the default plan a new visitor sees: nothing taken, 16 credits, no summers, hard classes spread
-    plan: (model, opts = {}) => P.makePlan(model, new Set(), { start: START, maxCredits: CAP, summers: false, hard, ...opts }),
+    plan: (model, opts = {}, done = new Set()) => P.makePlan(model, done, { start: START, maxCredits: CAP, summers: false, hard, ...opts }),
     ctx: (key) => ({ gened: years[key.split('/')[0]].gened, seasons, current }),
   };
 }

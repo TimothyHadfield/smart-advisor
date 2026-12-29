@@ -361,17 +361,52 @@ plan's "Large Ensemble" rows belong to it. With its real name, Music Education B
 (was 9); 2025-26 Painting and Drawing BFA 9 to 8 from Spring. No plan got longer. `scripts/fix-choice-labels.mjs`
 was the one-time repair of the stored files; `nameChoices` in `scripts/lib/post.mjs` keeps a refresh from undoing it.
 
-### Bachelor's plans longer than UVU's sample (measured 2026-12-28, nothing built for it)
+## Every plan against UVU's sample plan (2026-12-29)
 
-Current catalog, 16-credit cap, no summers. Longer than UVU's sample: 45 from a Spring start, 29 from Fall. With a
-semester of 6 credits or fewer before the last: 18 and 17. Biggest: Digital Audio BS +4; Respiratory Therapy, Music
-BA/BS and Web Design (Interaction/UX) +3; Illustration BFA, Dental Hygiene, OTA BS +2; from Fall also Civil,
-Mechatronics, Deaf Studies interpreting, Special Education (severe) +2. Civil ran 15/16/15/15/16/15/15/14/3/3;
-with CIVE 4810's "3 of" (later that day) it is 15/16/15/15/16/15/15/14/6, +1.
-- **One-season classes** (measured): over 20 of the Spring ones are back to 8 from a Fall start or with seasons off.
-- **UVU's samples have 17 to 19 credit semesters**, or eight full 15s with no slack for our 16 cap (Sociology,
-  Mechanical, Theatre, English, Information Systems, Music).
-- **Long upper-division chains after admission** (reasoned, not proven): Digital Audio, Respiratory Therapy, Web Design.
+Tim, 2026-12-29: "do whatever you recommend." The manager's reason: a plan longer than UVU's own sample makes students
+and advisors doubt the site.
+
+**The check:** `node tests/check-samples.mjs` (`--list` every longer plan, `--only <id>`, `--order` the class pairs in
+another order, `--js <old js folder>` to measure old code, `--out x.json`, `--write` the guard's numbers). It makes the
+site's default plan (16 credits, no summers) from Fall and Spring for all 861 of 866 program files that have a sample,
+and says why each longer one is longer by planning it again with one rule off at a time. Takes about 4 minutes.
+
+| longer than UVU's sample | Fall before | Fall now | Spring before | Spring now |
+|---|---|---|---|---|
+| all 861 | 185 | **137** | 230 | **167** |
+| +1 / +2 / +3 / +4 | 136 / 27 / 18 / 4 | 119 / 14 / 3 / 1 | | 146 / 17 / 3 / 1 |
+| current catalog | 81 | 58 | 105 | 71 |
+| bachelor's, current | 57 | 22 | 80 | 42 |
+| a near-empty semester before the last | 214 | 181 | 225 | 198 |
+
+**What was wrong (planner, each one a rule, no program names):**
+1. The greedy pass filled early semesters with whatever fit, so a long chain started late. `tighten` plans a long plan
+   again (up to 24 times) with the classes that ran over, and all they wait for, moved up. A try is kept only when it
+   ends sooner with no new warning, split corequisite, credit check or changed lock.
+2. The Apply step waited for things that aren't part of admission: the later takes of a repeated class, list pieces UVU
+   itself maps after the first gated class, and 3000+ classes picked from a list (`gateSetup`, `before`).
+3. A cohort block over the credit limit, or with a class not running that season, stopped the program for a year. The
+   leftovers now go with the next block (`spilled`). A summer block that only runs in summer may pass 9 credits.
+4. Two false "Needed first" boxes: a lab asking for the lecture's prerequisite when the lecture accepts another class
+   (CHEM 1110 in Biomedical Science and OTA), and an old number for a class the program has (PSY 3110 for SOC 3110).
+
+Digital Audio 9 to 11 → 8 from Fall, 12 → 9 from Spring; Respiratory Therapy 12 → 8 and 13 → 9; Web Design (IUX) 10 → 8
+and 11 → 9; Music BA/BS 8.
+
+**What stays longer, and why (Fall / Spring plans):**
+| | | reason |
+|---|---|---|
+| 57 | 65 | UVU's sample has semesters over 16 credits (17 to 19), or eight full ones with no slack. Civil and Mechanical (127, 128 credits), teaching majors with a 12-credit last semester. The student can raise "Max credits" |
+| 39 | 58 | a class that runs in one season only (UVU's class search, 3 years). Spring starts miss Fall classes |
+| 20 | 19 | UVU's sample leaves out a prerequisite the class needs |
+| 11 | 11 | a chain longer than the sample: short music certificates with a 1-credit class taken four times (+4), Six Sigma |
+| 8 | 12 | two or more of these |
+| 2 | 2 | an admission or Advanced Standing step |
+
+2025-26 Aerospace Technology Management is +3 because UVU's first "semester" is a 45-credit block.
+**Not fixed on purpose:** nothing was shortened by breaking a prerequisite, season or admission rule; `check-order` is
+still 0. **Guard:** `tests/samples.test.mjs` + `tests/fixtures/sample-lengths.json`: a plan may not get longer than the
+stored number; after a real reason (UVU changed a page) run `check-samples --write` and say why in the commit.
 
 ## What does not change (Tim's calls, listed in the report)
 

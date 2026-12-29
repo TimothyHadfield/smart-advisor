@@ -46,6 +46,8 @@ jobs:
         id: tests
         if: steps.read.outputs.result == 'changed'
         continue-on-error: true
+        env:
+          SAMPLE_SLACK: 10 # UVU's own page changes may make a few plans longer (tests/samples.test.mjs)
         run: node --test tests/*.test.mjs
 
       - name: Put the data back (nothing changed, the read was refused, or a test failed)

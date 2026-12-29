@@ -380,9 +380,36 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts, ms = null, assu
     if (dep.planSem < 99) x.planSem = Math.min(x.planSem, Math.max(0, dep.planSem - 1));
     x.order = Math.min(x.order, dep.order - 0.5);
   };
+  // A lecture and its lab are taken together, so a class the lecture accepts instead counts for the lab too: ZOOL 2425
+  // names only CHEM 1110 where its lecture takes "CHEM 1110 or CHEM 1210", and UVU's own Occupational Therapy
+  // Assistant map has CHEM 1210 alone. -> the class of the program the pair takes, or null
+  const pairTakes = (c, dep) => {
+    for (const p of units) {
+      if (p.kind !== 'course' || p === dep || p.outside || !(dep.planCoreqs || []).includes(p.code) || !(p.planCoreqs || []).includes(dep.code)) continue;
+      const ors = (e) => (!e || typeof e === 'string' ? [] : e.or ? [e.or] : (e.and || []).flatMap(ors));
+      const l = ors(p.prereqs).find((o) => o.includes(c));
+      const by = l?.find((k) => typeof k === 'string' && k !== c && progCourses.includes(k));
+      if (by) return by;
+    }
+    return null;
+  };
+  // The same class in the program's own department: SOC 3030 names PSY 3110 (statistics), and Sociology requires SOC
+  // 3110, the same number, credits and prerequisites, which UVU's own map puts right before SOC 3030.
+  const twinOf = (c, dep) => {
+    const x = courses[c], num = (k) => k.split(' ')[1];
+    return units.find((u) => u.kind === 'course' && !u.outside && u !== dep && u.code !== c && num(u.code) === num(c) && u.code.split(' ')[0] === dep.code.split(' ')[0]
+      && u.planSem < dep.planSem && x?.prereqText && courses[u.code]?.prereqText === x.prereqText && courses[u.code].credits === x.credits
+      && (courses[u.code].title || '').split(' ')[0] === (x.title || '').split(' ')[0])?.code || null;
+  };
   const walk = (e, dep) => {
     if (!e) return;
-    if (typeof e === 'string') { if (!all.has(e)) need([e], dep); return; }
+    if (typeof e === 'string') {
+      if (all.has(e)) return;
+      const by = pairTakes(e, dep) || twinOf(e, dep);
+      if (by) { dep.prereqs = swapCode(dep.prereqs, e, by); dep.planPrereqs = swapCode(dep.planPrereqs, e, by); return; }
+      need([e], dep);
+      return;
+    }
     if (e.and) { e.and.forEach((x) => walk(x, dep)); return; }
     // "A or B" with one of them in the program: it waits for that one (as before)
     const has = minors.has(dep.prog) ? all : sure;
@@ -854,8 +881,43 @@ function makePinned(model, completed, opts) {
   return sooner.unmet.length < plan.unmet.length && sooner.warnings.length <= plan.warnings.length ? sooner : plan;
 }
 export function makePlan(model, completed = new Set(), opts = {}) {
-  const { plan, used } = rulesPlan(model, completed, opts);
-  return opts.hard ? spread(model, completed, used, plan) : plan;
+  const first = rulesPlan(model, completed, opts);
+  const { plan, used } = tighten(model, completed, first.used, first.plan);
+  const out = opts.hard ? spread(model, completed, used, plan) : plan;
+  if (used.boost) Object.defineProperty(out, 'boost', { value: used.boost, enumerable: false }); // (for moveOptions)
+  return out;
+}
+// A plan longer than it has to be (longer than its credits need, and than UVU's own sample plan) is made again with
+// what ran over moved up in line, together with everything those classes wait for: again and again, each time raising
+// what still runs over. Only the order in line changes, never a rule (prerequisites, seasons, credits, admission), and
+// the result counts only when it graduates sooner, or in fewer semesters, and is as good in every other way.
+const TIGHTEN_TRIES = 24;
+function tighten(model, completed, opts, plan) {
+  const none = { plan, used: opts };
+  const cap = opts.maxCredits ?? 16, total = plan.semesters.reduce((a, s) => a + s.credits, 0);
+  const sample = completed.size ? 0 : (model.program.gradPlan || []).filter((t) => t.items?.length).length;
+  const goal = Math.max(1, Math.ceil(total / cap), cap <= 16 ? sample : 0);
+  if (plan.semesters.length <= goal) return none;
+  const at = (p) => termIndex(parseTerm(p.graduation));
+  const cost = (p) => [at(p), p.semesters.length, p.semesters[p.semesters.length - 1].credits];
+  const less = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
+  const locked = (p) => p.semesters.filter((s) => s.locked).map((s) => s.term).join();
+  const asGood = (p) => p.creditsLeft <= plan.creditsLeft && locked(p) === locked(plan)
+    && p.warnings.every((w) => plan.warnings.includes(w)) && p.apart.every((x) => plan.apart.includes(x)) && p.checks.every((c) => plan.checks.includes(c))
+    && p.unmet.every((u) => plan.unmet.some((v) => v.id === u.id && v.term === u.term));
+  let best = none;
+  // (seed, tries: the Move sheet makes ten plans at once, each starting from the order the plan on screen has)
+  const boost = new Map(opts.seed || []);
+  for (let k = 0, p = plan; k < (opts.tries ?? TIGHTEN_TRIES); k++) {
+    const goalAt = Math.min(goal, p.semesters.length - 1);
+    if (k || !opts.seed) for (const s of p.semesters.slice(goalAt)) for (const it of s.items) boost.set(it.id, (boost.get(it.id) || 0) + 1);
+    const used = { ...opts, boost: new Map(boost) };
+    p = makePinned(model, completed, used);
+    if (p.semesters.length && asGood(p) && less(cost(p), cost(best.plan))) best = { plan: p, used };
+    if (best.plan.semesters.length <= goal) break;
+  }
+  // (only a lighter last semester is no reason to change the order)
+  return at(best.plan) < at(plan) || best.plan.semesters.length < plan.semesters.length ? best : none;
 }
 // Spread the hard classes: the same plan made again with a limit on hard classes a semester (strict: a semester takes
 // no more even when there is room; lead: hard classes go ahead of easy ones up to the limit). The plan with the fewest
@@ -1222,8 +1284,9 @@ function planOnce(model, completed, opts) {
   const warnings = [];
   const semesters = [];
   const placed = new Set();
+  const spilled = new Set(); // cohort classes their own block had no credits left for
   // cohort blocks first, then (until Apply) the before-you-apply requirements, then the rest
-  const rank = (it) => (it.cohort != null ? 0 : !gate.open && gate.applyUnits.has(it.unit.id) ? 1 : 2);
+  const rank = (it) => (it.cohort != null ? 0 : !gate.open && gate.before(it) ? 1 : 2);
   // the catalog semester the student is at: the earliest sample-plan semester still to do
   // (a student with credits done is at least that many 15-credit semesters along)
   const doneCredits = model.units.filter((u) => unitDone(u, completed)).reduce((a, u) => a + (u.kind === 'choice' ? (u.pick?.credits ?? u.credits) : u.credits), 0);
@@ -1295,7 +1358,7 @@ function planOnce(model, completed, opts) {
     const grow = (it) => {
       const need = new Set([...codesOf(it.prereqs), ...codesOf(it.precoreqs), ...(it.coreqs || [])]);
       for (const x of todo) if (!pull.has(x.id) && x !== it && ((x.codes || []).some((c) => need.has(c)) || x.id === it.after
-        || (it.afterUnits || []).includes(x.unit.id) || (!gate.open && isAdm(it) && gate.applyUnits.has(x.unit.id)))) { pull.add(x.id); grow(x); }
+        || (it.afterUnits || []).includes(x.unit.id) || (!gate.open && isAdm(it) && gate.before(x)))) { pull.add(x.id); grow(x); }
     };
     for (const it of todo) if (pinOf.has(it.id)) grow(it);
   }
@@ -1316,7 +1379,20 @@ function planOnce(model, completed, opts) {
   const hardId = new Set(sp ? todo.filter((it) => opts.hard(it, todo.filter((x) => (links[it.id] || []).includes(x.id)))).map((it) => it.id) : []);
   const hardNow = (list) => list.filter((x) => hardId.has(x.id)).length;
   let soft = false;
-  const sortKey = (a, b) => first(a) - first(b) || (sp?.lead && soft ? hardId.has(b.id) - hardId.has(a.id) : 0) || planKey(a, b);
+  // (opts.boost, from tighten) item id -> how far up in line; what an item waits for goes at least as far up
+  const up = new Map(opts.boost || []);
+  if (up.size) {
+    const needs = (it) => {
+      const want = new Set([...codesOf(it.prereqs), ...codesOf(it.precoreqs), ...(it.coreqs || [])]);
+      return todo.filter((x) => x !== it && (gives(x).some((c) => want.has(c)) || x.id === it.after || (it.afterUnits || []).includes(x.unit.id)
+        || (!gate.open && isAdm(it) && gate.before(x)) || (isStd(it) && !standing.fromStart && standing.waits(x))));
+    };
+    const line = todo.filter((x) => up.has(x.id));
+    for (let i = 0; i < line.length && i < 5000; i++) for (const x of needs(line[i])) if ((up.get(x.id) || 0) < up.get(line[i].id)) { up.set(x.id, up.get(line[i].id)); line.push(x); }
+  }
+  const upOf = (it) => up.get(it.id) || 0;
+  const sortKey = (a, b) => first(a) - first(b) || (sp?.lead && soft ? hardId.has(b.id) - hardId.has(a.id) : 0)
+    || (up.size ? (b.cohort != null) - (a.cohort != null) || upOf(b) - upOf(a) : 0) || planKey(a, b);
 
   while (todo.length && semesters.length < 40) {
     const nowI = termIndex(term);
@@ -1326,15 +1402,19 @@ function planOnce(model, completed, opts) {
     const sem = { term: termLabel(term), items: [], credits: 0 };
     const leftUnits = new Set(todo.map((x) => x.unit.id));
     // Apply milestone: open once every "before you apply" requirement is finished in an earlier term
-    // (a class taken every semester, Ballet's DANC 2210R four times: only the takes that come before the program's
-    // first gated class in UVU's map, one a semester)
-    const open = gate.open || !todo.some((x) => gate.applyUnits.has(x.unit.id) && !(x.repeat > 1 && x.unit.planSem + Number(/#r(\d+)$/.exec(x.id)?.[1] || 1) - 1 >= gate.firstGate));
+    const open = gate.open || !todo.some(gate.before);
     if (open && admission && admission.at == null) admission.at = semesters.length;
     const hasStanding = standing.ok(before, leftUnits, semesters);
     if (hasStanding && standingOut && standingOut.at == null) standingOut.at = semesters.length;
     // the cohort runs block by block (the catalog's semesters), one block per term
-    const cohortNow = Math.min(Infinity, ...todo.filter((x) => x.cohort != null).map((x) => x.cohort));
-    const cap = term.season === 'Summer' ? summerMax : maxCredits;
+    // (a block over the credit limit, or with a class that doesn't run that season, can't be one semester: once the
+    // rest of it is taken, what was left goes along with the next block instead of holding the program up)
+    const blockOf = (n) => todo.filter((x) => x.cohort === n), blockCr = (n) => blockOf(n).reduce((a, x) => a + x.credits, 0);
+    const cohortNow = Math.min(Infinity, ...todo.filter((x) => x.cohort != null && !spilled.has(x.id)).map((x) => x.cohort));
+    // (a block UVU itself runs in Summer, with a class that runs in no other semester, is taken whole there:
+    // Respiratory Therapy's 13 credits)
+    const wholeSummer = term.season === 'Summer' && opts.summerMax == null && blockOf(cohortNow).some(summerOnly) && blockOf(cohortNow).every((x) => seasonOk(x, 'Summer')) ? Math.min(maxCredits, blockCr(cohortNow)) : 0;
+    const cap = term.season === 'Summer' ? Math.max(summerMax, wholeSummer) : maxCredits;
     // the other half of "A or B" is named only once its own "prerequisite or corequisite" classes are behind it
     // (the row carries A's; EXSC 3270 went in a semester before ZOOL 2420)
     const altCoOk = (it, c) => c === it.code || evalReq(stripCodes(courses[c]?.precoreqs ?? null, it.codes), before, inProgram);
@@ -1347,11 +1427,11 @@ function planOnce(model, completed, opts) {
       // "A or B": one that runs this season must also have its own prereqs met (MUSC 3415 or 3416, 3416 needs 3415)
       if (!anySeason && seasons && it.kind === 'course' && it.codes.length > 1 && it.altPrereqs && !it.after && !(it.repeat > 1) && !it.needHalf
         && !it.codes.some((c) => offeredIn(seasons, [c], term.season) && evalReq(it.altPrereqs[c], before, inProgram) && altCoOk(it, c))) return false;
-      if (early && first(it) === 2 && it.cohort == null && it.planSem < 99 && it.planSem - planBase > semesters.length + EARLY_SLACK) return false;
+      if (early && first(it) === 2 && it.cohort == null && it.planSem < 99 && it.planSem - planBase > semesters.length + EARLY_SLACK + Math.min(2, upOf(it))) return false;
       if (isAdm(it) && !open) return false;
       if (isStd(it) && !hasStanding) return false;
       if (lastIds.has(it.id) && lastWait(sem.items)) return false;
-      if (it.cohort != null && it.cohort !== cohortNow) return false;
+      if (it.cohort != null && it.cohort !== cohortNow && !spilled.has(it.id)) return false;
       if (it.afterUnits && it.afterUnits.some((id) => leftUnits.has(id))) return false;
       if (it.kind === 'course' || it.kind === 'option') return evalReq(it.prereqs, before, inProgram);
       // (an option that needs a class from outside the plan doesn't count while another needs only the plan's own)
@@ -1487,6 +1567,7 @@ function planOnce(model, completed, opts) {
         }
       }
     }
+    if (sem.items.some((x) => x.cohort === cohortNow)) for (const x of blockOf(cohortNow)) if (!sem.items.includes(x) && (blockCr(cohortNow) > cap || !seasonOk(x, term.season))) spilled.add(x.id);
     for (const it of sem.items) { todo.splice(todo.indexOf(it), 1); placed.add(it.id); gives(it).forEach((c) => done.add(c)); }
     sem.items.sort((a, b) => (a.kind === 'course' ? 0 : 1) - (b.kind === 'course' ? 0 : 1) || String(a.label).localeCompare(String(b.label)));
     semesters.push(sem);
@@ -1542,7 +1623,7 @@ const parseTerm = (s) => { const m = /^(Spring|Summer|Fall) (\d{4})$/.exec(Strin
 // -> [{ term, ok, why, here, graduation, plan }] (why: the reason it can't), or null when the item isn't planned
 // (opts.hard is left out: the balanced plan is only ever as good as this one, never later or with a rule broken)
 export function moveOptions(model, completed, opts, id, plan = makePlan(model, completed, opts)) {
-  opts = { ...opts, hard: null };
+  opts = { ...opts, hard: null, seed: plan.boost, tries: 4 };
   const here = plan.semesters.find((s) => s.items.some((it) => it.id === id));
   if (!here || !plan.semesters.length) return null;
   const moves = { ...(opts.moves || {}) };
@@ -1648,7 +1729,7 @@ function gateSetup(model, todo, completed, opts) {
     if (u.kind === 'course' && (u.gates?.[u.code] || []).includes('admission')) u.codes.forEach((c) => gatedCodes.add(c));
     if (u.kind === 'choice') for (const o of u.options) if (Object.values(o.gates || {}).flat().includes('admission')) o.codes.forEach((c) => gatedCodes.add(c));
   }
-  const out = { open: true, admitted: false, items: false, applyUnits: new Set() };
+  const out = { open: true, admitted: false, items: false, applyUnits: new Set(), before: () => false };
   if (!gatedCodes.size) return out;
   // cohort programs (admission: true): the program's own subject courses from the first gated sample-plan
   // semester on run as the catalog's semester blocks
@@ -1706,13 +1787,20 @@ function gateSetup(model, todo, completed, opts) {
   void gatedUnits;
   if (!out.listed && firstGate < 99) out.firstGate = firstGate;
   for (const u of set) if (!blocked.has(u.id) && !unitDone(u, completed)) out.applyUnits.add(u.id);
+  // What UVU's own map puts at or after the first gated class doesn't come before the application: the later takes of
+  // a class taken every semester (Ballet's DANC 2210R four times), and the later pieces of a list the map spreads out
+  // (Web Design's "DWDD Elective" runs from semester 1 to semester 8).
+  out.before = (x) => out.applyUnits.has(x.unit.id) && !(x.repeat > 1 && x.unit.planSem + Number(/#r(\d+)$/.exec(x.id)?.[1] || 1) - 1 >= out.firstGate)
+    && !(x.kind === 'choice' && x.planSem < 99 && x.planSem >= out.firstGate)
+    // (nor an upper-division class the plan named out of a list, as for a class with a row of its own)
+    && !(x.kind === 'option' && isUpper(x.code) && !(out.listed && listed.includes(x.code)));
   return out;
 }
 
 // University Advanced Standing (STANDING_RULE): needed by Advanced Standing courses still to plan.
 function standingSetup(model, todo, completed, opts) {
   const std = (it) => (it.gateList || []).includes('advanced-standing');
-  const out = { needed: todo.some(std), fromStart: false, ok: () => true };
+  const out = { needed: todo.some(std), fromStart: false, ok: () => true, waits: () => false };
   if (!out.needed) return out;
   const stdCodes = model.units.flatMap((u) => u.kind === 'course' ? u.codes.filter((c) => (u.gates?.[c] || []).includes('advanced-standing'))
     : u.kind === 'choice' ? u.options.flatMap((o) => o.codes.filter((c) => (o.gates?.[c] || []).includes('advanced-standing'))) : []);
@@ -1721,6 +1809,7 @@ function standingSetup(model, todo, completed, opts) {
   const english = model.byCode[STANDING_RULE.english] ? STANDING_RULE.english : null;
   const ql = model.units.filter((u) => STANDING_RULE.ql.test(String(u.label || '')) && u.kind !== 'course').map((u) => u.id);
   const doneCr = opts.creditsDone ?? model.units.filter((u) => unitDone(u, completed)).reduce((s, u) => s + (u.kind === 'choice' ? (u.pick?.credits ?? u.credits) : u.credits), 0);
+  out.waits = (it) => (!!english && (it.codes || []).includes(english)) || ql.includes(it.unit.id);
   out.ok = (before, leftUnits, semesters) => {
     if (english && !before.has(english)) return false;
     if (ql.some((id) => leftUnits.has(id))) return false;
