@@ -5,6 +5,7 @@
 // Difficulty uses the same points as the "Heavy semester" mark (js/difficulty.js classLoad: students' rating of the
 // professors, a lab, upper-level), so a class the plan calls hard says Hard here too.
 import { classLoad, HARD } from './difficulty.js';
+import { evalReq } from './planner.js';
 
 export const EASY = 2.6; // professors rated easier than this on average, and nothing else against it
 export const LEVELS = { 1: 'Easier', 2: 'Medium', 3: 'Hard' };
@@ -22,6 +23,15 @@ export function difficultyOf(codes, diff, credits = 3) {
   const top = rated.slice().sort((a, b) => b.d - a.d)[0] || null;
   const level = points >= HARD ? 3 : points ? 2 : top.d < EASY ? 1 : 2;
   return { level, word: LEVELS[level], d: top?.d ?? null, n: top?.n ?? 0, why: [top ? `rated ${top.d.toFixed(1)} of 5` : '', ...why.filter((w) => !/^rated/.test(w))].filter(Boolean) };
+}
+
+// can a student with these classes take it? (every prerequisite counts, also ones outside the program: "Rated easiest"
+// offered ASL 2020G, which needs ASL 2010, to a brand-new student.) courses: data/courses.json. Math a student may be
+// placed into isn't a missing class; a class the file doesn't know has no prerequisite there.
+const MATH = /^(?:MAT|MATH|STAT) /;
+export function readyFor(code, courses, have) {
+  const c = courses?.[code];
+  return !c || evalReq(c.prereqs, have, (k) => !(c.prereqNonCourse && MATH.test(k)));
 }
 
 // the classes of a list students rate easiest: enough ratings to mean something, easiest first

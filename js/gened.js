@@ -84,3 +84,43 @@ export function withPick(taken, id, code, codes = []) {
 }
 /** The pick keys of a box (to remove when it's untaken). */
 export const pickKeysOf = (taken, id) => [...taken].filter((k) => typeof k === 'string' && k.startsWith(`${id}=`));
+
+// ---------- a class chosen for a plan row still ahead ----------
+// Never in the taken list: settings.intro.picks = { [major]: { [plan item id]: "HUM 1010" | "HIST 2700 + HIST 2710" } }
+// (js/start.js normIntro keeps it; the 20 synced settings are full). It lies over the plan: which semester a row is
+// in, its credits and the graduation date stay the planner's.
+const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+/** Saved picks without anything broken; programs with none are left out. */
+export function normPicks(v) {
+  const out = {};
+  for (const [prog, m] of Object.entries(isObj(v) ? v : {})) {
+    const rows = Object.entries(isObj(m) ? m : {}).filter(([, c]) => typeof c === 'string' && c && c.length < 80).slice(0, 80);
+    if (rows.length) out[prog] = Object.fromEntries(rows);
+  }
+  return out;
+}
+export const pickUnit = (id) => String(id).replace(/#.*$/, '');
+/**
+ * The picks that hold for this plan: Map(item id -> { code, codes, alts, title, credits }).
+ *   saved   : { item id: class } of the major · listFor(item) -> the classes that can fill that row, or null
+ *   taken   : a class taken since is not planned any more
+ * A list's rows are numbered again when one of them is done ("#1" becomes "#0"): a pick whose row is gone goes to
+ * the first free row of the same requirement that takes it.
+ */
+export function plannedPicks(plan, saved, listFor, taken = new Set()) {
+  const out = new Map(), used = new Set(), left = [];
+  const items = (plan?.semesters || []).flatMap((s) => s.items);
+  const put = (it, code) => {
+    const c = (listFor(it) || []).find((x) => x.code === code), codes = c && (c.codes || [c.code, ...(c.and || [])]);
+    if (!c || used.has(`${it.unitId}=${code}`) || codes.every((k) => taken.has(k))) return false;
+    used.add(`${it.unitId}=${code}`);
+    out.set(it.id, { code, codes: [...codes], alts: c.alts || [], title: c.title || '', credits: c.credits ?? null });
+    return true;
+  };
+  for (const [id, code] of Object.entries(saved || {})) {
+    const it = items.find((x) => x.id === id);
+    if (!it || !put(it, code)) left.push([id, code]);
+  }
+  for (const [id, code] of left) for (const it of items) if (it.unitId === pickUnit(id) && !out.has(it.id) && put(it, code)) break;
+  return out;
+}

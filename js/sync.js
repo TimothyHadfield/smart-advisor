@@ -7,6 +7,7 @@
 //   { taken: [keys], grades: {key: grade}, settings: {...}, program, programs, catalogYear, updatedAt }
 // program = the major (programs[0]); taken/grades are kept under it locally. Older docs have no programs.
 import { normEntries } from './credit.js';
+import { normPicks } from './gened.js';
 
 // sched = schedule builder: { prefs, terms: {[term code]: {add, drop, pin, crns}} } (js/app.js)
 // hypo = flowchart taps {[program]: {add, del}}, src = where actual classes came from {[program]: {key: 'audit'|'added'}}
@@ -14,7 +15,8 @@ import { normEntries } from './credit.js';
 // moves / locks = the plan's moved classes {[program]: {item id: term}} and locked semesters {[program]: {term: [item ids]}}
 // credit = AP / IB / CLEP / DSST scores [{id, s}] (js/credit.js); what they give is never saved
 // name = the student's own display name (Profile), labels = flowchart box labels 'code' | 'title' | 'both' (labelsHand: picked by hand)
-// intro = what the student said on Home: { who, maybe: [majors being compared], school, codes, math: { code, start } } (js/start.js)
+// intro = what the student said on Home: { who, maybe: [majors being compared], school, codes, math: { code, start } } (js/start.js),
+// plus picks {[program]: {plan item id: class}}, the classes chosen for plan rows still ahead (js/gened.js plannedPicks)
 // firestore.rules allows 20 keys: this list is full, so a new setting goes inside one of these
 export const SETTINGS = ['max', 'summers', 'start', 'grades', 'sched', 'lastTerm', 'tracks', 'hypo', 'src', 'when', 'semColors', 'name', 'labels', 'labelsHand', 'hgrade', 'agrade', 'moves', 'locks', 'credit', 'intro'];
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -72,6 +74,13 @@ export function mergeDocs(local, remote) {
   if (Array.isArray(l.settings?.credit)) {
     const acct = normEntries(rs.credit), have = new Set(acct.map((e) => e.id));
     rs.credit = normEntries([...acct, ...normEntries(l.settings.credit).filter((e) => !have.has(e.id))]);
+  }
+  // classes chosen for plan rows (intro.picks): both, the account's for the same row
+  const lp = normPicks(l.settings?.intro?.picks);
+  if (isObj(rs.intro) && Object.keys(lp).length) {
+    const rp = normPicks(rs.intro.picks), picks = { ...rp };
+    for (const [k, m] of Object.entries(lp)) picks[k] = { ...m, ...(rp[k] || {}) };
+    rs.intro = { ...rs.intro, picks };
   }
   return {
     taken,

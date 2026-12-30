@@ -11,7 +11,7 @@ const COURSE = /^[A-Z]{2,5} \d{4}[A-Z]{0,2}$/;
 // low: classes below a grade the minor asks for don't count (checked per minor below)
 export function countedClasses(taken, plan) {
   const out = new Set([...taken].filter((k) => COURSE.test(k)));
-  for (const s of plan?.semesters || []) for (const it of s.items) for (const c of it.codes || []) if (COURSE.test(c)) out.add(c);
+  for (const s of plan?.semesters || []) for (const it of s.items) for (const c of it.pick?.codes || it.codes || []) if (COURSE.test(c)) out.add(c);
   return out;
 }
 // the fewest options that finish a list, or null when there aren't enough

@@ -1,6 +1,6 @@
 import { buildModel, makePlan, moveOptions, flowNodes, flowEdges, unitDone, optionDone, earliestStart, planStart, nextTerm, termLabel, tapCheck, cascadeUntake, currentTerm, termIndex, needsEarlierMath } from './planner.js';
 import { edgeRoles, hintText, placeHint } from './hover.js';
-import { genEdList, filterList, pickedOf, withPick, pickKeysOf } from './gened.js';
+import { genEdList, filterList, pickedOf, withPick, pickKeysOf, normPicks, plannedPicks, pickUnit } from './gened.js';
 import { flowChart, foldLabs } from './layout.js';
 import { groupNodes, placeGroups, groupProgress, groupList, shortName as groupName } from './groups.js';
 import { boxName, reqName, optionCode, shortTitle, rowName } from './shortnames.js';
@@ -20,7 +20,7 @@ import { saveAudit, loadAudit, clearAudit, auditURL } from './auditfile.js';
 // every outside fact links to its source (Tim, 2026-10-22): build each link with sourceLink(), never by hand
 import { sourceLink, linkHTML, sourceLine, programSources, checked, CATALOG } from './sources.js';
 import { capOf, capChoices } from './plancap.js';
-import { difficultyOf, easiest, groupWords } from './panel.js';
+import { difficultyOf, easiest, groupWords, readyFor } from './panel.js';
 import { urlPrograms, programsFromLink, urlWithPrograms, isFirstVisit, clearTaken, undoClear, pickLabel, tracksOf, milestonesOf, needsOf, advisorLink, gatedNeed, officialChart } from './uistate.js';
 import { initReport } from './reportui.js';
 import { viewSet, hypoFrom, normHypo, boxGrade, gpa, gpaPair, classGroups, geBoxFor, statusOf, auditLock, GRADES, HYPO_GRADES, POINTS } from './classes.js';
@@ -928,9 +928,14 @@ function refresh(fresh = false) {
   const grades = viewGrades();
   const showGrades = !!state.settings.grades;
   const plan = makePlan(model, completed, planOpts());
-  // which semester each unit is planned in (a choice group: its first chunk)
+  const chosen = own ? layPicks(plan, completed) : new Map(); // unit id -> the classes chosen for its rows ahead
+  // which semester each unit is planned in (a choice group: its first chunk; a class chosen from it: its row's)
   const semOf = new Map();
-  plan.semesters.forEach((s, i) => s.items.forEach((it) => { if (!semOf.has(it.unitId)) semOf.set(it.unitId, i); }));
+  plan.semesters.forEach((s, i) => s.items.forEach((it) => {
+    if (!semOf.has(it.unitId)) semOf.set(it.unitId, i);
+    const o = it.pick && unitOf(it.unitId)?.options?.find((x) => x.codes.join(' + ') === it.pick.code);
+    if (o && !semOf.has(o.id)) semOf.set(o.id, i);
+  }));
   let anyIP = false, undated = false;
   const now = termLabel(currentTerm());
   for (const el of $('boxes').children) {
@@ -959,7 +964,7 @@ function refresh(fresh = false) {
     setTag(el.querySelector('.gr'), tags[0]);
     if (tags[1]) setTag(el.querySelector('.lgr'), tags[1]);
     const pk = el.querySelector('.pk');
-    if (pk) pk.textContent = done ? classOfBox(n, completed) || '' : '';
+    if (pk) pk.textContent = done ? classOfBox(n, completed) || '' : shortCode(chosen.get(n.id)?.[0]?.codes || []);
     el.setAttribute('aria-pressed', done);
     // the hover label: when taken (+ grade, when grades are on) / in progress / planned
     const term = done && own ? boxTerm(n, completed) : '';
@@ -1010,11 +1015,70 @@ function classOfBox(n, completed) {
   if (n.kind === 'choice') { const o = (n.options || []).find((x) => optionDone(x, completed)); return o ? shortCode(o.codes) : null; }
   return pickedOf(completed, n.id);
 }
-let geNode = null;
-function openGenEd(n) {
-  const list = listOf(n);
+// ---------- a class chosen for a plan row still ahead (js/gened.js plannedPicks) ----------
+// Choosing one plans it for that row; it is never marked taken by that (Taken stays its own switch). In Explore, and
+// for a box that is already taken, a choice marks the class as before.
+const rowsOf = (plan = lastPlan) => (plan?.semesters || []).flatMap((s) => s.items);
+const unitOfRow = (it) => unitOf(it.unitId) || it.unit;
+// the classes that can fill a plan row: its requirement's list, less what the row can't be (js/picknames.js rowOptions);
+// null: no list ("Free elective"), or a track still to pick
+function rowList(it, plan = lastPlan) {
+  const u = unitOfRow(it);
+  if (!u || it.kind === 'course' || it.kind === 'option' || milestone(it)) return null;
+  const courses = model.program.courses, l = listOf(u) || groupList(u, courses);
+  if (!l) return null;
+  const track = plan?.tracks?.find((x) => x.groupId === u.id)?.track ?? chosenTracks()[u.id] ?? null;
+  const opts = u.kind === 'choice' ? rowOptions(u, it.id, track, courses, it) : null;
+  if (!opts) return u.tracks?.length > 1 ? null : l;
+  const ok = new Set(opts.map((o) => o.codes.join(' + ')));
+  const groups = l.groups.map((g) => ({ ...g, courses: g.courses.filter((c) => ok.has(c.code)) })).filter((g) => g.courses.length);
+  return groups.length ? { ...l, groups } : null;
+}
+const flat = (l) => (l ? l.groups.flatMap((g) => g.courses) : null);
+const picksSaved = () => normPicks(state.settings.intro?.picks)[major()] || {};
+function layPicks(plan, completed) {
+  const got = plannedPicks(plan, picksSaved(), (it) => flat(rowList(it, plan)), completed), by = new Map();
+  for (const it of rowsOf(plan)) if (got.has(it.id)) { it.pick = got.get(it.id); by.set(it.unitId, [...(by.get(it.unitId) || []), it.pick]); }
+  return by;
+}
+// choose (code) or let go of (null) a row's class -> undo
+function setRowPick(id, code) {
+  const was = state.settings.intro, rows = rowsOf(), it = rows.find((x) => x.id === id), term = codeOfLabel(semOfItem(id)?.term || '');
+  // (the rows as they are numbered now; a pick of a box taken meanwhile stays, in case it is untaken)
+  const mine = Object.fromEntries(Object.entries(picksSaved()).filter(([k]) => !rows.some((x) => x.unitId === pickUnit(k))));
+  for (const x of rows) if (x.pick && x.id !== id) mine[x.id] = x.pick.code;
+  if (code) mine[id] = code;
+  const intro = normIntro(was);
+  state.settings.intro = normIntro({ ...intro, picks: { ...(intro.picks || {}), [major()]: mine } });
+  // a class removed from that term's schedule before is wanted again
+  const c = code && flat(rowList(it))?.find((x) => x.code === code), t = term && state.settings.sched.terms[term];
+  if (c && t?.drop) t.drop = t.drop.filter((k) => !(c.codes || [c.code, ...(c.and || [])]).includes(k));
+  save(); refresh();
+  return () => { state.settings.intro = was; save(); refresh(); showRow(id); };
+}
+// the open class details, drawn again with the row as it is now
+function showRow(id) { if ($('clsDlg').open && lastCls) openClass(lastCls.item ? { ...lastCls, item: rowsOf().find((x) => x.id === id) || lastCls.item } : lastCls); }
+const rowCodes = (it) => it.pick?.codes || it.codes || (it.code ? [it.code] : oneClass(it)?.codes) || [];
+// what the student has by the time a row's semester starts: taken, and planned before it
+function haveBefore(id) {
+  const have = doneSet();
+  for (const s of lastPlan?.semesters || []) { if (s.items.some((x) => x.id === id)) break; for (const x of s.items) for (const c of rowCodes(x)) have.add(c); }
+  return have;
+}
+let geNode = null, geRow = null; // the requirement, and the plan row its list was opened for (null: any of its rows)
+const geRows = () => rowsOf().filter((it) => it.unitId === geNode?.id && (!geRow || it.id === geRow));
+const planning = () => !!geNode && !exploring() && !nodeDone(geNode, doneSet()) && geRows().length > 0;
+function geLists() {
+  if (!planning()) return listOf(geNode);
+  const rows = geRows().map((it) => new Set(flat(rowList(it))?.map((c) => c.code)));
+  const s = doneSet(), l = listOf(geNode) || groupList(geNode, model.program.courses);
+  // (a class already taken stays in sight: that is how it is untaken)
+  return { ...l, groups: l.groups.map((g) => ({ ...g, courses: g.courses.filter((c) => rows.some((r) => r.has(c.code)) || (c.codes && optionDone({ codes: c.codes, alts: [] }, s))) })).filter((g) => g.courses.length) };
+}
+function openGenEd(n, row = null) {
+  geNode = n; geRow = row?.id || null;
+  const list = geLists();
   if (!list) return;
-  geNode = n;
   $('geName').textContent = n.label;
   const cr = n.kind === 'choice' ? (n.pick?.credits ?? n.credits) : n.credits;
   $('geSub').textContent = [list.groups.filter((g) => g.name).map((g) => g.name).join(' · '), cr ? `${cr} cr` : ''].filter(Boolean).join(' · ');
@@ -1026,20 +1090,37 @@ function openGenEd(n) {
   $('geList').scrollTop = 0;
 }
 function drawGenEd() {
-  const n = geNode, list = listOf(n), s = doneSet();
-  const done = nodeDone(n, s);
+  const n = geNode, list = geLists(), s = doneSet();
+  const done = nodeDone(n, s), rows = planning() ? geRows() : [], planned = new Set(rows.map((it) => it.pick?.code).filter(Boolean));
   const picked = n.kind === 'choice' ? null : pickedOf(s, n.id);
   const groups = filterList(list, $('geQ').value);
   const many = list.groups.length > 1;
   const row = (c) => {
-    const on = c.codes ? optionDone({ codes: c.codes, alts: [] }, s) : c.code === picked;
+    const on = planned.has(c.code) || (c.codes ? optionDone({ codes: c.codes, alts: [] }, s) : c.code === picked);
     const code = c.codes ? shortCode(c.codes) : c.and ? shortCode([c.code, ...c.and]) : c.code;
     return `<li><button type="button" data-code="${esc(c.code)}"${on ? ' class="on" aria-pressed="true"' : ''}><b>${esc(code)}</b><span>${esc(c.title)}</span><em>${c.credits ?? ''}</em></button></li>`;
   };
   $('geList').innerHTML = groups.length
     ? groups.map((g) => (many ? `<li class="ge-h">${esc(g.name)}</li>` : '') + g.courses.map(row).join('')).join('')
     : '<li class="none">No match</li>';
-  $('geUntake').style.visibility = done ? '' : 'hidden';
+  const drop = rows.length === 1 && !!rows[0].pick;
+  $('geUntake').textContent = drop ? 'Remove' : 'Untake';
+  $('geUntake').style.visibility = done || drop ? '' : 'hidden';
+}
+// a tap on a class of a list opened for rows still ahead: it is planned there, or let go of
+function planClass(c) {
+  const rows = geRows(), codes = c.codes || [c.code, ...(c.and || [])], name = shortCode(codes), n = geNode;
+  const had = rows.find((it) => it.pick?.code === c.code);
+  if (had) { const undo = setRowPick(had.id, null); drawGenEd(); showRow(had.id); toast(`${name} removed`, undo); return; }
+  const fits = rows.filter((it) => flat(rowList(it))?.some((x) => x.code === c.code)), row = fits.find((it) => !it.pick) || fits[0];
+  if (!row) return;
+  const o = n.options?.find((x) => x.codes.join(' + ') === c.code) || { prereqs: model.program.courses[c.code]?.prereqs };
+  const chk = tapCheck(model, o, haveBefore(row.id));
+  if (!chk.ok) { $('geDlg').close(); toast(`${name} needs ${chk.missing.join(', ')}`); return; }
+  const term = semOfItem(row.id).term, undo = setRowPick(row.id, c.code);
+  if (geRows().every((it) => it.pick)) $('geDlg').close(); else drawGenEd();
+  showRow(row.id);
+  toast(`${name} planned for ${term}`, undo);
 }
 function wireGenEd() {
   const dlg = $('geDlg');
@@ -1048,8 +1129,9 @@ function wireGenEd() {
     const b = e.target.closest('button[data-code]');
     if (!b || !geNode) return;
     const n = geNode, s = tapSet();
-    const c = listOf(n).groups.flatMap((g) => g.courses).find((x) => x.code === b.dataset.code);
+    const c = flat(geLists()).find((x) => x.code === b.dataset.code);
     if (!c) return;
+    if (planning() && !(c.codes && optionDone({ codes: c.codes, alts: [] }, s))) { planClass(c); return; }
     const el = $('boxes').querySelector(`.box[data-id="${CSS.escape(n.id)}"]`);
     if (n.kind === 'choice') {
       if (optionDone({ codes: c.codes, alts: [] }, s)) {
@@ -1073,6 +1155,8 @@ function wireGenEd() {
     if (nodeDone(n, doneSet())) dlg.close(); else drawGenEd();
   });
   $('geUntake').addEventListener('click', () => {
+    const had = planning() && geRows().find((it) => it.pick);
+    if (had) { const name = shortCode(had.pick.codes), undo = setRowPick(had.id, null); dlg.close(); showRow(had.id); toast(`${name} removed`, undo); return; }
     const n = geNode, el = $('boxes').querySelector(`.box[data-id="${CSS.escape(n.id)}"]`) || $('boxes').querySelector(`.gframe[data-gf="${CSS.escape('g:' + n.id)}"]`);
     if (n && el && nodeDone(n, doneSet())) toggle(n, el);
     dlg.close();
@@ -1125,7 +1209,7 @@ function openMove(id) {
   moveList = it ? moveOptions(model, doneSet(), planOpts(), id, lastPlan) || [] : [];
   if (!moveList.length) return;
   movingId = id;
-  $('moveName').textContent = it.kind === 'course' ? it.label : reqLabel(it.label, unitOf(it.unitId), it);
+  $('moveName').textContent = it.pick ? shortCode(it.pick.codes) : it.kind === 'course' ? it.label : reqLabel(it.label, unitOf(it.unitId), it);
   $('moveList').innerHTML = moveList.map((o, i) => `<li><button type="button" data-i="${i}"${o.here ? ' class="on" aria-pressed="true"' : ''}${o.ok ? '' : ' disabled'}><b>${esc(o.term)}</b><span>${esc(o.here ? '' : !o.ok ? o.why.charAt(0).toUpperCase() + o.why.slice(1) : o.graduation !== lastPlan.graduation ? `Graduate ${o.graduation}` : '')}</span></button></li>`).join('');
   $('moveReset').hidden = !movedKeys(id).length;
   openDlg($('moveDlg'));
@@ -1283,7 +1367,7 @@ function renderLegend(plan, anyIP) {
 
 // a plan row's name, per Labels (Title: "Calc 3", Code: "MATH 2210", Both)
 function itemName(it) {
-  const one = oneClass(it);
+  const one = it.pick || oneClass(it);
   if (one?.codes?.length) it = { ...it, kind: 'option', codes: one.codes, title: one.title };
   if (it.kind !== 'course' && it.kind !== 'option') return esc(it.upper ? 'Upper-div elective' : reqLabel(it.label, unitOf(it.unitId) || it.unit, it));
   const codes = it.codes?.length ? it.codes : [it.code].filter(Boolean), view = labelsNow();
@@ -1330,7 +1414,7 @@ function renderPlan(plan) {
   const rowsAt = (i) => stones.filter((m) => m.at === i).map((m) => `<div class="apply" data-gate="${esc(m.gate)}"><span>${STONE[m.gate] || esc(m.gate)}</span>${m.gate === 'admission' ? advA(progParts[0]?.id) + aplA(progParts[0]?.id) : ''}</div>`).join('');
   $('sems').innerHTML = plan.semesters.map((s, i) => rowsAt(i) + `
     <div class="sem${semCls(i)}"><h3><button type="button" class="sem-go" data-term="${esc(s.term)}" title="Open in Schedule">${s.term}</button>${heavyOf(s, plan) ? `<button type="button" class="sem-heavy" data-heavy="${esc(s.term)}" title="${heavyOf(s, plan).length} hard classes">Heavy</button>` : ''}<span>${s.credits}</span>${sandbox() ? '' : `<button type="button" class="sem-lock${s.locked ? ' on' : ''}" data-lock="${esc(s.term)}" aria-pressed="${!!s.locked}" aria-label="Lock ${esc(s.term)}" title="${s.locked ? 'Unlock' : 'Lock'}">${PADLOCK(s.locked)}</button>`}</h3><ul>${s.items.filter((it) => !milestone(it)).map((it) =>
-      `<li class="${it.kind === 'course' ? '' : 'ph'}${it.moved ? ' moved' : ''}" data-unit="${esc(it.unitId)}" data-sem="${i}" data-item="${esc(it.id)}" title="${esc([it.label, it.title, it.offered].filter(Boolean).join(' · '))}"><span>${itemName(it)}</span><span>${it.credits}</span></li>`).join('')}</ul></div>`).join('')
+      `<li class="${it.kind === 'course' || it.pick ? '' : 'ph'}${it.moved ? ' moved' : ''}" data-unit="${esc(it.unitId)}" data-sem="${i}" data-item="${esc(it.id)}" title="${esc([it.label, it.title, it.offered].filter(Boolean).join(' · '))}"><span>${itemName(it)}</span><span>${it.credits}</span></li>`).join('')}</ul></div>`).join('')
     + [...plan.unmet.map((u) => `${reqLabel(u.label, unitOf(String(u.id).replace(/#.*$/, '')))} can’t ${u.lock ? 'stay' : 'go'} in ${u.term}: ${u.why}`), ...plan.warnings].map((w) => `<div class="warn">${esc(w)}</div>`).join('');
 }
 // the plan's milestone rows [{ at, gate }] (Apply, Advanced Standing): the plan screen draws them, Home
@@ -1546,6 +1630,7 @@ function loadCourses() {
     for (const a of gened?.areas || []) for (const c of a.courses || []) map[c.code] ??= { title: c.title, credits: c.credits ?? null };
     for (const [code, c] of Object.entries(model?.program.courses || {})) map[code] ??= { title: c.title || '', credits: c.credits ?? null };
     courseCat.map = map;
+    courseCat.all = all;
     courseCat.list = Object.entries(map).sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true }));
     if (!all) courseCat.ready = null; // try again next time
   });
@@ -2045,7 +2130,7 @@ function toast(text, undo) {
 // ---------- class sheet: hold a box or tap a plan row -> what it is, why it's here, how to check it ----------
 // Uses whatever the data has: title, credits, prereq text, grade minimum (minGrade), the requirement it
 // fills (planner requirementFor, or the requirement's src / name), the catalog page.
-let clsNode = null;
+let clsNode = null, clsRow = null; // the box, and the plan row whose list "Choose a class" opens
 // the one-line summary (data/class-info.json, written from the catalog's descriptions), loaded with the first panel
 let infoData = null, infoLoad = null;
 function drawSummary(code) {
@@ -2151,11 +2236,19 @@ function openClass({ node, item, peek = false }) {
   if (countsFor && countsFor.trim() && countsFor !== short) more.push(['Counts for', esc(countsFor) + (part && progParts.length > 1 ? ` <span class="cw">${esc(shortName(part.program.name, 30))}</span>` : '')]);
   // a "choose one" or Gen Ed box: its class list, and the classes students rate easiest
   const listNode = kind !== 'course' && kind !== 'option' && clsNode && listOf(clsNode) ? clsNode : null;
-  const all = listNode ? listOf(listNode).groups.flatMap((x) => x.courses) : [];
-  $('clsPick').hidden = !listNode;
-  if (listNode) $('clsPick').textContent = `${isDone ? 'Change the class' : 'Choose a class'} (${new Set(all.map((x) => x.code)).size})`;
+  // the plan row this is about: the one tapped, or the box's only one (a row with a class chosen says which)
+  const same = !code && !isDone && !sandbox() && u ? rowsOf().filter((x) => x.unitId === u.id) : [];
+  const row = same.find((x) => x.id === item?.id) || (same.length === 1 ? same[0] : null), mineList = row && rowList(row);
+  clsRow = mineList ? row : null;
+  const all = mineList ? flat(mineList) : listNode ? flat(listOf(listNode)) : [];
+  $('clsPick').hidden = !listNode && !mineList;
+  if (listNode || mineList) $('clsPick').textContent = `${isDone || row?.pick ? 'Change the class' : 'Choose a class'} (${new Set(all.map((x) => x.code)).size})`;
+  if (row?.pick) rows.push(['Class', `<span class="chips">${row.pick.codes.map((k) => chip(k, stOf(k))).join('')}</span> <span class="cw">${esc(shortTitle(shortData?.titles, row.pick.title) || '')}</span>`]);
   const open = item?.open && u?.kind === 'choice' ? new Set(u.options.filter((o) => item.open.includes(o.id)).flatMap((o) => o.codes)) : null;
-  const easy = listNode && !isDone ? easiest(open ? all.filter((x) => open.has(x.code)) : all, diffData) : [];
+  // (only classes the student can take by then; every class's prerequisites are in data/courses.json)
+  const soon = listNode && !isDone && !row?.pick ? (same.length ? haveBefore((row || same[0]).id) : doneSet()) : null;
+  if (soon && !courseCat.all) loadCourses().then(() => { if (courseCat.all && $('clsDlg').open && clsNode === listNode && (peeking ? peekNode === clsNode : lastCls?.item === item)) openClass({ node, item, peek }); });
+  const easy = soon && courseCat.all ? easiest((open ? all.filter((x) => open.has(x.code)) : all).filter((x) => (x.codes || [x.code]).every((k) => readyFor(k, courseCat.all, soon))), diffData) : [];
   if (easy.length) rows.push(['Rated easiest', `<ul class="ez">${easy.map((x) => `<li><i>${x.d.toFixed(1)}</i><span><b>${esc(x.code)}</b> ${esc(shortTitle(shortData?.titles, x.title) || '')}</span></li>`).join('')}</ul>`]);
   if (!listNode && !item?.openFor && kind !== 'course' && kind !== 'option' && g?.options?.length) rows.push(['Options', `<span class="chips">${g.options.slice(0, 12).map((o) => (o.code ? chip(o.code, stOf(o.code)) : `<span class="ck">${esc(o.label)}</span>`)).join('')}${g.options.length > 12 ? `<span class="cw">+${g.options.length - 12} more</span>` : ''}</span>`]);
   // 6. this term's sections and professors (filled in once the class list has loaded)
@@ -2288,7 +2381,7 @@ function boxOf(code) {
 const needCodes = (t) => (!t ? [] : typeof t === 'string' ? [t] : t.of || (t.and || t.or || []).flatMap(needCodes));
 // the plan's term for a unit (or class code), '' when not planned
 function plannedTerm(id, code) {
-  for (const s of lastPlan?.semesters || []) if (s.items.some((it) => it.unitId === id || (code && (it.code === code || it.codes?.includes(code))))) return s.term;
+  for (const s of lastPlan?.semesters || []) if (s.items.some((it) => it.unitId === id || (code && (it.code === code || it.codes?.includes(code) || it.pick?.codes.includes(code))))) return s.term;
   return '';
 }
 // the class sheet's Sections row: the next term's sections + professors with their ratings (compact)
@@ -2334,7 +2427,7 @@ function openMatric({ peek = false } = {}) {
   const f = matricFacts(part?.program || model.program);
   const done = doneSet(), grades = viewGrades(); // Hypothetical: an in-progress class is plain done
   const planned = new Map();
-  (lastPlan?.semesters || []).forEach((s) => s.items.forEach((it) => [it.code, ...(it.codes || [])].filter(Boolean).forEach((c) => { if (!planned.has(c)) planned.set(c, shortTerm(s.term)); })));
+  (lastPlan?.semesters || []).forEach((s) => s.items.forEach((it) => [it.code, ...(it.codes || []), ...(it.pick?.codes || [])].filter(Boolean).forEach((c) => { if (!planned.has(c)) planned.set(c, shortTerm(s.term)); })));
   const mark = (code) => {
     const st = codeStatus(code, { done, grades, planned });
     const tag = st === 'done' ? ' ✓' : st === 'ip' ? ' · Now' : st ? ` · ${st}` : '';
@@ -2546,7 +2639,12 @@ function wireClassSheet() {
     const n = clsNode, el = n && $('boxes').querySelector(`.box[data-id="${CSS.escape(n.id)}"]`);
     if (!n || !el) return;
     const want = $('clsTaken').checked;
-    if (nodeDone(n, doneSet()) !== want) toggle(n, el);
+    const s = tapSet(), pick = want && !nodeDone(n, s) && n.id === clsRow?.unitId ? clsRow.pick : null;
+    // the class chosen for it is the one taken
+    if (pick && (n.kind !== 'choice' || tapCheck(model, n.options.find((o) => o.codes.join(' + ') === pick.code) || n, s).ok)) {
+      setDone(n.kind === 'choice' ? new Set([...s, ...pick.codes]) : withPick(s, n.id, pick.code));
+      refresh();
+    } else if (nodeDone(n, s) !== want) toggle(n, el);
     $('clsTaken').checked = nodeDone(n, doneSet());
     if ($('clsTaken').checked !== want) { dlg.close(); return; } // blocked: the box shows what it needs
     drawClsGrades();
@@ -2571,7 +2669,7 @@ function wireClassSheet() {
   dlg.addEventListener('click', (e) => {
     if (e.target === dlg) { dlg.close(); return; }
     // a class chip (Needs, Unlocks, Options): open that class
-    if (e.target.closest('#clsPick') && clsNode) { openGenEd(clsNode); return; }
+    if (e.target.closest('#clsPick') && (clsRow || clsNode)) { openGenEd(clsRow ? unitOfRow(clsRow) : clsNode, clsRow); return; }
     const b = e.target.closest('button[data-open]');
     if (!b) return;
     const n = boxOf(b.dataset.open);
@@ -2622,7 +2720,7 @@ function openTracks(id) {
 // The classes come from the plan's semester for that term; the student can add or remove classes and
 // pin a section (tap a class). Preferences live in Settings. Section data + ratings load on first use.
 const prefs = () => ({ ...DEFAULT_PREFS, ...(state.settings.sched?.prefs || {}) });
-const sched = { terms: [], term: null, groups: new Map(), rmp: {}, list: [], idx: 0, courses: [], ready: null };
+const sched = { terms: [], term: null, groups: new Map(), rmp: {}, list: [], idx: 0, courses: [], open: [], ready: null };
 const DAY_NAME = { M: 'Mon', T: 'Tue', W: 'Wed', R: 'Thu', F: 'Fri', S: 'Sat', U: 'Sun' };
 function loadSchedIndex() {
   sched.ready ??= Promise.all([getJSON(`${DATA}/sections/index.json`), getJSON(`${DATA}/rmp.json`), getJSON(`${DATA}/uvu-dates.json`)]).then(([idx, rmp, dates]) => {
@@ -2650,18 +2748,29 @@ function termState(code) {
   return t;
 }
 // the plan's courses for that term (a course with alternatives: the one offered), minus removed, plus added
+// -> { list: [codes], row: Map(code -> the plan row it was chosen for), open: [plan rows with no class yet] }: a row
+// that isn't one fixed class ("Humanities", an elective) used to be left out without a word
 function termCourses(code, groups) {
   const t = termState(code);
   const sem = lastPlan?.semesters.find((s) => s.term === termInfo(code).label);
-  const out = [];
+  const list = [], row = new Map(), open = [];
   for (const it of sem?.items || []) {
-    if (it.kind !== 'course' || !it.code) continue;
-    const codes = model?.units.find((u) => u.id === it.unitId)?.codes || [it.code];
-    const c = codes.find((x) => groups.has(x)) || it.code;
-    if (!t.drop.includes(c) && !out.includes(c)) out.push(c);
+    if (milestone(it)) continue;
+    const codes = it.kind === 'course' && it.code ? [(model?.units.find((u) => u.id === it.unitId)?.codes || [it.code]).find((x) => groups.has(x)) || it.code]
+      : it.pick?.alts.length ? [[it.pick.code, ...it.pick.alts].find((x) => groups.has(x)) || it.pick.code] : rowCodes(it);
+    if (!codes.length) open.push(it);
+    for (const c of codes) if (!t.drop.includes(c) && !list.includes(c)) { list.push(c); if (it.pick) row.set(c, it); }
   }
-  for (const c of t.add) if (!out.includes(c)) out.push(c);
-  return out;
+  // a class added by hand ("+ Add class") fills a row it fits: one with a list that has it, else a free elective
+  for (const c of t.add) {
+    if (list.includes(c)) continue;
+    list.push(c);
+    const fits = (it) => { const l = flat(rowList(it)); return l ? l.some((x) => x.code === c || x.codes?.includes(c) || x.alts?.includes(c)) : null; };
+    let i = open.findIndex((it) => fits(it));
+    if (i < 0) i = open.findIndex((it) => fits(it) === null && it.kind === 'placeholder' && (!it.upper || +/\d/.exec(c)[0] >= 3));
+    if (i >= 0) open.splice(i, 1);
+  }
+  return { list, row, open };
 }
 const renderSchedIfOpen = () => { if ($('main').dataset.tab === 'sched') renderSched(); };
 let schedGen = 0;
@@ -2687,7 +2796,9 @@ async function renderSched() {
   $('schedPanel').classList.toggle('mine', isMine);
   if (isMine) { mine.render(code, groups); return; }
   const t = termState(code);
-  sched.courses = termCourses(code, groups).map((c) => ({ code: c, sections: groups.get(c) || [] }));
+  const tc = termCourses(code, groups);
+  sched.courses = tc.list.map((c) => ({ code: c, sections: groups.get(c) || [], row: tc.row.get(c) || null }));
+  sched.open = tc.open;
   sched.list = buildSchedules(sched.courses, prefs(), sched.rmp, { pins: t.pin }).list;
   const i = sched.list.findIndex((s) => s.crns.join(' ') === t.crns.join(' '));
   sched.idx = i >= 0 ? i : 0;
@@ -2757,7 +2868,7 @@ async function saveCalendar() {
   const skipped = [...new Set(c.untimed.map(codeLabel))];
   // a class with no section chosen (or none that fits) isn't in the file either
   const picks = sched.list[sched.idx]?.picks || [], none = sched.courses.filter((x, i) => !picks[i]).map((x) => x.code);
-  const said = `${classesWord(new Set(c.events.map((e) => e.sec)).size)} saved${none.length ? ` · no section: ${none.join(', ')}` : ''}${skipped.length ? ` · no set times: ${skipped.join(', ')}` : ''}`;
+  const said = `${classesWord(new Set(c.events.map((e) => e.sec)).size)} saved${none.length ? ` · no section: ${none.join(', ')}` : ''}${!$('schedPanel').classList.contains('mine') && sched.open.length ? ` · ${sched.open.length} not chosen` : ''}${skipped.length ? ` · no set times: ${skipped.join(', ')}` : ''}`;
   // opened from the Home Screen an iPhone has no downloads: the share sheet instead
   if (navigator.standalone && navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); toast(said); } catch (e) { if (e?.name !== 'AbortError') toast('Couldn’t share it'); }
@@ -2884,9 +2995,9 @@ function drawTermList(code, past) {
   } else {
     const sem = lastPlan?.semesters.find((s) => s.term === label);
     rows = (sem?.items || []).filter((it) => !milestone(it)).map((it, i) => {
-      const course = it.kind === 'course' && it.code;
-      const name = course ? nameLine(it.code, schedName(it.code, it.title)) : `<span class="sc-name"><b>${esc(reqLabel(it.label, unitOf(it.unitId) || it.unit, it))}</b></span>`;
-      return `<li><div class="sc-row lt"${course ? ` data-code="${esc(it.code)}"` : ''}><span class="sw s${i % 10}"></span><span class="sc-main">${name}`
+      const codes = rowCodes(it), course = codes.length === 1 && codes[0];
+      const name = codes.length ? nameLine(shortCode(codes), codes.map((c) => schedName(c, codes.length === 1 ? it.pick?.title || it.title : '')).filter(Boolean).join(' + ')) : `<span class="sc-name"><b>${esc(reqLabel(it.label, unitOf(it.unitId) || it.unit, it))}</b></span>`;
+      return `<li><div class="sc-row lt"${course ? ` data-code="${esc(course)}"` : ''}><span class="sw s${i % 10}"></span><span class="sc-main">${name}`
         + infoLine('Planned', crLine(it.credits)) + infoLine(esc(it.offered || '')) + '</span></div></li>';
     });
   }
@@ -2899,11 +3010,21 @@ function whyUnplaced(c) {
   if (!prefs().wait && courseOptions(c.sections).every((o) => o.secs.some((x) => x.seats <= 0))) return 'Full';
   return 'Doesn’t fit';
 }
+// the plan's rows with no class chosen yet, by the names the plan uses; a tap opens the row's class list ("Free
+// elective" has none: Add a class). They have no block in the week above, so the line at the top says how many.
+const openRows = () => sched.open.map((it) => `<li><button type="button" class="sc-row" data-row="${esc(it.id)}"><span class="sw"></span><span class="sc-main"><span class="sc-name"><b>${itemName(it)}</b></span>`
+  + `<span class="sc-ln pick-sec">Choose a class</span>${infoLine('Planned', crLine(it.credits))}</span></button></li>`).join('');
+function openLine() {
+  if (!sched.open.length) return '';
+  const sum = (l) => +l.reduce((a, x) => a + (Number(x) || 0), 0).toFixed(1), n = sched.courses.length;
+  const have = sum(sched.courses.map((c) => schedCredits(c.code, c.sections[0])));
+  return `<li class="src sc-open">${n} of ${classesWord(n + sched.open.length)} chosen · ${have} of ${sum([have, ...sched.open.map((it) => it.credits)])} cr</li>`;
+}
 function drawList(s) {
   const t = termState(sched.term);
   // one block per class: the title first, then each fact on its own readable line, a line between classes
   // (Tim, 2026-10-23: "just put the class title and any relevant info below it and seperate the classes with lines")
-  $('scList').innerHTML = regLine(sched.term) + sched.courses.map((c, i) => {
+  $('scList').innerHTML = regLine(sched.term) + openLine() + sched.courses.map((c, i) => {
     const o = s?.picks[i];
     const sw = `<span class="sw s${i % 10}"></span>`;
     const name = nameLine(c.code, schedName(c.code, c.sections[0]?.title));
@@ -2915,7 +3036,7 @@ function drawList(s) {
       + infoLine(esc(roomOf(sec)))
       + `<span class="sc-ln"><span class="crn${t.pin[c.code] ? ' pin' : ''}">CRN ${o.secs.map((x) => x.crn).join('+')}</span> · <span class="seat${sec.seats > 0 ? '' : ' full'}">${seatText(sec)}</span>${crLine(schedCredits(c.code, sec)) ? ` · ${crLine(schedCredits(c.code, sec))}` : ''}</span>`
       + '</span></button></li>';
-  }).join('') + '<li class="sc-adds"><button type="button" class="sc-add" id="scAdd">+ Add class</button><button type="button" class="sc-add" data-mine>Add my schedule</button></li>' + schedSrc(sched.term);
+  }).join('') + openRows() + '<li class="sc-adds"><button type="button" class="sc-add" id="scAdd">+ Add class</button><button type="button" class="sc-add" data-mine>Add my schedule</button></li>' + schedSrc(sched.term);
 }
 function openCourse(i) {
   const c = sched.courses[i], t = termState(sched.term), s = sched.list[sched.idx];
@@ -2946,7 +3067,7 @@ function wireSched() {
     nameLine, schedName, schedCredits, crLine, whenFull, roomOf,
     render: () => renderSched(),
     lastTerm: () => state.settings.lastTerm || null,
-    planHas: (code) => !!lastPlan?.semesters.find((s) => s.term === termInfo(code).label)?.items.some((it) => it.kind === 'course'),
+    planHas: (code) => !!lastPlan?.semesters.find((s) => s.term === termInfo(code).label)?.items.some((it) => !milestone(it)),
     // the imported audit's in-progress classes: course rows marked IP, and Gen Ed boxes filled with a class
     ipCodes: () => {
       const g = state.grades[major()] || {}, out = [];
@@ -3006,6 +3127,8 @@ function wireSched() {
     if (e.target.closest('#scAdd')) { openAdd(); return; }
     if (e.target.closest('[data-mine]')) { mine.open(); return; }
     if ($('schedPanel').classList.contains('mine')) { mine.click(e); return; }
+    const r = e.target.closest('button[data-row]'), it = r && sched.open.find((x) => x.id === r.dataset.row);
+    if (it) { if (rowList(it)) openGenEd(unitOfRow(it), it); else if (it.kind === 'placeholder') openAdd(); else openClass({ item: it }); return; }
     const b = e.target.closest('button[data-i]');
     if (b) openCourse(+b.dataset.i);
   });
@@ -3021,8 +3144,10 @@ function wireSched() {
   });
   $('secRemove').addEventListener('click', () => {
     const c = sched.courses[+$('secDlg').dataset.i], t = termState(sched.term);
-    if (t.add.includes(c.code)) t.add = t.add.filter((x) => x !== c.code); else t.drop.push(c.code);
     delete t.pin[c.code];
+    if (t.add.includes(c.code)) t.add = t.add.filter((x) => x !== c.code);
+    else if (c.row) { $('secDlg').close(); toast(`${c.code} removed`, setRowPick(c.row.id, null)); return; } // its row is open again
+    else t.drop.push(c.code);
     save();
     $('secDlg').close();
     renderSched();
