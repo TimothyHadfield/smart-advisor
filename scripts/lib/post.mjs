@@ -351,7 +351,10 @@ export function splitPlanPairs(gradPlan, courses) {
 // Programs a student must be formally accepted into (cohorts: nursing, dental hygiene, respiratory
 // therapy, PA, auditions ...). The planner may use it later; the note is the catalog's own sentence.
 const ADM = /formally (?:accepted|admitted)|formal (?:acceptance|admission)|accepted into the (?:[A-Z][\w/-]* )+program|acceptance into the [A-Z]|competitive,? (?:point-based |merit-based )?(?:application|admission)|merit-based,? competitive admission|admission is competitive|matriculation into a cohort|must be accepted into (?:the )?program|admission to the [A-Z][\w-]* program/i;
-// Also `admissionInfo` = { note?, text?, before[], beforeFrom?, beforeLabels?, beforeAll?, gated[], minGrade? }:
+// UVU's four ways of asking for every Gen Ed before admission. (A graduation line, "Completion of general education and
+// specified departmental requirements", says no "all".)
+export const GENED_FIRST = /\bcompletion of all general education (?:requirements|courses)\b|\bgeneral education coursework completed?\b|\bpass all general education and pre-?requisite courses\b|\bcomplete all pre-professional and general education courses\b/i;
+// Also `admissionInfo` = { note?, text?, before[], beforeFrom?, beforeLabels?, beforeAll?, beforeGened?, gated[], minGrade? }:
 // - gated: program courses the catalog says need program admission (course prerequisites, requirement
 //   notes such as "Must be accepted into Program to take these Courses")
 // - before: courses to finish before applying: the codes the page's Matriculation/Admission Requirements
@@ -387,6 +390,9 @@ export function admissionInfo(html, items, courses, gradPlan = [], matric = null
   // "must complete all Pre-Professional and General Education courses ... before they are formally admitted" (the two
   // teacher programs): with the listed codes, all that the sample plan puts before the first gated class
   if (/\bcomplete all Pre-Professional and General Education courses\b/i.test(t)) info.beforeAll = true;
+  // every Gen Ed row is done before applying, wherever the sample plan puts it ("Completion of all General Education
+  // requirements and 70% of content area courses"; the 70% is not modelled: UVU doesn't say of which list)
+  if (GENED_FIRST.test(`${t} ${matric?.text || ''}`)) info.beforeGened = true;
   if (matric?.minGrade) info.minGrade = matric.minGrade;
   out.admissionInfo = info;
   return out;

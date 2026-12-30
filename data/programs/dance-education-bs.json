@@ -1673,16 +1673,12 @@
   "ENGH 1005 -> ENGL 1005"
  ],
  "admissionInfo": {
+  "text": "Dance Department Matriculation Requirements DANC 1430R Modern/Contemporary Dance Technique and Theory I/Semester I , DANC 1440R Modern/Contemporary Dance Technique and Theory I/Semester II , DANC 2110 Orientation to Dance , and DANC 2330 Improvisation with B- or higher. Pass audition, interview, and portfolio review with faculty members. Education Department Matriculation Requirements ENGL and MATH QL courses must have a grade C or higher. GPA of 2.7 or higher with no grade lower than a C in content area courses. Completion of all General Education requirements and 70% of content area courses. Pass LiveScan Criminal Background Check.",
   "before": [
-   "ENGL 1010",
-   "DANC 2110",
    "DANC 1430R",
-   "DANC 1610R",
-   "EDSC 1010",
-   "ENGL 2010",
-   "DANC 2330",
-   "DANC 2430R",
-   "DANC 2340"
+   "DANC 1440R",
+   "DANC 2110",
+   "DANC 2330"
   ],
   "gated": [
    "DANC 2670",
@@ -1695,17 +1691,8 @@
    "EDSC 4850",
    "EDSC 4990"
   ],
-  "beforeLabels": [
-   "Quantitative Literacy",
-   "American Institutions",
-   "Physical Science",
-   "DANC 1440R",
-   "Depth Elective A, B, or C",
-   "Humanities Distribution",
-   "Social/Behavioral Science",
-   "Biology",
-   "Breadth Elective"
-  ],
-  "beforeFrom": "graduation plan"
+  "beforeFrom": "matriculation section",
+  "beforeGened": true,
+  "minGrade": "C"
  }
 }

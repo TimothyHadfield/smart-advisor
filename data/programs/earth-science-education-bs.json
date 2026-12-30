@@ -1351,7 +1351,7 @@
   }
  },
  "admissionInfo": {
-  "text": "Complete the following courses: GEO 1010 Introduction to Geology , GEO 1015 Introduction to Geology Laboratory , MATH 1050 College Algebra (or MATH 1055 College Algebra with Preliminaries ), MATH 1060 Trigonometry , Life Sciences BB with a grade of \"C\" or higher in each. Complete a minimum of 30 semester hours of college credit. Apply to the department of Earth Science for admission. Completion of an exit interview with the Earth Science Department chair and a Qualtrics Exit Survey prior to graduation.",
+  "text": "Complete the following courses: GEO 1010 Introduction to Geology , GEO 1015 Introduction to Geology Laboratory , MATH 1050 College Algebra (or MATH 1055 College Algebra with Preliminaries ), MATH 1060 Trigonometry , Life Sciences BB with a grade of \"C\" or higher in each. Complete a minimum of 30 semester hours of college credit. Apply to the department of Earth Science for admission. Completion of an exit interview with the Earth Science Department chair and a Qualtrics Exit Survey prior to graduation. Secondary Education Requirements ENGL and MATH QL courses must have a grade C or higher. GPA of 2.7 or higher with no grade lower than a C in content area courses. Completion of all General Education requirements and 70% of content area courses. Pass LiveScan Criminal Background Check.",
   "before": [
    "GEO 1010",
    "GEO 1015",
@@ -1371,6 +1371,7 @@
    "EDSC 4990"
   ],
   "beforeFrom": "matriculation section",
+  "beforeGened": true,
   "minGrade": "C"
  }
 }

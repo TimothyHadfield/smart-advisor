@@ -961,13 +961,18 @@ function tighten(model, completed, opts, plan) {
     && p.unmet.every((u) => plan.unmet.some((v) => v.id === u.id && v.term === u.term));
   let best = none;
   // (tries: the Move sheet makes ten plans at once)
-  const boost = new Map(opts.boost || []);
-  for (let k = 0, p = plan; k < (opts.tries ?? TIGHTEN_TRIES); k++) {
-    const goalAt = Math.min(goal, p.semesters.length - 1);
-    for (const s of p.semesters.slice(goalAt)) for (const it of s.items) boost.set(it.id, (boost.get(it.id) || 0) + 1);
-    const used = { ...opts, boost: new Map(boost) };
-    p = makePinned(model, completed, used);
-    if (p.semesters.length && asGood(p) && less(cost(p), cost(best.plan))) best = { plan: p, used };
+  // (a program that wants every Gen Ed before admission: first with the Gen Eds left in their own places in line, or all
+  // of them would crowd the major's first classes out of the first year)
+  for (const keepGened of model.program.admissionInfo?.beforeGened ? [true, 'starts', false] : [false]) {
+    const boost = new Map(opts.boost || []);
+    for (let k = 0, p = plan; k < (opts.tries ?? TIGHTEN_TRIES); k++) {
+      const goalAt = Math.min(goal, p.semesters.length - 1);
+      for (const s of p.semesters.slice(goalAt)) for (const it of s.items) boost.set(it.id, (boost.get(it.id) || 0) + 1);
+      const used = { ...opts, boost: new Map(boost), ...(keepGened ? { keepGened } : {}) };
+      p = makePinned(model, completed, used);
+      if (p.semesters.length && asGood(p) && less(cost(p), cost(best.plan))) best = { plan: p, used };
+      if (best.plan.semesters.length <= goal) break;
+    }
     if (best.plan.semesters.length <= goal) break;
   }
   // (only a lighter last semester is no reason to change the order)
@@ -1494,10 +1499,11 @@ function planOnce(model, completed, opts) {
     const needs = (it) => {
       const want = new Set([...codesOf(it.prereqs), ...codesOf(it.precoreqs), ...(it.coreqs || [])]);
       return todo.filter((x) => x !== it && (gives(x).some((c) => want.has(c)) || x.id === it.after || (it.afterUnits || []).includes(x.unit.id)
-        || (!gate.open && isAdm(it) && gate.before(x)) || (isStd(it) && !standing.fromStart && standing.waits(x))));
+        || (!gate.open && isAdm(it) && gate.before(x) && !(opts.keepGened === true && gate.gened.has(x.unit.id))) || (isStd(it) && !standing.fromStart && standing.waits(x))));
     };
     const line = todo.filter((x) => up.has(x.id));
     for (let i = 0; i < line.length && i < 5000; i++) for (const x of needs(line[i])) if ((up.get(x.id) || 0) < up.get(line[i].id)) { up.set(x.id, up.get(line[i].id)); line.push(x); }
+    if (opts.keepGened === 'starts') { const top = Math.max(...up.values()); for (const x of todo) if (x.planSem === 0 && !gate.gened.has(x.unit.id) && height.get(x.id) >= 2) up.set(x.id, top); }
   }
   const upOf = (it) => up.get(it.id) || 0;
   const sortKey = (a, b) => first(a) - first(b) || (sp?.lead && soft ? hardId.has(b.id) - hardId.has(a.id) : 0)
@@ -1871,7 +1877,7 @@ function gateSetup(model, todo, completed, opts) {
     if (u.kind === 'course' && (u.gates?.[u.code] || []).includes('admission')) u.codes.forEach((c) => gatedCodes.add(c));
     if (u.kind === 'choice') for (const o of u.options) if (Object.values(o.gates || {}).flat().includes('admission')) o.codes.forEach((c) => gatedCodes.add(c));
   }
-  const out = { open: true, admitted: false, items: false, applyUnits: new Set(), before: () => false };
+  const out = { open: true, admitted: false, items: false, applyUnits: new Set(), gened: new Set(), before: () => false };
   if (!gatedCodes.size) return out;
   // cohort programs (admission: true): the program's own subject courses from the first gated sample-plan
   // semester on run as the catalog's semester blocks
@@ -1928,16 +1934,25 @@ function gateSetup(model, todo, completed, opts) {
   else set = units.filter((u) => u.kind === 'course' && lower(u));
   // "all Pre-Professional and General Education courses" (admissionInfo.beforeAll): the free electives can still wait
   if (info?.beforeAll && firstGate < 99) set = [...new Set([...set, ...units.filter((u) => u.planSem < firstGate && lower(u) && !/elective/i.test(u.area || ''))])];
+  // "Completion of all General Education requirements" (admissionInfo.beforeGened): every Gen Ed row of that program,
+  // wherever the sample plan puts it
+  const gened = new Set(info?.beforeGened ? units.filter((u) => /general\s+education/i.test(u.area || '') && (u.prog || null) === (units[0]?.prog || null)).map((u) => u.id) : []);
+  out.gened = gened;
+  if (gened.size) {
+    set = [...new Set([...set, ...units.filter((u) => gened.has(u.id))])];
+    // (one the map names by a class of its list, or puts after the first gated class, still has a place in line before it)
+    if (firstGate > 0 && firstGate < 99) for (const it of todo) if (gened.has(it.unit.id)) it.planSem = Math.min(it.planSem ?? 99, firstGate - 1, ...(it.planSem === 99 ? (it.options || []).map((o) => o.planSem ?? 99) : []));
+  }
   void gatedUnits;
   if (!out.listed && firstGate < 99) out.firstGate = firstGate;
   for (const u of set) if (!blocked.has(u.id) && !unitDone(u, completed)) out.applyUnits.add(u.id);
   // What UVU's own map puts at or after the first gated class doesn't come before the application: the later takes of
   // a class taken every semester (Ballet's DANC 2210R four times), and the later pieces of a list the map spreads out
   // (Web Design's "DWDD Elective" runs from semester 1 to semester 8).
-  out.before = (x) => out.applyUnits.has(x.unit.id) && !(x.repeat > 1 && x.unit.planSem + Number(/#r(\d+)$/.exec(x.id)?.[1] || 1) - 1 >= out.firstGate)
+  out.before = (x) => out.applyUnits.has(x.unit.id) && (gened.has(x.unit.id) || !(x.repeat > 1 && x.unit.planSem + Number(/#r(\d+)$/.exec(x.id)?.[1] || 1) - 1 >= out.firstGate)
     && !(x.kind === 'choice' && x.planSem < 99 && x.planSem >= out.firstGate)
     // (nor an upper-division class the plan named out of a list, as for a class with a row of its own)
-    && !(x.kind === 'option' && isUpper(x.code) && !(out.listed && listed.includes(x.code)));
+    && !(x.kind === 'option' && isUpper(x.code) && !(out.listed && listed.includes(x.code))));
   return out;
 }
 

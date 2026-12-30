@@ -1375,7 +1375,7 @@
   }
  },
  "admissionInfo": {
-  "text": "Students are admitted directly to the Baccalaureate degree program in Physics Education upon acceptance to the Secondary Education Program. Students must obtain the departmental Advisor's signature on an approved program plan prior to enrollment in their second semester of study.",
+  "text": "Students are admitted directly to the Baccalaureate degree program in Physics Education upon acceptance to the Secondary Education Program. Students must obtain the departmental Advisor's signature on an approved program plan prior to enrollment in their second semester of study. Secondary Education Requirements ENGL and MATH QL courses must have a grade C or higher. GPA of 2.7 or higher with no grade lower than a C in content area courses. Completion of all General Education requirements and 70% of content area courses. Pass LiveScan Criminal Background Check.",
   "before": [
    "EDSC 1010",
    "ENGL 1010",
@@ -1417,6 +1417,8 @@
    "Personal, Professional, and Civic Growth",
    "Social/Behavioral Science"
   ],
-  "beforeFrom": "graduation plan"
+  "beforeFrom": "graduation plan",
+  "beforeGened": true,
+  "minGrade": "C"
  }
 }

@@ -317,6 +317,7 @@
   }
  },
  "admissionInfo": {
+  "text": "1. ENGL and MATH QL courses must have a grade C or higher. 2. GPA of 2.7 or higher with no grade lower than a C in content area courses. 3. Completion of all General Education requirements and 70% of content area courses. 4. Pass LiveScan Criminal Background Check.",
   "before": [],
   "gated": [
    "EDSC 3000",
@@ -328,6 +329,8 @@
    "EDSC 4550G",
    "EDSC 4850",
    "EDSC 4990"
-  ]
+  ],
+  "beforeGened": true,
+  "minGrade": "C"
  }
 }

@@ -1064,20 +1064,17 @@
  "admissionNote": "Complete interview process and be formally accepted into program.",
  "admissionInfo": {
   "note": "Complete interview process and be formally accepted into program.",
+  "text": "1. ENGL 1010 Introduction to Academic Writing or ENGL 1005 Foundations of Academic Writing , CHEM 1110 Elementary Chemistry for the Health Sciences , BIOL 1610 College Biology I or BIOL 1610H College Biology I , ZOOL 2320 Human Anatomy / ZOOL 2325 Human Anatomy Laboratory and ZOOL 2420 Human Physiology / ZOOL 2425 Human Physiology Laboratory with a minimum of a \"C\" grade or higher. 2. Complete the HSRT - Health Science Reasoning Test. 3. Complete 20 hours of clinical/dental office observation. 4. Submit two letters of reference by either a current supervisor/employer or academic instructor. 5. Submit a 2 page essay on topic provided by department. 6. Submit the Dental Hygiene Application Fee by February 1. 7. Complete interview process and be formally accepted into program.",
   "before": [
    "ENGL 1010",
-   "COMM 1020",
-   "PSY 1010",
-   "SOC 1010G",
-   "BIOL 1610",
-   "NUTR 1020",
+   "ENGL 1005",
    "CHEM 1110",
+   "BIOL 1610",
+   "BIOL 1610H",
    "ZOOL 2320",
    "ZOOL 2325",
    "ZOOL 2420",
-   "ZOOL 2425",
-   "MICR 2060",
-   "MICR 2065"
+   "ZOOL 2425"
   ],
   "gated": [
    "DENT 1010",
@@ -1099,9 +1096,7 @@
    "DENT 3045",
    "DENT 3050"
   ],
-  "beforeLabels": [
-   "Complete one of the following:"
-  ],
-  "beforeFrom": "graduation plan"
+  "beforeFrom": "matriculation section",
+  "minGrade": "C"
  }
 }

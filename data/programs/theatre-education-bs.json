@@ -1264,6 +1264,7 @@
   }
  },
  "admissionInfo": {
+  "text": "ENGL and MATH QL courses must have a grade C or higher. GPA of 3.0 or higher with no grade lower than a C in content area courses. Completion of all General Education requirements and 70% of content area courses. Pass LiveScan Criminal Background Check",
   "before": [
    "EDSC 1010",
    "ENGL 1010",
@@ -1307,6 +1308,8 @@
    "Biology Distribution",
    "Personal, Professional, & Civic Growth Distribution"
   ],
-  "beforeFrom": "graduation plan"
+  "beforeFrom": "graduation plan",
+  "beforeGened": true,
+  "minGrade": "C"
  }
 }

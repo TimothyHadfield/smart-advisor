@@ -744,12 +744,19 @@ const FOR_ADMIT = /\bmatriculation courses?\b|\b(?:required )?for (?:matriculati
 // The page's "Matriculation Requirements" / "Admission Requirements" section (what a student must finish
 // before applying to a limited-entry program): { text, codes, minGrade? } or null.
 export function matriculationSection(html) {
-  const i = html.search(/<h[2-4][^>]*>(?:\s|<[^>]+>)*(?:Program )?(?:Matriculation|Admissions?) Requirements?\b/i); // (the words may sit in a <span>)
+  // (the words may sit in a <span>, or in a paragraph of their own: Secondary Education Licensure)
+  const i = html.search(/<h[2-4][^>]*>(?:\s|<[^>]+>)*(?:Program )?(?:Matriculation|Admissions?) Requirements?\b|<p[^>]*>(?:\s|<(?!\/?p\b)[^>]+>)*Matriculation Requirements?:?(?:\s|<(?!\/?p\b)[^>]+>)*<\/p>/i);
   if (i < 0) return null;
   const rest = html.slice(i);
-  const j = rest.slice(5).search(/<h[2-4][^>]*>|id="[a-z]+textcontainer"/);
+  // (a smaller heading about the same thing doesn't end it: "Secondary Education Requirements" for the teacher programs,
+  // "Dance Department Matriculation Requirements")
+  let j = -1;
+  for (const m of rest.slice(5).matchAll(/<h[2-4][^>]*>([\s\S]*?)<\/h[2-4]>|id="[a-z]+textcontainer"/g)) {
+    if (/^(?:Secondary Education|[A-Z]\w+ Department Matriculation) Requirements?$/i.test(text(m[1] || ''))) continue;
+    j = m.index; break;
+  }
   const sec = rest.slice(0, j < 0 ? 20000 : j + 5).replace(/<[^>]*$/, ''); // no half tag at the cut
-  const t = text(sec.replace(/<(?:br|p|li|tr|div)[^>]*>/gi, ' ')).replace(/^(?:Program )?(?:Matriculation|Admissions?) Requirements?\s*/i, '');
+  const t = text(sec.replace(/<(?:br|p|li|tr|div)[^>]*>/gi, ' ')).replace(/^(?:Program )?(?:Matriculation|Admissions?) Requirements?[\s:]*/i, '');
   // "Matriculation Requirements" with only a second heading under it ("Admission Requirements"): that one's words
   if (!t) return j < 0 ? null : matriculationSection(rest.slice(j + 5));
   const g = gradeIn(t);

@@ -22,7 +22,7 @@ for (const dir of ['programs', '2025-2026/programs']) test(`${dir}: "apply after
   let after = 0, first = 0;
   for (const f of readdirSync(ROOT + dir).filter((x) => x.endsWith('.json') && x !== 'index.json' && !x.startsWith('_'))) {
     const { line, at } = see(load(f.slice(0, -5), dir));
-    if (/after these/.test(line) !== (at != null)) bad.push(`${f}: ${line} · Apply at ${at}`);
+    if (/after these/.test(line) !== (at != null) && !(at != null && /audition/.test(line))) bad.push(`${f}: ${line} · Apply at ${at}`);
     if (/after these/.test(line)) after++; else if (line) first++;
   }
   assert.deepEqual(bad, []);
@@ -56,4 +56,33 @@ test('ways in that come first: applications and auditions; none for Health Scien
   assert.equal(see(load('health-science-bs')).line, '');
   assert.equal(see(load('aviation-science-aas')).line, 'Requires admission — apply before these classes.');
   for (const id of ['commercial-music-bm', 'music-bs', 'theatre-arts-bfa-theatre-design-production-emphasis']) assert.equal(see(load(id)).line, 'Requires admission — audition before these classes.', id);
+});
+
+// Re-test, 2026-12-30: Ballet and Musical Theatre said "apply" only; UVU's pages ask for an audition.
+test('every program whose UVU page asks for an audition says so, with an Apply row or without', () => {
+  const ids = ['commercial-music-bm', 'dance-ballet-emphasis-bfa', 'dance-bfa-modern-dance-emphasis', 'dance-bs', 'dance-education-bs', 'music-as', 'music-ba', 'music-bs', 'music-education-bs',
+    'music-minor', 'performance-bm', 'theatre-arts-bfa-acting-emphasis', 'theatre-arts-bfa-theatre-design-production-emphasis', 'theatre-arts-musical-theatre-bfa'];
+  assert.deepEqual(ids.filter((id) => see(load(id)).line !== 'Requires admission — audition before these classes.'), []);
+});
+
+// Re-test, 2026-12-30: Social Work B.S.W. asks for "Completion of all general education courses" and the plan had some of
+// them after the Apply row. 25 pages ask for it.
+test('"Completion of all General Education requirements" before admission: no Gen Ed after the Apply row', () => {
+  const bad = [];
+  let n = 0;
+  for (const dir of ['programs', '2025-2026/programs']) for (const f of readdirSync(ROOT + dir).filter((x) => x.endsWith('.json') && x !== 'index.json' && !x.startsWith('_'))) {
+    const p = load(f.slice(0, -5), dir), info = p.admissionInfo, says = /(?:completion of|complete) all (?:pre-professional and )?general education (?:requirements|courses)|pass all general education|general education coursework complete/i.test(`${info?.text || ''} ${info?.note || ''}`);
+    if (says && !info.beforeGened) bad.push(`${dir}/${f}: not read`);
+    if (!info?.beforeGened) continue;
+    if (dir === 'programs') n++;
+    const area = new Map(P.buildModel(p).units.map((u) => [u.id, u.area]));
+    for (const season of ['Fall', 'Spring']) {
+      const plan = P.makePlan(P.buildModel(p), new Set(), { start: { season, year: 2027 }, maxCredits: 16 });
+      const late = plan.semesters.slice(plan.admission.at).flatMap((s) => s.items).filter((x) => /general education/i.test(area.get(x.unitId) || area.get(String(x.unitId).split('/')[0]) || '')).map((x) => x.label);
+      if (late.length) bad.push(`${dir}/${f} ${season}: ${late.join(', ')} after Apply`);
+    }
+  }
+  assert.deepEqual(bad, []);
+  for (const id of ['social-work-bsw', 'physics-education-bs', 'dance-education-bs', 'theatre-education-bs', 'school-health-education-bs', 'secondary-education-licensure', 'occupational-therapy-assistant-bs', 'respiratory-therapy-bs']) assert.ok(load(id).admissionInfo?.beforeGened, id);
+  assert.ok(n >= 25, `${n} programs`);
 });
