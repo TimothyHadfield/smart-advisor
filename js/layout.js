@@ -64,6 +64,12 @@ const HINTS = {
   'pxdi9q': { cols: { 'MATH 1050': 2, 'CS 1400': 1 }, seed: 8 }, // bioinformatics-bs
   '9n4gbi': { cols: { 'INFO 1200': 2, 'INFO 2410': 1, 'INFO 2200': 4 }, seed: 33 }, // information-systems-application-development-emphasis-bs 2025-26
   'f9658q': { cols: { 'MKTG 2200G': 2 }, seed: 26 }, // information-systems-business-intelligence-systems-emphasis-bs 2025-26
+  // 2026-12-30, THEA 3721 and 3722 need ENGL 2010 (UVU's "ENG 2010"): one more arrow each, both years
+  '1ck4dfs': { cols: { 'THEA 1713': 1, 'ENGL 2010': 1, 'THEA 1033': 1, 'THEA 3722': 3 }, seed: 26 }, // theatre-studies-ba
+  '14gsy96': { cols: { 'THEA 1033': 4, 'THEA 3722': 4, 'THEA 3612': 2, 'THEA 1013': 2 }, seed: 35 }, // theatre-education-bs
+  '16j8kvf': { cols: { 'THEA 1113': 2, 'THEA 3722': 3, 'THEA 3154': 3, 'THEA 2131': 1, 'THEA 4115': 4, 'THEA 4122': 3 }, seed: 29 }, // theatre-arts-bfa-acting-emphasis
+  'hcvdri': { cols: { 'THEA 1713': 2, 'ENGL 1010': 1, 'THEA 1013': 3 }, seed: 262 }, // theatre-arts-bfa-theatre-design-production-emphasis
+  'emeuzo': { cols: { 'THEA 2840R': 2, 'THEA 1013': 1, 'THEA 3722': 3 }, seed: 262 }, // theatre-arts-musical-theatre-bfa
 };
 
 export function layoutGraph(nodes, edges, opts = {}) {
