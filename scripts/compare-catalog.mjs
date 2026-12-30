@@ -43,7 +43,7 @@ export function readPage(html) {
 }
 
 // ---------- the comparison ----------
-const reqCodes = (it) => [...(it.code ? [it.code] : []), ...(it.alts || []), ...(it.options || []).flatMap((o) => [...(o.codes || []), ...(o.alts || [])])];
+const reqCodes = (it) => [...(it.code ? [it.code] : []), ...(it.alts || []), ...(Array.isArray(it.recommended) ? it.recommended : []), ...(it.options || []).flatMap((o) => [...(o.codes || []), ...(o.alts || [])])];
 export function comparePage(page, prog) {
   const out = [], V = (kind, detail) => out.push({ kind, detail });
   const main = page.tables.filter((t) => t.rows.length);
@@ -66,7 +66,7 @@ export function comparePage(page, prog) {
   // 3. each area's credits
   //    ("English Requirements 96" over a line "Complete the requirements" stands for the second table; the stored area
   //    of that table starts with "Core Requirements: ")
-  const areas = new Map(), core = (a) => (a || '').replace(/^Core Requirements: /, '').replace(/[:.]$/, '');
+  const areas = new Map(), core = (a) => (a || '').replace(/^Core Requ\w+: /, '').replace(/[:.]$/, '');
   for (const t of main) t.rows.forEach((r, i) => {
     if (r.kind !== 'area' || r.sub || r.hours == null || /^total/i.test(r.text) || (main.length > 1 && /^complete (?:the |core )*requi/i.test(t.rows[i + 1]?.text || ''))) return;
     const k = core(r.text); areas.set(k, (areas.get(k) || 0) + r.hours);

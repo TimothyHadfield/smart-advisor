@@ -79,7 +79,7 @@ export function electiveKind(label, area = '') {
   if (/^(?:free )?electives?$/i.test(l)) return /^free/i.test(l) || /^(?:elective requirements|free elective requirement|electives)$/i.test(a) ? 'any' : null;
   const upperOnly = /\b(?:3000|upper[- ]division)\b/i.test(l) && !/\b1000\b|upper or lower|lower[- ]division|must be upper|total of 40|of which|including \d+|must have \d+|to meet credit and/i.test(l);
   if (/1000 (?:or|and|to) 2000|2000[- ]level course|chemistry|history|advis[eo]r approved|approved list/i.test(l)) return null;
-  const free = /any (?:\d{4}[- ]level )?(?:elective )?courses?(?:\(s\))?,? (?:at any level|numbered|level|\d{4})|courses at any level|\b\d{4}\+|\b1000(?:[- ]level)? (?:or|and) (?:higher|above|greater)|free elective|general electives?|non-discipline electives|additional credits to meet|students may complete any courses|upper or lower division electives|credits of (?:upper[- ]division )?electives|hours of electives|upper division elective credits/i.test(l);
+  const free = /^choose any classes$|\b1000[- ]level courses? or higher|any (?:\d{4}[- ]level )?(?:elective )?courses?(?:\(s\))?,? (?:at any level|numbered|level|\d{4})|courses at any level|\b\d{4}\+|\b1000(?:[- ]level)? (?:or|and) (?:higher|above|greater)|free elective|general electives?|non-discipline electives|additional credits to meet|students may complete any courses|upper or lower division electives|credits of (?:upper[- ]division )?electives|hours of electives|upper division elective credits/i.test(l);
   if (!free) return null;
   return upperOnly ? 'upper' : 'any';
 }

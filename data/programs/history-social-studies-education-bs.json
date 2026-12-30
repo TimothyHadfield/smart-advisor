@@ -3,7 +3,7 @@
  "name": "History and Social Studies Education, B.S.",
  "url": "https://catalog.uvu.edu/humanities-social-sciences/history-political-science/history-social-studies-education-bs/",
  "catalogYear": "2026-2027",
- "fetched": "2026-10-18",
+ "fetched": "2026-12-30",
  "totalCredits": 120,
  "requirements": [
   {
@@ -574,54 +574,59 @@
    ]
   },
   {
-   "type": "choice",
+   "type": "course",
    "area": "Discipline Core Requirements",
-   "label": "Social Studies Composite - Please see your Advisor. Students must receive a C grade or higher in all content area classes.",
-   "pick": {
-    "credits": 18
-   },
-   "credits": 18,
-   "options": [
-    {
-     "codes": [
-      "ANTH 1010G"
-     ],
-     "credits": 3,
-     "alts": [
-      "ANTH 1030G"
-     ]
-    },
-    {
-     "codes": [
-      "HIST 1740"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "GEOG 1300G"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "PSY 1010"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "SOC 1010G"
-     ],
-     "credits": 3
-    }
+   "code": "ANTH 1010G",
+   "alts": [
+    "ANTH 1030G"
    ],
+   "credits": 3,
    "src": "Discipline Core Requirements (90 credits) › Professional Education Courses: › Social Studies Composite - Please see your Advisor. Students must receive a C grade or higher in all content area classes. | 18",
-   "minGrade": "C",
-   "notes": [
-    "Complete any one ECON course numbered 1000 or higher"
-   ],
-   "open": true
+   "minGrade": "C"
+  },
+  {
+   "type": "course",
+   "area": "Discipline Core Requirements",
+   "code": "HIST 1740",
+   "alts": [],
+   "credits": 3,
+   "src": "Discipline Core Requirements (90 credits) › Professional Education Courses: › Social Studies Composite - Please see your Advisor. Students must receive a C grade or higher in all content area classes. | 18",
+   "minGrade": "C"
+  },
+  {
+   "type": "course",
+   "area": "Discipline Core Requirements",
+   "code": "GEOG 1300G",
+   "alts": [],
+   "credits": 3,
+   "src": "Discipline Core Requirements (90 credits) › Professional Education Courses: › Social Studies Composite - Please see your Advisor. Students must receive a C grade or higher in all content area classes. | 18",
+   "minGrade": "C"
+  },
+  {
+   "type": "course",
+   "area": "Discipline Core Requirements",
+   "code": "PSY 1010",
+   "alts": [],
+   "credits": 3,
+   "src": "Discipline Core Requirements (90 credits) › Professional Education Courses: › Social Studies Composite - Please see your Advisor. Students must receive a C grade or higher in all content area classes. | 18",
+   "minGrade": "C"
+  },
+  {
+   "type": "course",
+   "area": "Discipline Core Requirements",
+   "code": "SOC 1010G",
+   "alts": [],
+   "credits": 3,
+   "src": "Discipline Core Requirements (90 credits) › Professional Education Courses: › Social Studies Composite - Please see your Advisor. Students must receive a C grade or higher in all content area classes. | 18",
+   "minGrade": "C"
+  },
+  {
+   "type": "placeholder",
+   "area": "Discipline Core Requirements",
+   "label": "Complete any one ECON course numbered 1000 or higher",
+   "credits": 3,
+   "src": "Discipline Core Requirements (90 credits) › Professional Education Courses: › Social Studies Composite - Please see your Advisor. Students must receive a C grade or higher in all content area classes. | 18 › Complete any one ECON course numbered 1000 or higher",
+   "minGrade": "C"
   },
   {
    "type": "placeholder",

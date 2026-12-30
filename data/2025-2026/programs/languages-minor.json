@@ -14,26 +14,18 @@
    "src": "Discipline Core Requirements (20 credits) › Language 1: › A 3050 course in any foreign language | 3"
   },
   {
-   "type": "choice",
+   "type": "placeholder",
    "area": "Discipline Core Requirements",
    "label": "(Language #1) Elective",
-   "pick": {
-    "count": 1
-   },
    "credits": 6,
-   "options": [
-    {
-     "codes": [
-      "LANG 3000"
-     ],
-     "credits": 6
-    }
-   ],
-   "text": "Complete one of the following:",
    "src": "Discipline Core Requirements (20 credits) › Language 1: › Complete one of the following: | 6",
    "notes": [
     "Six credits numbered higher than 3050 in the same language",
     "Language 2:"
+   ],
+   "text": "Complete one of the following: Six credits numbered higher than 3050 in the same language or LANG 3000",
+   "recommended": [
+    "LANG 3000"
    ]
   },
   {

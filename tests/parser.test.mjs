@@ -235,6 +235,73 @@ test('S12: indented area headers inside a list are tracks', async () => {
   assert.equal(p.requirements.length, 1);
 });
 
+// ---------- found by comparing all 413 programs with UVU's pages (docs/catalog-compare.md, 2026-12-30) ----------
+test('T1: "34 credits of 1000-level or higher courses" with suggestions is a free slot, not a pick from them', async () => {
+  const p = await build(page([R.total(34), R.area('Elective Requirements', '34 Credits'), R.comment('Complete 34 credits of 1000-level or higher courses.', 34),
+    R.comment('Suggested courses for Hotel/Resort:'), R.course(ind(a('ABC 3390')), 'A (3)'), R.course(ind(a('ABC 4400')), 'B (3)')],
+  [P.term('Semester 1', [P.label('General Elective', 3), P.label('General Electives', 31)])]), { 'ABC 3390': C(3), 'ABC 4400': C(3) });
+  assert.equal(p.requirements.length, 1);
+  const [r] = p.requirements;
+  assert.equal(r.type, 'placeholder');
+  assert.equal(r.credits, 34);
+  assert.equal(r.label, 'Complete 34 credits of 1000-level or higher courses.');
+  assert.deepEqual(r.recommended, ['ABC 3390', 'ABC 4400']);
+  assert.deepEqual(p.gradPlan[0].items.map((x) => x.label), [r.label, r.label], "the sample plan's elective rows are this slot");
+});
+
+test('T2: "Any 1000-level course or higher" stays free under a note that names classes', async () => {
+  const p = await build(page([R.total(12), R.area('Elective Requirements', '12 Credits'), R.comment('Any 1000-level course or higher', 12),
+    R.comment(`Must include ${a('CHEM 1215')} if taking ${a('CHEM 1210')} for the Physical Science GE distribution`, '', true)]), { 'CHEM 1215': C(1), 'CHEM 1210': C(4) });
+  assert.equal(p.requirements[0].type, 'placeholder');
+  assert.equal(p.requirements[0].recommended, undefined, 'a class a note mentions is not a suggestion');
+});
+
+test('T3: "Choose any classes. It is recommended ..." keeps its first sentence as the name', async () => {
+  const p = await build(page([R.total(30), R.area('Electives', '30 Credits'), R.comment('Choose any classes. It is recommended to select classes from the following prefixes: GEOG, GEO.', 30),
+    R.course(ind(a('GEOG 4820R')), 'A (3)')]), { 'GEOG 4820R': C(3) });
+  const [r] = p.requirements;
+  assert.equal(r.type, 'placeholder');
+  assert.equal(r.label, 'Choose any classes');
+  assert.match(r.text, /following prefixes/);
+  assert.deepEqual(r.recommended, ['GEOG 4820R']);
+});
+
+test('T4: a composite whose rows and "any one ECON course" add up to its credits is all required', async () => {
+  const p = await build(page([R.total(9), R.comment('Social Studies Composite. Students must receive a C grade or higher in all content area classes.', 9),
+    R.course(ind(a('ANTH 1010G')), 'A (3)'), R.or('ANTH 1030G', true), R.comment('Complete any one ECON course numbered 1000 or higher', '', true),
+    R.course(ind(a('HIST 1740')), 'B (3)')]), { 'ANTH 1010G': C(3), 'ANTH 1030G': C(3), 'HIST 1740': C(3) });
+  assert.deepEqual(p.requirements.map((r) => [r.type, r.code || r.label, r.credits, r.minGrade]), [
+    ['course', 'ANTH 1010G', 3, 'C'], ['course', 'HIST 1740', 3, 'C'], ['placeholder', 'Complete any one ECON course numbered 1000 or higher', 3, 'C']]);
+  assert.deepEqual(p.requirements[0].alts, ['ANTH 1030G']);
+});
+
+test('T5: "Any CS course numbered 3000 or higher" beside one listed class: the slot stays open', async () => {
+  const p = await build(page([R.total(15), R.comment('Complete 15 credits from the following:', 15), R.comment('Any CS course numbered 3000 or higher not already required.', '', true),
+    R.course(ind(a('CS 2550')), 'A (3)')]), { 'CS 2550': C(3) });
+  const [r] = p.requirements;
+  assert.equal(r.type, 'placeholder');
+  assert.equal(r.credits, 15);
+  assert.match(r.text, /Any CS course numbered 3000 or higher not already required or CS 2550$/);
+});
+
+test('T6: a list long enough for its credits stays a list, open words or not', async () => {
+  const p = await build(page([R.total(6), R.comment('Complete 6 credits from the following:', 6), R.comment('Any CS course numbered 3000 or higher', '', true),
+    R.course(ind(a('CS 2550')), 'A (3)'), R.course(ind(a('CS 2600')), 'B (3)')]), { 'CS 2550': C(3), 'CS 2600': C(3) });
+  assert.equal(p.requirements[0].type, 'choice');
+});
+
+test('T7: "Education Courses: Must be completed with a grade of C or higher." after a list grades the rows under it', async () => {
+  const p = await build(page([R.total(5), R.comment('Complete 3 credits from the following:', 3), R.course(ind(a('DANC 1510R')), 'A (3)'), R.course(ind(a('DANC 1590R')), 'B (3)'),
+    R.comment('Education Courses: Must be completed with a grade of C or higher.'), R.course(a('EDSC 1010'), 'Intro', 2)]), { 'DANC 1510R': C(3), 'DANC 1590R': C(3), 'EDSC 1010': C(2) });
+  assert.equal(p.requirements.find((r) => r.code === 'EDSC 1010').minGrade, 'C');
+});
+
+test('T8: "Matriculation Requirements" over an "Admission Requirements" heading reads the words under the second', () => {
+  const m = F.matriculationSection('<h2>Matriculation Requirements </h2>\n<h3>Admission Requirements</h3> <p>(1) completion of ENGL 1010 and 25 aviation credits with a grade of C+ or higher.</p></div>');
+  assert.match(m?.text || '', /25 aviation credits/);
+  assert.equal(m.minGrade, 'C+');
+});
+
 test('S13: a loose plan label ("HUMANITIES") links to its requirement ("Humanities Distribution")', async () => {
   const p = await build(page([R.total(3), R.comment('Humanities Distribution', 3)], [P.term('Semester 1', [P.label('HUMANITIES', 3)])]));
   assert.equal(p.gradPlan[0].items[0].label, 'Humanities Distribution');

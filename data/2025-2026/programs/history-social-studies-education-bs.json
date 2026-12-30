@@ -586,41 +586,55 @@
    ]
   },
   {
-   "type": "choice",
+   "type": "course",
    "area": "Discipline Core Requirements",
-   "label": "Social Studies Composite - Please see your Advisor. Students must receive a C grade or higher in all content area classes.",
-   "pick": {
-    "credits": 21
-   },
-   "credits": 21,
-   "options": [
-    {
-     "codes": [
-      "HIST 1740"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "GEOG 1300G"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "GEOG 3200"
-     ],
-     "credits": 3
-    }
-   ],
+   "code": "HIST 1740",
+   "alts": [],
+   "credits": 3,
    "src": "Discipline Core Requirements (91 credits) › Professional Education Courses: › Social Studies Composite - Please see your Advisor. Students must receive a C grade or higher in all content area classes. | 21",
-   "minGrade": "C",
-   "notes": [
-    "Complete any two SOC/ANTH courses numbered 1000 or higher",
-    "Complete any one ECON course numbered 1000 or higher",
-    "Complete any one PSY course numbered 1000 or higher"
-   ],
-   "open": true
+   "minGrade": "C"
+  },
+  {
+   "type": "course",
+   "area": "Discipline Core Requirements",
+   "code": "GEOG 1300G",
+   "alts": [],
+   "credits": 3,
+   "src": "Discipline Core Requirements (91 credits) › Professional Education Courses: › Social Studies Composite - Please see your Advisor. Students must receive a C grade or higher in all content area classes. | 21",
+   "minGrade": "C"
+  },
+  {
+   "type": "course",
+   "area": "Discipline Core Requirements",
+   "code": "GEOG 3200",
+   "alts": [],
+   "credits": 3,
+   "src": "Discipline Core Requirements (91 credits) › Professional Education Courses: › Social Studies Composite - Please see your Advisor. Students must receive a C grade or higher in all content area classes. | 21",
+   "minGrade": "C"
+  },
+  {
+   "type": "placeholder",
+   "area": "Discipline Core Requirements",
+   "label": "Complete any two SOC/ANTH courses numbered 1000 or higher",
+   "credits": 6,
+   "src": "Discipline Core Requirements (91 credits) › Professional Education Courses: › Social Studies Composite - Please see your Advisor. Students must receive a C grade or higher in all content area classes. | 21 › Complete any two SOC/ANTH courses numbered 1000 or higher",
+   "minGrade": "C"
+  },
+  {
+   "type": "placeholder",
+   "area": "Discipline Core Requirements",
+   "label": "Complete any one ECON course numbered 1000 or higher",
+   "credits": 3,
+   "src": "Discipline Core Requirements (91 credits) › Professional Education Courses: › Social Studies Composite - Please see your Advisor. Students must receive a C grade or higher in all content area classes. | 21 › Complete any one ECON course numbered 1000 or higher",
+   "minGrade": "C"
+  },
+  {
+   "type": "placeholder",
+   "area": "Discipline Core Requirements",
+   "label": "Complete any one PSY course numbered 1000 or higher",
+   "credits": 3,
+   "src": "Discipline Core Requirements (91 credits) › Professional Education Courses: › Social Studies Composite - Please see your Advisor. Students must receive a C grade or higher in all content area classes. | 21 › Complete any one PSY course numbered 1000 or higher",
+   "minGrade": "C"
   },
   {
    "type": "placeholder",

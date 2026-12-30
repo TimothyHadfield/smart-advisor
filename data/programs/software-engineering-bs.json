@@ -3,7 +3,7 @@
  "name": "Software Engineering, B.S.",
  "url": "https://catalog.uvu.edu/engineering-technology/computer-science/software-engineering-bs/",
  "catalogYear": "2026-2027",
- "fetched": "2026-10-18",
+ "fetched": "2026-12-30",
  "totalCredits": 120,
  "requirements": [
   {
@@ -423,27 +423,18 @@
    "src": "Discipline Core Requirements (74 credits) › MATH 2270 Linear Algebra | 3"
   },
   {
-   "type": "choice",
+   "type": "placeholder",
    "area": "Elective Requirements",
    "label": "CS Elective",
-   "pick": {
-    "credits": 15
-   },
    "credits": 15,
-   "options": [
-    {
-     "codes": [
-      "CS 2550"
-     ],
-     "credits": 3
-    }
-   ],
-   "text": "Complete 15 credits from the following:",
    "src": "Elective Requirements (15 credits) › Complete 15 credits from the following: | 15",
    "notes": [
     "Any CS course numbered 3000 or higher not already required."
    ],
-   "open": true
+   "text": "Complete 15 credits from the following: Any CS course numbered 3000 or higher not already required or CS 2550",
+   "recommended": [
+    "CS 2550"
+   ]
   }
  ],
  "gradPlan": [

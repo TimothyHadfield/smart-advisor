@@ -3,7 +3,7 @@
  "name": "Financial Planning and Wealth Management, B.S.",
  "url": "https://catalog.uvu.edu/business/finance-economics/financial-planning-and-wealth-management-bs/",
  "catalogYear": "2026-2027",
- "fetched": "2026-12-16",
+ "fetched": "2026-12-30",
  "totalCredits": 120,
  "requirements": [
   {
@@ -477,123 +477,34 @@
    "open": true
   },
   {
-   "type": "choice",
+   "type": "placeholder",
    "area": "Elective Requirements",
-   "label": "FIN Elective (FIN 5700 suggested)",
-   "pick": {
-    "credits": 17
-   },
+   "label": "Complete 17 semester credit hours of any course numbered 1000 or higher",
    "credits": 17,
-   "options": [
-    {
-     "codes": [
-      "FIN 4190"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 4600"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 4570R"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 5700"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 3170"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "MKTG 3650"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "ECON 3060"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "ECON 3070"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 3030"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 4160"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 5510"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "PSY 1010"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "COMM 2110"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "CS 1400"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FAMS 1150"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "COMM 1020"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "COMM 3420"
-     ],
-     "credits": 3
-    }
-   ],
-   "text": "Complete 17 semester credit hours of any course numbered 1000 or higher",
    "src": "Elective Requirements (17 credits) › Complete 17 semester credit hours of any course numbered 1000 or higher | 17",
    "notes": [
     "Students are strongly encouraged to select from the following courses:",
     "Students are also encouraged to consider the following business courses:",
     "Students are also encouraged to consider the following courses:"
+   ],
+   "recommended": [
+    "FIN 4190",
+    "FIN 4600",
+    "FIN 4570R",
+    "FIN 5700",
+    "FIN 3170",
+    "MKTG 3650",
+    "ECON 3060",
+    "ECON 3070",
+    "FIN 3030",
+    "FIN 4160",
+    "FIN 5510",
+    "PSY 1010",
+    "COMM 2110",
+    "CS 1400",
+    "FAMS 1150",
+    "COMM 1020",
+    "COMM 3420"
    ]
   }
  ],
@@ -625,8 +536,9 @@
      "credits": 3
     },
     {
-     "label": "General Elective",
-     "credits": 3
+     "label": "Complete 17 semester credit hours of any course numbered 1000 or higher",
+     "credits": 3,
+     "text": "General Elective"
     }
    ]
   },
@@ -775,8 +687,9 @@
      "credits": 3
     },
     {
-     "label": "General Elective (from list)",
-     "credits": 3
+     "label": "Complete 17 semester credit hours of any course numbered 1000 or higher",
+     "credits": 3,
+     "text": "General Elective (from list)"
     }
    ]
   },
@@ -821,15 +734,17 @@
      "credits": 3
     },
     {
-     "label": "General Elective",
-     "credits": 2
+     "label": "Complete 17 semester credit hours of any course numbered 1000 or higher",
+     "credits": 2,
+     "text": "General Elective"
     },
     {
-     "label": "FIN Elective (FIN 5700 suggested)",
+     "label": "Complete 17 semester credit hours of any course numbered 1000 or higher",
      "credits": 3,
      "recommended": [
       "FIN 5700"
-     ]
+     ],
+     "text": "FIN Elective (FIN 5700 suggested)"
     },
     {
      "code": "FIN 5800",

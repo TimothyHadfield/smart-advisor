@@ -477,370 +477,74 @@
    "open": true
   },
   {
-   "type": "choice",
+   "type": "placeholder",
    "area": "Elective Requirements",
-   "label": "FIN Elective (FIN 4570R suggested)",
-   "pick": {
-    "credits": 17
-   },
+   "label": "Complete 17 semester credit hours of any course numbered 1000 or higher",
    "credits": 17,
-   "options": [
-    {
-     "codes": [
-      "FIN 3170"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 4190"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 4600"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 4570R"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 5700"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "MGMT 4940R"
-     ],
-     "credits": 0.5,
-     "crMax": 3
-    },
-    {
-     "codes": [
-      "MKTG 3650"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "ACC 3010"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "ACC 3020"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "ACC 3510"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "ECON 3030"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "ECON 3060"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "ECON 3070"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "ECON 3050G"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "ECON 3370"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "ECON 3400"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "ECON 4100"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "ENTR 4400"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 3410"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 3420R"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 3030"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 4020"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 4040"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 4050"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 4060"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 4160"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 4170"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 4180"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 4310"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 4570R"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 5130"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 5180"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 5510"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FIN 5520"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "PSY 1010"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "PSY 3530"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "PSY 4300"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "COMM 2110"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "PSY 3300"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "PSY 3460"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "SOC 1010G"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "SOC 3501"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "SOC 3750G"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "SOC 4400"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "CS 1030"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "CS 1400"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FAMS 1150"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FAMS 1500"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FAMS 2400G"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FAMS 2705"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "FAMS 3850"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "COMM 1020"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "COMM 1050"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "COMM 1500"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "COMM 2070G"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "COMM 2120"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "COMM 3410"
-     ],
-     "credits": 3
-    },
-    {
-     "codes": [
-      "COMM 3420"
-     ],
-     "credits": 3
-    }
-   ],
-   "text": "Complete 17 semester credit hours of any course numbered 1000 or higher",
    "src": "Elective Requirements (17 credits) › Complete 17 semester credit hours of any course numbered 1000 or higher | 17",
    "notes": [
     "Students are strongly encouraged to select from the following courses:",
     "Students are also encouraged to consider the following business courses:",
     "Students are also encouraged to consider the following courses:"
+   ],
+   "recommended": [
+    "FIN 3170",
+    "FIN 4190",
+    "FIN 4600",
+    "FIN 4570R",
+    "FIN 5700",
+    "MGMT 4940R",
+    "MKTG 3650",
+    "ACC 3010",
+    "ACC 3020",
+    "ACC 3510",
+    "ECON 3030",
+    "ECON 3060",
+    "ECON 3070",
+    "ECON 3050G",
+    "ECON 3370",
+    "ECON 3400",
+    "ECON 4100",
+    "ENTR 4400",
+    "FIN 3410",
+    "FIN 3420R",
+    "FIN 3030",
+    "FIN 4020",
+    "FIN 4040",
+    "FIN 4050",
+    "FIN 4060",
+    "FIN 4160",
+    "FIN 4170",
+    "FIN 4180",
+    "FIN 4310",
+    "FIN 5130",
+    "FIN 5180",
+    "FIN 5510",
+    "FIN 5520",
+    "PSY 1010",
+    "PSY 3530",
+    "PSY 4300",
+    "COMM 2110",
+    "PSY 3300",
+    "PSY 3460",
+    "SOC 1010G",
+    "SOC 3501",
+    "SOC 3750G",
+    "SOC 4400",
+    "CS 1030",
+    "CS 1400",
+    "FAMS 1150",
+    "FAMS 1500",
+    "FAMS 2400G",
+    "FAMS 2705",
+    "FAMS 3850",
+    "COMM 1020",
+    "COMM 1050",
+    "COMM 1500",
+    "COMM 2070G",
+    "COMM 2120",
+    "COMM 3410",
+    "COMM 3420"
    ]
   }
  ],
@@ -872,8 +576,9 @@
      "credits": 3
     },
     {
-     "label": "General Elective",
-     "credits": 3
+     "label": "Complete 17 semester credit hours of any course numbered 1000 or higher",
+     "credits": 3,
+     "text": "General Elective"
     }
    ]
   },
@@ -1025,11 +730,12 @@
      "credits": 3
     },
     {
-     "label": "FIN Elective (FIN 4570R suggested)",
+     "label": "Complete 17 semester credit hours of any course numbered 1000 or higher",
      "credits": 3,
      "recommended": [
       "FIN 4570R"
-     ]
+     ],
+     "text": "FIN Elective (FIN 4570R suggested)"
     }
    ]
   },
@@ -1057,8 +763,9 @@
      "credits": 3
     },
     {
-     "label": "General Elective (from list)",
-     "credits": 3
+     "label": "Complete 17 semester credit hours of any course numbered 1000 or higher",
+     "credits": 3,
+     "text": "General Elective (from list)"
     }
    ]
   },
@@ -1074,8 +781,9 @@
      "credits": 3
     },
     {
-     "label": "General Elective",
-     "credits": 2
+     "label": "Complete 17 semester credit hours of any course numbered 1000 or higher",
+     "credits": 2,
+     "text": "General Elective"
     },
     {
      "label": "FIN Elective (FIN 5700 suggested)",

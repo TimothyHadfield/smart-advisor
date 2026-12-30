@@ -349,60 +349,10 @@
    "src": "Elective Requirements (40 credits) › Complete at least 6 hours of upper-division credits from WSB Advisors list. | 6"
   },
   {
-   "type": "choice",
+   "type": "placeholder",
    "area": "Elective Requirements",
-   "label": "Choose 34 credits",
-   "pick": {
-    "credits": 34
-   },
+   "label": "Complete 34 credits of 1000-level or higher courses.",
    "credits": 34,
-   "options": [
-    {
-     "codes": [
-      "HM 3390"
-     ],
-     "credits": 3,
-     "section": "Suggested courses for Hotel/Resort"
-    },
-    {
-     "codes": [
-      "HM 4400"
-     ],
-     "credits": 3,
-     "section": "Suggested courses for Hotel/Resort"
-    },
-    {
-     "codes": [
-      "HM 4150"
-     ],
-     "credits": 3,
-     "section": "Suggested courses for Hotel/Resort"
-    },
-    {
-     "codes": [
-      "HM 4810R"
-     ],
-     "credits": 1,
-     "section": "Suggested courses for Hotel/Resort",
-     "fromText": true,
-     "crMax": 9
-    },
-    {
-     "codes": [
-      "HM 4200"
-     ],
-     "credits": 3,
-     "section": "Suggested courses for Event Management"
-    },
-    {
-     "codes": [
-      "HM 4250"
-     ],
-     "credits": 3,
-     "section": "Suggested courses for Event Management"
-    }
-   ],
-   "text": "Complete 34 credits of 1000-level or higher courses.",
    "src": "Elective Requirements (40 credits) › Complete 34 credits of 1000-level or higher courses. | 34",
    "notes": [
     "Suggested courses for Hotel/Resort:",
@@ -410,6 +360,13 @@
     "Suggested courses for Hotel/Resort: Suggested courses for Event Management:",
     "Suggested courses for Event Management: Suggested for Food and Beverage:",
     "Suggested for Food and Beverage: 20 credit hours from Culinary Arts (CA) courses"
+   ],
+   "recommended": [
+    "HM 3390",
+    "HM 4400",
+    "HM 4150",
+    "HM 4200",
+    "HM 4250"
    ]
   }
  ],
@@ -493,12 +450,13 @@
      "text": "Biology Distribution"
     },
     {
-     "label": "General Elective (IM 2010 or IM 2600 Grade of B- or higher required)",
+     "label": "Complete 34 credits of 1000-level or higher courses.",
      "credits": 3,
      "recommended": [
       "IM 2010",
       "IM 2600"
-     ]
+     ],
+     "text": "General Elective (IM 2010 or IM 2600 Grade of B- or higher required)"
     },
     {
      "label": "Humanities",
@@ -544,8 +502,9 @@
      "credits": 3
     },
     {
-     "label": "General Electives",
-     "credits": 9
+     "label": "Complete 34 credits of 1000-level or higher courses.",
+     "credits": 9,
+     "text": "General Electives"
     },
     {
      "code": "HM 3000",
@@ -573,8 +532,9 @@
      "credits": 2
     },
     {
-     "label": "General Electives",
-     "credits": 4
+     "label": "Complete 34 credits of 1000-level or higher courses.",
+     "credits": 4,
+     "text": "General Electives"
     }
    ]
   },
@@ -593,8 +553,9 @@
      "credits": 3
     },
     {
-     "label": "General Elective",
-     "credits": 3
+     "label": "Complete 34 credits of 1000-level or higher courses.",
+     "credits": 3,
+     "text": "General Elective"
     },
     {
      "label": "Hospitality Upper Division Elective",
@@ -622,8 +583,9 @@
      "credits": 3
     },
     {
-     "label": "General Elective",
-     "credits": 3
+     "label": "Complete 34 credits of 1000-level or higher courses.",
+     "credits": 3,
+     "text": "General Elective"
     }
    ]
   },
@@ -635,8 +597,9 @@
      "credits": 3
     },
     {
-     "label": "General Electives",
-     "credits": 12
+     "label": "Complete 34 credits of 1000-level or higher courses.",
+     "credits": 12,
+     "text": "General Electives"
     }
    ]
   }

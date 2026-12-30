@@ -116,7 +116,7 @@ export function buildModel(program, opts = {}) {
       for (const k of u.codes) byCode[k] ??= u;
     } else if (r.type === 'placeholder') {
       const free = /general\s+education/i.test(r.area || '') ? null : electiveKind(r.label, r.area);
-      units.push({ id: r.id ?? `ph:${i}`, kind: 'placeholder', label: r.label, title: r.text || '', credits: r.credits || 0, area: r.area, order: i, planSem: planIndex[r.label] ?? 99, planRows: planRows[r.label], prog: r.prog, ...(free ? { free, upperCr: upperOf(r.label, r.credits || 0, free) } : {}) });
+      units.push({ id: r.id ?? `ph:${i}`, kind: 'placeholder', label: r.label, title: free && r.recommended?.length ? `${r.text ? `${r.text} ` : ''}Recommended: ${r.recommended.join(', ')}` : r.text || '', credits: r.credits || 0, area: r.area, order: i, planSem: planIndex[r.label] ?? 99, planRows: planRows[r.label], prog: r.prog, ...(free ? { free, upperCr: upperOf(r.label, r.credits || 0, free) } : {}) });
     } else if (r.type === 'choice') {
       const g = { id: r.id ?? `choice:${i}`, kind: 'choice', label: r.label, title: r.text || '', credits: r.credits || 0, pick: r.pick, area: r.area, order: i, options: [], planSem: planIndex[r.label] ?? 99, planRows: planRows[r.label], prog: r.prog, minGrade: r.minGrade ?? null };
       // "complete one of the following tracks": option.section names its track

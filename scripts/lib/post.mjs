@@ -145,6 +145,70 @@ export function nameChoices(items, gradPlan, courses = {}) {
   }
 }
 
+// ---------- lists that are not the whole choice ----------
+// A row that any class fills, with a few classes suggested under it, is not a pick from those few. Changes the
+// items in place (run after nameChoices; stored files of an older year can be passed through it too):
+//  1. "Any 1000-level course or higher" / "Complete 34 credits of 1000-level or higher courses" / "Choose any
+//     classes ...": a free slot; the listed classes are `recommended` (not the ones a note merely mentions);
+//  2. "Social Studies Composite | 18" over five 3-credit rows + "Complete any one ECON course numbered 1000 or
+//     higher": the rows and the notes add up to the credits exactly, so all of it is required, nothing is picked;
+//  3. "Complete 15 credits from the following:" over "Any CS course numbered 3000 or higher ..." + CS 2550, or
+//     "Six credits numbered higher than 3050 in the same language" / LANG 3000: the words are the choice and the
+//     list only adds to it, so the slot stays open.
+const ANY_CLASS = /\bany (?:courses? (?:numbered )?1000|1000[- ]level courses?)\b|\bcredits of 1000[- ]level or higher courses\b|^choose any classes\b/i;
+const ANY_SUBJECT = /^(?:complete )?any (one|two|three|four) ([A-Z]{2,5}(?:\/[A-Z]{2,5})*) courses? numbered \d{4} or higher\.?$/i;
+const COUNT = { one: 1, two: 2, three: 3, four: 4 };
+// The sample plan's "General Elective" / "Elective" rows then stand for the one free slot (as do rows that carried
+// the list's old name), so linkPlan can't tie them to another list ("FIN Elective").
+export function openLists(items, gradPlan = []) {
+  const free = [];
+  fillSlots(items, free);
+  if (free.length !== 1) return;
+  const { old, now } = free[0], kept = new Set(items.map((i) => i.label));
+  for (const t of gradPlan) for (const x of t.items) {
+    const own = x.text || x.label;
+    if (!x.label || (!(x.label === old && !kept.has(old)) && !(/^(?:general |free )?electives?(?:\s*\(.*\))?$/i.test(own) && !kept.has(own)))) continue;
+    if (now !== own) x.text = own;
+    x.label = now;
+  }
+}
+function fillSlots(items, free) {
+  for (let at = 0; at < items.length; at++) {
+    const it = items[at];
+    if (it.type !== 'choice' || it.tracks) continue;
+    const notes = it.notes || [];
+    const listed = it.options.filter((o) => !o.fromText).flatMap((o) => [...o.codes, ...(o.alts || [])]);
+    const slot = (label, text) => {
+      const { type, pick, options, open, label: l, text: t, ...rest } = it;
+      items[at] = { type: 'placeholder', area: rest.area, label, ...rest, ...(text && text !== label ? { text } : {}), ...(listed.length ? { recommended: [...new Set(listed)] } : {}) };
+    };
+    const words = [it.label, it.text].find((s) => s && ANY_CLASS.test(s));
+    if (words && it.pick.credits) {
+      // ("Choose any classes. It is recommended that you select ...": the first sentence is the row's name)
+      slot(words.replace(/^(choose any classes)\b[\s\S]*$/i, '$1'), words);
+      free.push({ old: it.label, now: items[at].label });
+      continue;
+    }
+    if (!it.pick.credits && !(it.options.length === 1 && it.credits)) continue;
+    const sum = it.options.reduce((a, o) => a + (o.credits || 0) * (o.repeat || 1), 0);
+    const parts = notes.map((n) => n.match(ANY_SUBJECT));
+    if (it.pick.credits && parts.length && parts.every(Boolean) && it.options.every((o) => o.credits && !o.crMax && o.codes.length === 1)
+      && sum + parts.reduce((a, m) => a + 3 * COUNT[m[1].toLowerCase()], 0) === it.pick.credits) {
+      const mark = { ...(it.minGrade ? { minGrade: it.minGrade } : {}), ...(it.gate ? { gate: it.gate, gateText: it.gateText } : {}) };
+      const all = [
+        ...it.options.map((o) => ({ type: 'course', area: it.area, code: o.codes[0], alts: o.alts || [], credits: o.credits, src: it.src, ...mark, ...(o.minGrade ? { minGrade: o.minGrade } : {}) })),
+        ...parts.map((m, k) => ({ type: 'placeholder', area: it.area, label: notes[k].replace(/\.$/, ''), credits: 3 * COUNT[m[1].toLowerCase()], src: `${it.src} › ${notes[k]}`, ...mark })),
+      ];
+      items.splice(at, 1, ...all);
+      at += all.length - 1;
+      continue;
+    }
+    const wide = it.pick.credits ? sum < it.pick.credits && notes.find((n) => /^any [A-Z]{2,5} courses? numbered \d{4} or higher/i.test(n))
+      : notes.find((n) => /^\w+ credits numbered (?:higher than )?\d{4}/i.test(n));
+    if (wide) slot(it.label, [it.text, wide.replace(/\.$/, ''), ...listed.map((c) => `or ${c}`)].filter(Boolean).join(' '));
+  }
+}
+
 // Plan labels that name a requirement loosely ("HUMANITIES" for "Humanities Distribution") take the
 // requirement's label, so the planner can order the box by the plan; the plan's own words stay in `text`.
 export function linkPlan(items, gradPlan) {

@@ -3,7 +3,7 @@
  "name": "Exercise Science, A.S.",
  "url": "https://catalog.uvu.edu/science/exercise-science-outdoor-recreation/exercise-science-as/",
  "catalogYear": "2026-2027",
- "fetched": "2026-10-18",
+ "fetched": "2026-12-30",
  "totalCredits": 60,
  "requirements": [
   {
@@ -213,23 +213,10 @@
    "src": "Discipline Core Requirements (15 credits) › EXSC 2700G Foundations of Exercise Science | 3"
   },
   {
-   "type": "choice",
+   "type": "placeholder",
    "area": "Elective Requirements",
    "label": "Any 1000-level course or higher",
-   "pick": {
-    "credits": 12
-   },
    "credits": 12,
-   "options": [
-    {
-     "codes": [
-      "CHEM 1215",
-      "CHEM 1210"
-     ],
-     "credits": 5,
-     "fromText": true
-    }
-   ],
    "src": "Elective Requirements (12 credits) › Any 1000-level course or higher | 12",
    "notes": [
     "Must include CHEM 1215 if taking CHEM 1210 for the Physical Science GE distribution"
@@ -327,12 +314,14 @@
      "text": "Social/Behavioral Science Distribution"
     },
     {
-     "label": "General Elective",
-     "credits": 3
+     "label": "Any 1000-level course or higher",
+     "credits": 3,
+     "text": "General Elective"
     },
     {
-     "label": "General Elective",
-     "credits": 3
+     "label": "Any 1000-level course or higher",
+     "credits": 3,
+     "text": "General Elective"
     }
    ]
   },
@@ -352,12 +341,14 @@
      "credits": 3
     },
     {
-     "label": "General Elective",
-     "credits": 3
+     "label": "Any 1000-level course or higher",
+     "credits": 3,
+     "text": "General Elective"
     },
     {
-     "label": "General Elective",
-     "credits": 3
+     "label": "Any 1000-level course or higher",
+     "credits": 3,
+     "text": "General Elective"
     }
    ]
   }

@@ -3,7 +3,7 @@
  "name": "Aviation Management, B.S.",
  "url": "https://catalog.uvu.edu/engineering-technology/aviation-science/aviation-management-bs/",
  "catalogYear": "2026-2027",
- "fetched": "2026-10-18",
+ "fetched": "2026-12-30",
  "totalCredits": 120,
  "requirements": [
   {
@@ -1152,5 +1152,15 @@
    ],
    "prereqMinGrade": "C"
   }
+ },
+ "admissionInfo": {
+  "text": "Students seeking admission to the program will be required to meet the following admissions requirements: (1) completion of ENGL 1010 or ENGH 1005 and 25 aviation credits with a grade of C+ or higher, and (2) an overall GPA of at least 2.5.",
+  "before": [
+   "ENGL 1010",
+   "ENGL 1005"
+  ],
+  "gated": [],
+  "beforeFrom": "matriculation section",
+  "minGrade": "C+"
  }
 }

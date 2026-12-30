@@ -6,9 +6,9 @@
 import { writeFile, readFile, mkdir, readdir } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { nameChoices, linkPlan, fillCredits, spliceCore, admissionInfo, splitPlanPairs, altCredits } from './lib/post.mjs';
+import { nameChoices, openLists, linkPlan, fillCredits, spliceCore, admissionInfo, splitPlanPairs, altCredits } from './lib/post.mjs';
 import { applyReadings } from './lib/readings.mjs';
-export { nameChoices, linkPlan, fillCredits, spliceCore, admissionInfo, splitPlanPairs, altCredits };
+export { nameChoices, openLists, linkPlan, fillCredits, spliceCore, admissionInfo, splitPlanPairs, altCredits };
 
 const CATALOG = 'https://catalog.uvu.edu';
 // FETCH_UA: the scheduled refresh (.github/workflows/refresh-programs.yml) reads under a plain name
@@ -288,6 +288,9 @@ export function parseTable(tbl, foot = {}) {
         inPrereq = false;
       }
       const instr = INSTR.test(label);
+      // "Education Courses: Must be completed with a grade of C or higher." after a list: the list is over, and
+      // the required rows under this heading carry the grade
+      if (group && !indented && !hrs && !instr && group.options.length && /\bcourses:? must be completed with a\b/i.test(label) && gradeIn(label)) { flushPending(); endGroup(); }
       // Inside a list, rows without credits are sub-headings ("CS Track", "Geography") or notes
       // ("Any other course approved by ..."). They never end the list; a non-indented course row does.
       if (group && (indented || !hrs)) {
@@ -744,7 +747,8 @@ export function matriculationSection(html) {
   const j = rest.slice(5).search(/<h[2-4][^>]*>|id="[a-z]+textcontainer"/);
   const sec = rest.slice(0, j < 0 ? 20000 : j + 5).replace(/<[^>]*$/, ''); // no half tag at the cut
   const t = text(sec.replace(/<(?:br|p|li|tr|div)[^>]*>/gi, ' ')).replace(/^(?:Program )?(?:Matriculation|Admissions?) Requirements?\s*/i, '');
-  if (!t) return null;
+  // "Matriculation Requirements" with only a second heading under it ("Admission Requirements"): that one's words
+  if (!t) return j < 0 ? null : matriculationSection(rest.slice(j + 5));
   const g = gradeIn(t);
   return { text: t.length > 1500 ? t.slice(0, 1499).trimEnd() + '…' : t, codes: [...new Set(codesIn(sec))], ...(g ? { minGrade: g } : {}) };
 }
@@ -933,6 +937,7 @@ export async function buildProgram(html, { id, name, url, catalogYear = null, ge
   splitPlanPairs(gradPlan, courses);
   altCredits(req.items, gradPlan, courses);
   nameChoices(req.items, gradPlan, courses);
+  openLists(req.items, gradPlan);
   linkPlan(req.items, gradPlan);
   const adm = admissionInfo(html, req.items, courses, gradPlan, matriculationSection(html));
   const prog = {
