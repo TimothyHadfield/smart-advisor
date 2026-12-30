@@ -1,5 +1,6 @@
 // Post-processing of a parsed UVU catalog program (after the course catalog is known).
 // Pure functions; used by scripts/fetch-program.mjs and scripts/fetch-all.mjs, tested in tests/parser.test.mjs.
+import { electiveKind } from '../../js/rules.js';
 
 // ---------- Gen Ed categories ----------
 // A choice in a Gen Ed area is recognised by the subjects of its options; its name then comes from the
@@ -223,6 +224,44 @@ export function linkPlan(items, gradPlan) {
     x.text = x.label;
     x.label = scored[0][0];
   }
+  linkElectives(items, gradPlan);
+}
+
+// "Humanities Distribution | 4 (Note: Fulfilled with Foreign Language 2020G/2020)": the note is the requirement, and only
+// `src` kept it (Anthropology BA, Art History BA). It becomes the row's text, as on the pages that put it in the name.
+export function languageNotes(items) {
+  let n = 0;
+  for (const it of items) {
+    if (it.type !== 'placeholder' || it.text || !/general\s+education/i.test(it.area || '') || /2020/.test(it.label)) continue;
+    const m = /\(Note: \(?(Fulfilled (?:with|by) [^()]*\bLanguage\b[^()]*2020[^()]*)\)?/i.exec(it.src || '');
+    if (m) { it.text = m[1].trim(); n++; }
+  }
+  return n;
+}
+
+// The sample plan's plain "Elective" / "General Elective" rows are the program's free electives ("Any course numbered
+// 1000 or higher | 28"), not the list that happens to share the word ("Any anthropology elective numbered 3000 or
+// higher", "COMM Elective"): Anthropology BA put its upper-division anthropology in the first semester. Works on
+// stored files too (a row's own words are in `text`). -> how many rows changed
+const BARE = /^(?:general |free )?electives?(?:\s*\(.*\))?$/i;
+export function linkElectives(items, gradPlan) {
+  const slots = items.filter((i) => i.type !== 'course'), mine = slots.filter((i) => !/general\s+education/i.test(i.area || ''));
+  const labels = new Set(slots.map((i) => i.label));
+  const rows = gradPlan.flatMap((t) => t.items).filter((x) => x.label && !x.code && BARE.test((x.text || x.label).trim()) && !labels.has(x.text || x.label));
+  let n = 0;
+  for (const upper of [false, true]) {
+    const some = rows.filter((x) => upper === /upper[- ]division/i.test(x.text || x.label));
+    if (!some.length) continue;
+    const kind = (i) => electiveKind(i.label, i.area) || (/^any course (?:numbered )?1000\b|\bfrom any department\b/i.test(i.label) ? 'any' : null);
+    let free = mine.filter((i) => i.type === 'placeholder' && kind(i) === 'any');
+    if (!free.length) free = mine.filter((i) => i.type === 'placeholder' && BARE.test(i.label));
+    if (!free.length) continue;
+    // several: the one whose credits are nearest to the rows' own
+    const sum = some.reduce((a, x) => a + (x.credits || 0), 0), off = (i) => Math.abs((i.credits || 0) - sum);
+    const to = free.sort((a, b) => off(a) - off(b))[0].label;
+    for (const x of some) if (x.label !== to) { x.text = x.text || x.label; x.label = to; n++; }
+  }
+  return n;
 }
 
 // ---------- emphasis pages without their core ----------

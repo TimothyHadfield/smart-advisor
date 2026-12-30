@@ -2,7 +2,7 @@
 // Program JSON comes from scripts/fetch-program.mjs.
 import { gatesOf, mainGate, STANDING_RULE } from './phases.js';
 import { seasonTable, offeredIn, offeredLabel, gradeMeets, electiveKind, courseLevel, isUpper, isBachelor, BACHELOR } from './rules.js';
-import { areasFor } from './gened.js';
+import { areasFor, languageRow } from './gened.js';
 import { admissionGrades } from './matric.js';
 export { planPhases } from './phases.js';
 
@@ -74,8 +74,11 @@ export function buildModel(program, opts = {}) {
   const reqCodes = new Set(program.requirements.filter((r) => r.type === 'course').flatMap((r) => [r.code, ...(r.alts || [])].map((c) => `${r.prog || ''}|${c}`)));
   // the program page's own "needs admission" list (admissionInfo.gated) adds the admission gate
   const admGated = new Set(program.admissionInfo?.gated || []);
+  // (a class its matriculation section asks for first can't wait for the admission itself: Architecture's ARC 2110,
+  // "Portfolio acceptance")
+  const admFirst = new Set(program.admissionInfo?.beforeFrom === 'matriculation section' ? (program.admissionInfo.before || []).filter((c) => !admGated.has(c)) : []);
   const gatesFor = (code, row) => {
-    const g = gatesOf(courses[code], row);
+    const g = gatesOf(courses[code], row).filter((x) => x !== 'admission' || !admFirst.has(code));
     return admGated.has(code) && !g.includes('admission') ? ['admission', ...g] : g;
   };
   program.requirements.forEach((r, i) => {
@@ -170,6 +173,8 @@ export function buildModel(program, opts = {}) {
     g.showOptions = opts.length <= MAX_OPTION_BOXES && opts.some((o) => codesOf(o.prereqs).some((x) => byCode[x]));
   }
   matchPlanLabels(program.gradPlan || [], units);
+  mapNamed(program.gradPlan || [], units, new Set([...reqCodes].map((k) => k.split('|')[1])));
+  secondHalf(program.gradPlan || [], units);
   linkWordPrereqs(units, courses);
   const mathStart = firstMath(units, courses);
   addOutsidePrereqs(units, byCode, courses, opts.gened, program.parts, mathStart, !!opts.mathPlacement);
@@ -189,7 +194,8 @@ function backCoreqs(courses) {
     const cq = c.coreqs || [];
     const t = String(c.coreqText || '');
     if (!cq.length || (cq.length > 1 && /\bor\b/i.test(t) && !/\band\b|[()]/i.test(t))) continue;
-    for (const y of cq) {
+    // (of "(DANC 4270R or 3270R) and ..." nothing is asked for by name)
+    for (const y of coreqsOf([x], [], courses).all) {
       const yc = courses[y];
       if (y === x || (yc && ((yc.coreqs || []).includes(x) || String(yc.coreqText || '').includes(x)))) continue;
       (back[y] ??= []).push(x);
@@ -207,6 +213,32 @@ function matchPlanLabels(terms, units) {
     const g = free.shift();
     if (g) g.planSem = s;
   }));
+}
+// A list whose own classes UVU's map names, enough of them to fill it (Ballet's "two semesters required" list: DANC 4210R in
+// semesters 7 and 8), has its place there, whatever row its name also fits.
+function mapNamed(terms, units, required) {
+  const rows = terms.flatMap((t, s) => t.items.filter((x) => x.code).map((x) => ({ s, code: x.code, credits: x.credits || 0 })));
+  const lists = units.filter((u) => u.kind === 'choice' && !u.tracks && u.credits > 0);
+  const own = (u) => new Set(u.options.flatMap((o) => [...o.codes, ...(o.alts || [])]).filter((c) => !required.has(c)));
+  for (const u of lists) {
+    const codes = own(u), mine = rows.filter((r) => codes.has(r.code));
+    if (!mine.length || mine.reduce((a, r) => a + r.credits, 0) < u.credits) continue;
+    if (lists.some((v) => v !== u && mine.some((r) => own(v).has(r.code)))) continue; // (it may stand for the other list)
+    u.planSem = mine[0].s;
+    u.planRows = mine.map(({ s, credits }) => ({ s, credits }));
+    u.named = true;
+  }
+}
+// "Ballet I or II" and then "Ballet II" again on a row of its own: the map's Ballet I semesters belong to the first row, and
+// the second one, which the map doesn't name, comes after them.
+function secondHalf(terms, units) {
+  const at = new Map();
+  terms.forEach((t, s) => t.items.forEach((x) => { if (x.code) at.set(x.code, s); }));
+  for (const u of units) {
+    if (u.kind !== 'course' || at.has(u.code) || u.codes.length > 1 || u.planSem === 99) continue;
+    const first = units.find((v) => v !== u && v.kind === 'course' && v.codes.includes(u.code) && at.has(v.code));
+    if (first) u.planSem = at.get(first.code) + (u.repeat || 1); // (the semester its last take falls in)
+  }
 }
 // Prereqs written in words that name a requirement of the program ("completion of a university-level
 // statistics course" -> the "University-level statistics course" group): that group is planned first.
@@ -293,7 +325,8 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts, ms = null, assu
     for (const c of codes) { all.add(c); if (u.kind !== 'choice' || !minors.has(u.prog)) sure.add(c); }
   }
   const geBoxes = gened?.areas ? units.filter((u) => u.kind === 'placeholder' && /general\s+education/i.test(u.area || ''))
-    .map((u) => ({ u, codes: new Set(areasFor(u.label).flatMap((k) => gened.areas.filter((a) => a.key === k).flatMap((a) => (a.courses || []).map((c) => c.code)))) }))
+    .map((u) => ({ u, codes: new Set(areasFor(u.label).flatMap((k) => gened.areas.filter((a) => a.key === k).flatMap((a) => (a.courses || []).map((c) => c.code)))
+      .filter((c) => languageRow(u) !== '2020' || /\b2020G?$/.test(c))) }))
     .filter((b) => b.codes.size) : [];
   // "or higher": a class the program already covers with a higher course of the same subject that builds on
   // it (EE's MATH 1210 needs MATH 1050 + 1060 or MATH 1080), so "ECE 1000 needs MATH 1060" adds no box.
@@ -963,12 +996,15 @@ function tighten(model, completed, opts, plan) {
   // (tries: the Move sheet makes ten plans at once)
   // (a program that wants every Gen Ed before admission: first with the Gen Eds left in their own places in line, or all
   // of them would crowd the major's first classes out of the first year)
-  for (const keepGened of model.program.admissionInfo?.beforeGened ? [true, 'starts', false] : [false]) {
+  // (soon: last of all, internships and capstones may come as early as other classes, and Gen Ed lists where there is room, when the
+  // plan would run longer)
+  for (const [keepGened, soon] of [...(model.program.admissionInfo?.beforeGened ? [[true], ['starts'], [false]] : [[false]]), [false, true]]) {
     const boost = new Map(opts.boost || []);
     for (let k = 0, p = plan; k < (opts.tries ?? TIGHTEN_TRIES); k++) {
       const goalAt = Math.min(goal, p.semesters.length - 1);
       for (const s of p.semesters.slice(goalAt)) for (const it of s.items) boost.set(it.id, (boost.get(it.id) || 0) + 1);
-      const used = { ...opts, boost: new Map(boost), ...(keepGened ? { keepGened } : {}) };
+      // (kept with the order itself, so locking a semester or moving a class starts from the same one)
+      const used = { ...opts, boost: Object.assign(new Map(boost), keepGened ? { keepGened } : {}, soon ? { soon } : {}) };
       p = makePinned(model, completed, used);
       if (p.semesters.length && asGood(p) && less(cost(p), cost(best.plan))) best = { plan: p, used };
       if (best.plan.semesters.length <= goal) break;
@@ -1077,6 +1113,14 @@ function planOnce(model, completed, opts) {
   const todo = [];
   // N credits as boxes of at most 4 (3s, then the rest), so a 52-credit elective spreads over semesters
   const chunksOf = (n) => { const out = []; let left = n; while (left > 0) { const c = left <= 4 ? left : 3; out.push(c); left -= c; } return out; };
+  // a run of one language: UVU's rows as its map has them (4, 4, 4, 4, 3, 3, 3), else fours (12 = 4 + 4 + 4)
+  const foursOf = (n, u) => {
+    const rows = (u.planRows || []).map((r) => r.credits);
+    if (rows.length && n === u.credits && rows.reduce((a, c) => a + c, 0) === n) return rows;
+    const out = [];
+    for (let left = n; left > 0; left -= 4) out.push(Math.min(4, left));
+    return out;
+  };
   // a repeatable course taken several times: one enrollment per semester, in order
   const pushRepeats = (it) => {
     const n = it.repeat > 1 ? it.repeat : 1;
@@ -1225,12 +1269,13 @@ function planOnce(model, completed, opts) {
       const cr = u.free ? Math.max(0, u.credits - (cover.get(u.id) || 0)) : u.credits;
       if (cr <= 0) continue;
       const ph = { ...u, credits: cr, unit: u, ...(u.suggest ? { title: `${u.suggest.join(' or ')} (needed for ${u.suggestFor.join(', ')})` } : {}) };
-      const ch = chunksOf(cr);
+      const run = languageRow(u) === 'run'; // (four-credit classes, one after another)
+      const ch = run ? foursOf(cr, u) : chunksOf(cr);
       // (the credits done already are the first ones; the upper-division share of a free elective comes last)
       let at = u.credits - cr;
       const piece = (c) => { const x = { planSem: u.planSem < 99 ? Math.max(u.planSem, rowSem(u, at)) : 99, ...(u.upperCr && u.upperCr < u.credits && at + c > u.credits - u.upperCr ? { upper: true } : {}) }; at += c; return x; };
       if (ch.length <= 1) todo.push({ ...ph, ...piece(cr) });
-      else ch.forEach((c, k) => todo.push({ ...ph, id: `${u.id}#${k}`, credits: c, order: u.order + k / 100, ...piece(c) }));
+      else ch.forEach((c, k) => todo.push({ ...ph, id: `${u.id}#${k}`, credits: c, order: u.order + k / 100, ...piece(c), ...(run && k ? { after: `${u.id}#${k - 1}` } : {}) }));
     } else if (u.kind === 'choice') {
       const mine = !u.tracks && sharedCodes.size ? u.options.filter((o) => o.codes.every((c) => sharedCodes.has(c))) : [];
       let left = choiceRemaining(u, mine.length ? new Set([...completed, ...mine.flatMap((o) => o.codes)]) : completed);
@@ -1275,7 +1320,51 @@ function planOnce(model, completed, opts) {
       const opts2 = optsLeft.map((o) => ({ ...o, prereqs: o.planPrereqs }));
       let at = Math.max(0, u.credits - left);
       const semOf = (c) => { const x = u.planSem < 99 ? Math.max(u.planSem, rowSem(u, at)) : 99; at += c; return x; };
-      if (left > 0) chunksOf(left).forEach((c, k) => todo.push({ id: `${u.id}#${k}`, kind: 'choice', label: u.label, title: u.title, credits: c, unit: u, order: u.order + k / 100, planSem: semOf(c), options: opts2, minGrade: u.minGrade, gateList: sharedGates(opts2) }));
+      // (a list UVU's map takes a credit at a time, semester after semester, as the map has it: Ballet's pointe class, a
+      // music ensemble)
+      const rows = u.named && left === u.credits && u.planRows.length > 1 && u.planRows.every((r) => r.credits < 3) && u.planRows.reduce((a, r) => a + r.credits, 0) === left ? u.planRows.map((r) => r.credits) : null;
+      if (left > 0) (rows || chunksOf(left)).forEach((c, k) => todo.push({ id: `${u.id}#${k}`, kind: 'choice', label: u.label, title: u.title, credits: c, unit: u, order: u.order + k / 100, planSem: semOf(c), options: opts2, minGrade: u.minGrade, gateList: sharedGates(opts2), ...(rows ? { onMap: true } : {}) }));
+    }
+  }
+  if (opts.boost?.soon) for (const x of todo) if (x.unit.named && /general\s+education/i.test(x.unit.area || '')) x.planSem = 99; // (tighten's last try)
+  {
+    // The Humanities row UVU fills with Foreign Language 2020 comes after the language classes before it (1010, 1020, 2010).
+    const run = todo.find((x) => x.kind === 'placeholder' && languageRow(x.unit) === 'run');
+    if (run) for (const x of todo) if (x.kind === 'placeholder' && languageRow(x.unit) === '2020' && x.unit !== run.unit) x.afterUnits = [...(x.afterUnits || []), run.unit.id];
+    // Levels of one class (Ballet Technique and Theory I, II, III, IV; the catalog names no prerequisite between them):
+    // the next level starts after the last take of the one before, unless UVU's own map has the two together.
+    const own = new Map(); // code -> the map's first row for it alone
+    (model.program.gradPlan || []).forEach((t, s) => t.items.forEach((x) => { if (x.code && !own.has(x.code)) own.set(x.code, s); }));
+    const runs = new Map();
+    for (const x of todo) {
+      if (!(x.kind === 'course' || x.kind === 'option') || !x.code || x.outside) continue;
+      const m = /^(.*?)[\s,-]+(I|II|III|IV|V|VI)$/.exec(String(courses[x.code]?.title || '').trim());
+      if (!m) continue;
+      const k = `${x.code.split(' ')[0]} ${m[1].toLowerCase()}`, n = ['I', 'II', 'III', 'IV', 'V', 'VI'].indexOf(m[2]);
+      if (!runs.has(k)) runs.set(k, []);
+      runs.get(k).push({ x, n });
+    }
+    for (const l of runs.values()) {
+      const levels = [...new Set(l.map((e) => e.n))].sort((a, b) => a - b);
+      // (numbers that UVU's map takes side by side are no order: Clinical Rotation II, III and IV)
+      const sems = levels.map((n) => own.get(l.find((e) => e.n === n).x.code)).filter((k) => k !== undefined);
+      if (sems.some((k, i) => i && k <= sems[i - 1])) continue;
+      for (let i = 1; i < levels.length; i++) {
+        const lo = l.filter((e) => e.n === levels[i - 1]).map((e) => e.x), hi = l.filter((e) => e.n === levels[i]).map((e) => e.x);
+        const a = own.get(lo[0].code), b = own.get(hi[0].code);
+        const taken = /\dR$/.test(lo[0].code) && /\dR$/.test(hi[0].code); // (technique classes, taken semester after semester)
+        if (b !== undefined && a !== undefined ? b <= a : !taken) continue;
+        // (only where the catalog is silent: a level with its own prerequisite already waits for the right classes)
+        const names = (x) => [...codesOf(x.precoreqs), ...(x.coreqs || [])];
+        if (!taken && hi.some((x) => names(x).length)) continue; // (its lab or partner sets the semester)
+        // (a technique class whose prerequisite is the level below: after its last take too, unless a partner with a row of
+        // its own sets the semester)
+        const row = (c) => todo.some((y) => y.kind === 'course' && (y.codes || []).includes(c));
+        if (hi.some((x) => codesOf(x.prereqs).length && !(taken && !(courses[x.code]?.coreqs || []).some(row))) || lo.some((x) => names(x).some((c) => hi.some((y) => (y.codes || []).includes(c)))) || hi.some((x) => names(x).some((c) => lo.some((y) => (y.codes || []).includes(c))))) continue;
+        const first = hi.find((x) => !x.after);
+        if (first && first.unit === lo[0].unit) { if (!names(first).length) first.after = lo.at(-1).id; } // (both picked from one list)
+        else if (first) first.afterUnits = [...(first.afterUnits || []), lo[0].unit.id];
+      }
     }
   }
   // courses this plan schedules (a track's courses count; other tracks' do not)
@@ -1347,7 +1436,7 @@ function planOnce(model, completed, opts) {
       p.narrow = (p.narrow || p.options).filter((o) => w.l.includes(o));
       const code = w.x.label;
       if (!(p.narrowFor ??= []).includes(code)) p.narrowFor.push(code);
-      if (w.x.planSem < 99) p.planSem = Math.min(p.planSem ?? 99, Math.max(0, w.x.planSem - 1));
+      if (w.x.planSem < 99) p.planSem = Math.min(p.planSem ?? 99, Math.max(0, w.x.planSem - (w.e === w.x.precoreqs ? 0 : 1)));
       const mine = new Set(w.l.flatMap((o) => [...o.codes, ...o.alts]));
       for (const y of pieces) if (y !== p) y.boxCodes = (y.boxCodes || []).filter((c) => !mine.has(c));
       if (p.narrow.length === 1) single.add(p.narrow[0].codes.find((c) => codesOf(w.e).includes(c)) || p.narrow[0].codes[0]);
@@ -1409,6 +1498,18 @@ function planOnce(model, completed, opts) {
   // (degree-size programs only: a minor's or certificate's sample plan is spread over a whole degree)
   const sequenced = programCredits(model) >= 60;
   let early = sequenced;
+  // Internships, capstones and classes for seniors have nothing in the catalog's prerequisites to hold them back
+  // ("Culinary Arts Institute Director Approval", "Senior Standing"): not sooner than UVU's map has them (one semester sooner when the
+  // plan would run longer otherwise).
+  const lateMemo = new Map();
+  const onTime = (it) => {
+    let v = lateMemo.get(it);
+    if (v === undefined) {
+      const c = it.kind === 'course' || it.kind === 'option' ? courses[it.code ?? it.codes?.[0]] : null;
+      lateMemo.set(it, v = !!it.onMap || !!c && !it.after && (/\b(?:internship|capstone|practicum)\b/i.test(c.title || '') || /\bsenior (?:standing|status)\b/i.test(c.prereqText || '')));
+    }
+    return v;
+  };
   // a page's own matriculation list can name classes its sample plan puts late: those keep the sample-plan
   // order (the Apply step simply waits for them) instead of jumping ahead of earlier classes
   const listedGate = gate.listed;
@@ -1499,11 +1600,11 @@ function planOnce(model, completed, opts) {
     const needs = (it) => {
       const want = new Set([...codesOf(it.prereqs), ...codesOf(it.precoreqs), ...(it.coreqs || [])]);
       return todo.filter((x) => x !== it && (gives(x).some((c) => want.has(c)) || x.id === it.after || (it.afterUnits || []).includes(x.unit.id)
-        || (!gate.open && isAdm(it) && gate.before(x) && !(opts.keepGened === true && gate.gened.has(x.unit.id))) || (isStd(it) && !standing.fromStart && standing.waits(x))));
+        || (!gate.open && isAdm(it) && gate.before(x) && !(opts.boost?.keepGened === true && gate.gened.has(x.unit.id))) || (isStd(it) && !standing.fromStart && standing.waits(x))));
     };
     const line = todo.filter((x) => up.has(x.id));
     for (let i = 0; i < line.length && i < 5000; i++) for (const x of needs(line[i])) if ((up.get(x.id) || 0) < up.get(line[i].id)) { up.set(x.id, up.get(line[i].id)); line.push(x); }
-    if (opts.keepGened === 'starts') { const top = Math.max(...up.values()); for (const x of todo) if (x.planSem === 0 && !gate.gened.has(x.unit.id) && height.get(x.id) >= 2) up.set(x.id, top); }
+    if (opts.boost?.keepGened === 'starts') { const top = Math.max(...up.values()); for (const x of todo) if (x.planSem === 0 && !gate.gened.has(x.unit.id) && height.get(x.id) >= 2) up.set(x.id, top); }
   }
   const upOf = (it) => up.get(it.id) || 0;
   const sortKey = (a, b) => first(a) - first(b) || (sp?.lead && soft ? hardId.has(b.id) - hardId.has(a.id) : 0)
@@ -1546,7 +1647,7 @@ function planOnce(model, completed, opts) {
       // "A or B": one that runs this season must also have its own prereqs met (MUSC 3415 or 3416, 3416 needs 3415)
       if (!anySeason && seasons && it.kind === 'course' && it.codes.length > 1 && it.altPrereqs && !it.after && !(it.repeat > 1) && !it.needHalf
         && !it.codes.some((c) => offeredIn(seasons, [c], term.season) && evalReq(it.altPrereqs[c], before, inProgram) && altCoOk(it, c))) return false;
-      if (early && first(it) === 2 && it.cohort == null && it.planSem < 99 && it.planSem - planBase > semesters.length + EARLY_SLACK + Math.min(2, upOf(it))) return false;
+      if (early && first(it) === 2 && it.cohort == null && it.planSem < 99 && it.planSem - planBase > semesters.length + (it.onMap ? 0 : onTime(it) && !opts.boost?.soon ? Math.min(1, upOf(it)) : EARLY_SLACK + Math.min(2, upOf(it)))) return false;
       if (isAdm(it) && !open) return false;
       if (isStd(it) && !hasStanding) return false;
       if (lastIds.has(it.id) && lastWait(sem.items)) return false;
@@ -1721,8 +1822,10 @@ function planOnce(model, completed, opts) {
   const apart = [];
   for (const s of semesters) {
     const here = new Set(s.items.flatMap(gives));
+    // (one of a list, "DANC 4210R or 4230R": any piece of the list in the same semester is that class)
+    const listed = s.items.flatMap((x) => (x.kind === 'choice' ? x.options.flatMap((o) => o.codes) : []));
     for (const x of s.items) if (!x.after && ((x.coreqs || []).some((c) => planCodes.has(c) && !here.has(c) && together(x, c))
-      || !looseReq(x.coreqAny, here, (c) => planCodes.has(c)))) apart.push(x.id);
+      || !looseReq(x.coreqAny, new Set([...here, ...listed]),(c) => planCodes.has(c)))) apart.push(x.id);
   }
   const totalLeft = semesters.reduce((s, x) => s + x.credits, 0);
   for (const x of low) warnings.push(`${x.code}: a ${x.grade} is below the ${x.min} this requirement needs, so the plan takes it again`);
@@ -1930,7 +2033,8 @@ function gateSetup(model, todo, completed, opts) {
   const listed = program.applyPrereqs || program.gate?.codes || (info?.beforeFrom === 'matriculation section' ? info.before : null);
   let set;
   if (Array.isArray(listed) && listed.length) { set = units.filter((u) => codesIn(u).some((c) => listed.includes(c))); out.listed = true; }
-  else if (firstGate < 99) set = units.filter((u) => (u.kind === 'course' || u.kind === 'choice') && u.planSem < firstGate && lower(u));
+  // (a Gen Ed list, placed by the class the map names for it, isn't asked for: no more than the Gen Ed rows without a list)
+  else if (firstGate < 99) set = units.filter((u) => (u.kind === 'course' || (u.kind === 'choice' && !(u.named && /general\s+education/i.test(u.area || '')))) && u.planSem < firstGate && lower(u));
   else set = units.filter((u) => u.kind === 'course' && lower(u));
   // "all Pre-Professional and General Education courses" (admissionInfo.beforeAll): the free electives can still wait
   if (info?.beforeAll && firstGate < 99) set = [...new Set([...set, ...units.filter((u) => u.planSem < firstGate && lower(u) && !/elective/i.test(u.area || ''))])];
@@ -1945,6 +2049,12 @@ function gateSetup(model, todo, completed, opts) {
   }
   void gatedUnits;
   if (!out.listed && firstGate < 99) out.firstGate = firstGate;
+  // (a class taken together with one the map puts at the first gated class or later can't be asked for before it either:
+  // Ballet's DANC 2210R goes with Ballet II)
+  if (!out.listed && firstGate < 99) {
+    const late = (c) => { const vs = units.filter((v) => v.kind === 'course' && v.codes.includes(c)); return vs.length && !vs.some((v) => v.code === c && v.planSem < firstGate); };
+    set = set.filter((u) => u.kind !== 'course' || gened.has(u.id) || !(u.planCoreqs || []).some(late));
+  }
   for (const u of set) if (!blocked.has(u.id) && !unitDone(u, completed)) out.applyUnits.add(u.id);
   // What UVU's own map puts at or after the first gated class doesn't come before the application: the later takes of
   // a class taken every semester (Ballet's DANC 2210R four times), and the later pieces of a list the map spreads out

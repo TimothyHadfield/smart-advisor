@@ -7,7 +7,7 @@
 // (over()), so a class the audit has counts once, removing a score takes back exactly what it gave, and an old save
 // without the setting is unchanged. A line UVU's page leaves unclear ("ask") counts for nothing.
 
-import { areasFor } from './gened.js';
+import { areasFor, languageRow } from './gened.js';
 
 export const MAX_ENTRIES = 60;
 /** The saved list, cleaned: known shape, one row per exam (the newest). */
@@ -70,7 +70,7 @@ export function evaluate({ entries, data, real = new Set(), inProgram = () => fa
       if (g.elective) return dup || held.has(bare(g.code)) && real.has(g.code) ? { ...o, how: 'have' } : { ...o, how: 'elective', key: `credit:${g.credits}:${e.id}/${g.code}` };
       if (held.has(bare(g.code))) return { ...o, how: 'have' };
       if (giLast(g.code)) return { ...o, how: 'ask', why: 'Doesn’t fill Global/Intercultural' };
-      const box = inProgram(g.code) || !g.ge ? null : boxes.find((b) => !filled.has(b.id) && !/global|intercultural/i.test(b.label) && areasFor(b.label).includes(g.ge) && boxOk(b, g.code));
+      const box = inProgram(g.code) || !g.ge ? null : boxes.find((b) => !filled.has(b.id) && !/global|intercultural/i.test(b.label) && areasFor(b.label).includes(g.ge) && (languageRow(b) !== '2020' || /\b2020G?$/.test(g.code)) && boxOk(b, g.code));
       if (box) { filled.add(box.id); return { ...o, how: 'box', box: box.id, label: box.label }; }
       return { ...o, how: inProgram(g.code) ? 'class' : 'elective', key: g.code };
     });

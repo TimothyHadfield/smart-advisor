@@ -39,9 +39,11 @@ for (const [id, start, n, why] of [
   ['music-bs', 'Fall', 8, 'a chain of classes left in the general order'],
   ['digital-audio-bs', 'Fall', 8, 'the application waited for a list UVU spreads over the whole degree'],
   ['web-design-development-interaction-user-experience-emphasis-bs', 'Fall', 8, 'the application waited for a list UVU spreads over the whole degree'],
-  ['respiratory-therapy-bs', 'Fall', 8, 'the 13-credit summer block was cut at 9 credits'],
+  // (nine, as UVU's own map has it: every Gen Ed comes before Apply, and the science chain before it takes four semesters)
+  ['respiratory-therapy-bs', 'Fall', 9, 'the 13-credit summer block was cut at 9 credits'],
   ['special-education-mild-moderate-severe-autism-studies-bs', 'Fall', 9, 'a class that doesn\'t run that season held the next program block up'],
-  ['occupational-therapy-assistant-bs', 'Spring', 8, 'CHEM 1110 planned next to the CHEM 1210 the program has'],
+  // (nine since every Gen Ed comes before Apply, as UVU asks; eight only by leaving some for after the program)
+  ['occupational-therapy-assistant-bs', 'Spring', 9, 'CHEM 1110 planned next to the CHEM 1210 the program has'],
 ]) test(`${id}, ${start} start: ${n} semesters at most (${why})`, () => {
   const r = get(id, start);
   assert.ok(r, 'the program is there');

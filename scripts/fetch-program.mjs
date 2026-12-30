@@ -6,7 +6,7 @@
 import { writeFile, readFile, mkdir, readdir } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { nameChoices, openLists, linkPlan, fillCredits, spliceCore, admissionInfo, splitPlanPairs, altCredits } from './lib/post.mjs';
+import { nameChoices, openLists, linkPlan, languageNotes, fillCredits, spliceCore, admissionInfo, splitPlanPairs, altCredits } from './lib/post.mjs';
 import { applyReadings } from './lib/readings.mjs';
 export { nameChoices, openLists, linkPlan, fillCredits, spliceCore, admissionInfo, splitPlanPairs, altCredits };
 
@@ -949,6 +949,7 @@ export async function buildProgram(html, { id, name, url, catalogYear = null, ge
   nameChoices(req.items, gradPlan, courses);
   openLists(req.items, gradPlan);
   linkPlan(req.items, gradPlan);
+  languageNotes(req.items);
   const adm = admissionInfo(html, req.items, courses, gradPlan, matriculationSection(html));
   const prog = {
     id, name: programName(html, name), url, ...(catalogYear ? { catalogYear } : {}), fetched: new Date().toISOString().slice(0, 10),

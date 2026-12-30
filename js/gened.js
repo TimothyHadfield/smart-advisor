@@ -27,6 +27,21 @@ export function areasFor(label) {
   return GE_WORDS.filter(([, re]) => re.test(s)).map(([k]) => k);
 }
 
+// What a row says about languages, in UVU's own words (label + note):
+//   'run'   one language, class after class: "One Foreign Language", "Language Requirement", "8 credits of the same
+//           Foreign Language"
+//   '2020'  a Gen Ed row that a fourth-semester language class fills: "Humanities (Fulfilled with Foreign Language 2020G/2020)"
+//   'other' "Humanities Distribution (non-language courses only)"
+//   null    nothing
+export function languageRow(node) {
+  const s = `${node?.label || ''} ${node?.title || ''}`;
+  if (!/language/i.test(s)) return null;
+  if (/general\s+education/i.test(node.area || '')) return /non-language/i.test(s) ? 'other' : /\blanguage\b[^,;.]*\b2020|\b2020G?\b[^,;.]*\blanguage\b/i.test(s) ? '2020' : null;
+  if (/\belectives?\b|any courses|\bliterature\b|not previously/i.test(s)) return null;
+  return /\b(?:one|same|a second) (?:foreign )?language\b|\bforeign language courses in\b|^(?:foreign )?language(?: requirement\b.*)?$|same foreign language/i.test(String(node.label || '').trim()) ? 'run' : null;
+}
+const LANG = /^(?:ASL|CHIN|FREN|GER|GRK|JPNS|LATN|PORT|RUS|SPAN|LANG) /;
+
 /**
  * The class list for a flowchart box, or null when it has none.
  *   node   : a planner unit (placeholder / choice) with label, area, options
@@ -51,6 +66,8 @@ export function genEdList(node, gened, { aas = false, courses = {} } = {}) {
   const areas = gened?.areas || [];
   const groups = keys.map((k) => areas.find((a) => a.key === k && !!a.aas === aas) || areas.find((a) => a.key === k && !a.aas)).filter(Boolean)
     .map((a) => ({ key: a.key, name: a.name, courses: a.courses }));
+  const lang = languageRow(node);
+  if (lang) for (const g of groups) if (g.key === 'hum') g.courses = g.courses.filter((c) => (lang === '2020' ? LANG.test(c.code) && /\b2020G?$/.test(c.code) : lang === 'other' ? !LANG.test(c.code) : true));
   if (!groups.length) return null;
   return { name: node.label, groups };
 }
