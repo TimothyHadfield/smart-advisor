@@ -141,3 +141,33 @@ export function plannedPicks(plan, saved, listFor, taken = new Set()) {
   for (const [id, code] of left) for (const it of items) if (it.unitId === pickUnit(id) && !out.has(it.id) && put(it, code)) break;
   return out;
 }
+
+// The credits a chosen class counts for: its own, not the row's (HIST 2700 + 2710 are 6). One the catalog gives a range
+// ("1 to 6 credits") counts for the row's credits, as far as the range goes.
+export function pickCredits(pick, row, courses = {}) {
+  const c = pick.codes.length === 1 ? courses[pick.codes[0]] : null;
+  if (pick.credits == null) return row;
+  return c?.creditsMax > pick.credits ? Math.min(c.creditsMax, Math.max(pick.credits, row)) : pick.credits;
+}
+// The plan with the classes chosen for its rows, each at its own credits, so a semester's total and the credit limit are
+// true. make(sizes) -> the plan · lay(plan) -> plannedPicks · -> { plan, got, sizes } (sizes null: every row fits)
+export function planWithPicks(make, lay, courses = {}) {
+  let sizes = null, plan = make(null), got = lay(plan);
+  for (let k = 0; k < 4; k++) {
+    const next = { ...(sizes || {}) };
+    let off = false;
+    for (const s of plan.semesters) for (const it of s.items) if (got.has(it.id) && next[it.id] == null) {
+      next[it.id] = pickCredits(got.get(it.id), it.credits, courses);
+      if (next[it.id] !== it.credits) off = true;
+    }
+    if (!off) break;
+    sizes = next; plan = make(sizes); got = lay(plan);
+  }
+  return { plan, got, sizes };
+}
+// The credits of one of a plan row's classes, for the Schedule: the row's own when it is one class (Culinary's internship
+// is 6 of its 1 to 8 credits), the catalog's when the row is two; null: ask the catalog
+export function classCredits(it, code) {
+  const codes = it.pick?.codes || it.codeList || (it.code ? [it.code] : it.codes || []);
+  return codes.length === 1 && codes[0] === code ? it.credits ?? null : null;
+}

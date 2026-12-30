@@ -936,6 +936,7 @@ export const termLabel = (t) => `${t.season} ${t.year}`;
 //              around them. Never past a rule (prereqs, seasons, credits, gates, locks): a move that can't hold is
 //              dropped, the class flows as usual, and plan.unmet says why
 //   locks      {"Fall 2027": [item ids]} locked semesters: exactly those classes, nothing added
+//   sizes      {item id: credits} rows with a class chosen: that class's own credits
 //   hard       (item, partners) => true for a hard class (js/difficulty.js isHard): the plan spreads them over the
 //              semesters, but never graduates later, breaks a rule, or makes more part-time semesters for it
 // Order of placement: the catalog's sample-plan semester first, then the longest prereq chain.
@@ -1326,6 +1327,7 @@ function planOnce(model, completed, opts) {
       if (left > 0) (rows || chunksOf(left)).forEach((c, k) => todo.push({ id: `${u.id}#${k}`, kind: 'choice', label: u.label, title: u.title, credits: c, unit: u, order: u.order + k / 100, planSem: semOf(c), options: opts2, minGrade: u.minGrade, gateList: sharedGates(opts2), ...(rows ? { onMap: true } : {}) }));
     }
   }
+  if (opts.sizes) sizeRows(todo, opts.sizes, chunksOf);
   if (opts.boost?.soon) for (const x of todo) if (x.unit.named && /general\s+education/i.test(x.unit.area || '')) x.planSem = 99; // (tighten's last try)
   {
     // The Humanities row UVU fills with Foreign Language 2020 comes after the language classes before it (1010, 1020, 2010).
@@ -1958,6 +1960,27 @@ function courseCredits(u, code, courses) {
   if (code !== u.code) return own;
   const others = u.codes.filter((k) => k !== code).map((k) => courses[k]?.credits);
   return row !== own && others.includes(row) ? own : u.credits;
+}
+
+// The rows a class is chosen for count that class's credits (HIST 2700 + 2710 are 6 in a 3-credit row). A list that asks
+// for credits still asks for the same number: its open rows take what is left (none left: they go; some left and no
+// open row: one more). sizes: { row id: credits }, from js/gened.js planWithPicks.
+function sizeRows(todo, sizes, chunksOf) {
+  const lists = new Map(), key = (id) => id.replace(/([#.])\d+$/, '$1');
+  for (const x of todo) if (x.kind === 'choice' && x.unit?.pick?.credits != null) lists.set(key(x.id), [...(lists.get(key(x.id)) || []), x]);
+  const total = (l) => l.reduce((a, x) => a + x.credits, 0);
+  const asked = new Map([...lists].map(([k, l]) => [k, total(l)]));
+  for (const x of todo) if (sizes[x.id] != null) x.credits = sizes[x.id];
+  for (const [k, l] of lists) {
+    const num = (id) => Number(/\d+$/.exec(id)?.[0] ?? 0), last = l.at(-1);
+    const add = (n, credits) => { const x = { ...last, id: k + n, credits, order: last.order + (n - num(last.id)) / 1000 }; todo.splice(todo.indexOf(l.at(-1)) + 1, 0, x); l.push(x); };
+    // (a row added before, and a class chosen for it)
+    for (const id of Object.keys(sizes)) if (key(id) === k && num(id) > num(last.id)) add(num(id), sizes[id]);
+    if (total(l) === asked.get(k)) continue;
+    const open = l.filter((x) => sizes[x.id] == null), parts = chunksOf(Math.max(0, asked.get(k) - total(l.filter((x) => sizes[x.id] != null))));
+    parts.forEach((c, i) => { if (open[i]) open[i].credits = c; else add(Math.max(...l.map((x) => num(x.id))) + 1, c); });
+    for (const x of open.slice(parts.length)) todo.splice(todo.indexOf(x), 1);
+  }
 }
 
 // The track a student chose for a group (opts.tracks[groupId], or opts.track when the group has that name).

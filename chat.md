@@ -1,12 +1,6 @@
 # Smart Advisor — chat log (for Claude)
 
-_One entry per session, newest at the bottom, capped at 60 KB. Older entries are in `docs/archive/chat-archive.md`. The current state is in `progress.md`._
-
-## 2026-10-22 · Seasons as a rule (builder `seasons`)
-- **Asked (Tim, via manager):** "a bunch of the classes in certain majors ... are sometimes only offered specific semesters (fall or spring)"; "could you also fix the cite so it only allows classes that are offered those semesters to be taken in the stated semesters?"
-- **Built:** `docs/seasons-plan.md`; `scripts/build-seasons.mjs` rewritten (per-subject Banner fetch, 3 newest terms per season, section counts, reuses finished terms, 25-row fallback); `data/seasons.json` 9 terms / 4,214 courses; `js/planner.js` hard season rule ("A or B" season-aware, coreqs with no common season split, forced Summer for Summer-only classes); plan row hover title shows "Usually … only"; weekly `refresh-data.yml` rebuilds seasons; `docs/research.md` "login-only" claim corrected.
-- **Verified how (2026-10-22):** `tests/seasons.test.mjs` 22/22 on new code, 3 fail on old code with the same data (Summer-only, "A or B", all-programs sweep: 445 off-season placements in 144 plans → 0); EE flowchart vs Banner 23/24 on Fall/Spring; full suite 1175 pass / 0 fail / 1 skipped; phone-view 393 px + desktop of EE plan, ECE 3780 class sheet, Schedule "+ Add class" search "ECE 3780" in Fall 2026 = No match.
-- **Open:** see progress.md NOT verified (posted-term gap, ECE 4900 disagreement, forced Summer has no note, Action not yet run on GitHub).
+_One entry per session, newest at the bottom, capped at 60 KB. Older entries are in `docs/archive/chat-archive.md` and `chat-archive-2026-12-30.md`. The current state is in `progress.md`._
 
 ## 2026-10-17 · Manager batch 1 (sweep leftovers)
 - **Asked (via manager, Tim's standing go):** "any fixes or improvements you feel confident about go ahead and do."
@@ -254,4 +248,5 @@ _One entry per session, newest at the bottom, capped at 60 KB. Older entries are
 - **Fixed:** the Schedule hid every row that wasn't one fixed class; a Gen Ed chosen for a later semester was marked taken (credits fell to 117); "apply after these classes" with no Apply row; Psychology B.A.'s language row called "ASL elective"; a new student offered ASL 2020G without its prerequisite; Commercial Music never mentioned its audition (UVU: "Pass performance audition, portfolio review, and interview with music faculty.").
 - **Causes worth knowing:** the parser took "required for matriculation" and "complete ... before they are formally admitted" as "needs admission", which put Apply before the first semester. Health Science isn't an admission program: the flag came from a loose sentence. Graduate, audition and first-come programs have no step to place, so their line says "before these classes". 21 program files reread with `scripts/regate.mjs`.
 - **Accepted:** Special Education 2025-26, Spring start, is 3 semesters longer than UVU's sample (was 1): UVU wants all Gen Ed and pre-professional classes done before applying, and the program classes run in Fall only.
+- **Follow-up, same day (re-test, one builder):** eight findings, each fixed for every program; counts, causes and UVU's unclear pages in `docs/class-order-plan.md` "Re-test". Graduate degrees stay hidden (since 2026-10-15, 7a603c8; no decision by Tim is on file): only reported.
 - **Tim could redirect:** "3 of 5 classes chosen · 9 of 15 cr"; "Choose a class" on Schedule rows; "ANTH 1020 planned for Spring 2027"; "Requires admission — apply before these classes." / "— audition before these classes."; labels "Foreign Language", "Second language", "Free elective".

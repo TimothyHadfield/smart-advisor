@@ -89,7 +89,8 @@ for (const desktop of [false, true]) test(`${desktop ? 'laptop' : 'phone'}: a pl
   const line = await p.$eval('#scList .sc-open', (e) => e.innerText);
   const m = /^(\d+) of (\d+) classes chosen · ([\d.]+) of ([\d.]+) cr$/.exec(line);
   assert.ok(m, line);
-  assert.equal(+m[2], sem.rows.length); assert.equal(+m[2] - +m[1], open.length); assert.equal(+m[4], sem.cr);
+  // chosen = the classes with a section (a Full one, or one with no sections yet, isn't)
+  assert.equal(+m[2], sem.rows.length); assert.equal(+m[1], seen.filter(([r, t]) => !r && /CRN \d/.test(t)).length); assert.equal(+m[4], sem.cr);
   assert.ok(await p.$eval('#scList .sc-open', (e) => e.getBoundingClientRect().bottom < innerHeight), 'seen without scrolling');
   await shot(p, `sched-${n}`);
   // choose one more from here; it joins the classes
@@ -198,5 +199,84 @@ test('"Rated easiest" never offers a new student Intermediate ASL', async () => 
   await p.waitForSelector('#clsFacts .ez');
   const t = await p.$eval('#clsFacts .ez', (e) => e.innerText);
   assert.doesNotMatch(t, /2020G/);
+  await p.context().close();
+});
+
+// The same number in the plan and on the Schedule (re-test, 2026-12-30: HIST 2700 + 2710 was 3 in one and 6 in the other)
+const LINE = /^(\d+) of (\d+) classes chosen · ([\d.]+) of ([\d.]+) cr$/;
+const crOf = (t) => +/ ([\d.]+) cr\b/.exec(t.replace(/\s+/g, ' '))?.[1];
+for (const desktop of [false, true]) test(`${desktop ? 'laptop' : 'phone'}: a row filled with two classes counts both, in the plan and on the Schedule`, async () => {
+  const n = desktop ? 'laptop' : 'phone', ACC = 'accounting-bs', p = await page(NEW(ACC), desktop);
+  await go(p, 'flow'); await planTab(p, desktop);
+  const before = (await plan(p))[0], row = before.rows.find((r) => /american inst/i.test(r[1]));
+  assert.ok(row, JSON.stringify(before)); assert.equal(row[2], 3);
+  const pick = async () => {
+    await p.click(`#sems li[data-item="${row[0]}"]`);
+    await p.waitForSelector('#clsDlg[open]'); await p.click('#clsPick'); await p.waitForSelector('#geDlg[open]');
+    await p.click('#geList button[data-code="HIST 2700 + HIST 2710"]');
+  };
+  await pick();
+  await p.waitForFunction((id) => +document.querySelector(`#sems li[data-item="${id}"]`).lastElementChild.textContent === 6, row[0]);
+  const all = await plan(p), sem = all.find((s) => s.rows.some((r) => r[0] === row[0]));
+  for (const s of all) { assert.ok(s.cr <= 16, `${s.term} ${s.cr}`); assert.equal(s.cr, s.rows.reduce((a, r) => a + r[2], 0), s.term); }
+  assert.match(await p.$eval('#clsMeta', (e) => e.innerText), /^6 credits/);
+  await shot(p, `pair-plan-${n}`);
+  await back(p); await go(p, 'sched'); await p.waitForSelector('#scList .sc-open');
+  assert.equal(+LINE.exec(await p.$eval('#scList .sc-open', (e) => e.innerText))[4], all[0].cr, 'the Schedule\'s total is the semester\'s');
+  if (sem === all[0]) for (const c of ['HIST 2700', 'HIST 2710']) assert.equal(crOf(await p.locator('#scList button[data-i]', { hasText: c }).innerText()), 3);
+  await shot(p, `pair-sched-${n}`);
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});
+
+test('a class with a range of credits shows the plan\'s number on the Schedule (Resort Management: HM 4810R is 4 of 1 to 8)', async () => {
+  const p = await page(NEW('resort-management-undergraduate-certificate'), true);
+  await go(p, 'flow');
+  const row = (await plan(p))[0].rows.find((r) => /^HM 4810R/.test(r[0]));
+  assert.ok(row[2] > 1);
+  await back(p); await go(p, 'sched');
+  const li = p.locator('#scList button[data-i]', { hasText: 'HM 4810R' });
+  await li.waitFor();
+  assert.equal(crOf(await li.innerText()), row[2]);
+  await p.context().close();
+});
+
+test('"N of M classes chosen" counts only classes with a section: a Full one isn\'t chosen yet', async () => {
+  const p = await page(NEW(), false);
+  // every ENGL 1010 section of the term full
+  await p.route(/\/data\/sections\/\d+\.json/, async (r) => {
+    const res = await r.fetch(), d = await res.json();
+    for (const s of d.sections) if (s.subj === 'ENGL' && /^1010/.test(s.num)) s.seats = 0;
+    await r.fulfill({ response: res, json: d });
+  });
+  await go(p, 'sched'); await p.waitForSelector('#scList .sc-open');
+  const got = await p.$$eval('#scList button.sc-row', (l) => l.map((b) => ({ open: !!b.dataset.row, off: b.classList.contains('off'), text: b.innerText })));
+  assert.ok(got.some((x) => x.off && /ENGL 1010/.test(x.text) && /Full/.test(x.text)), JSON.stringify(got));
+  const m = LINE.exec(await p.$eval('#scList .sc-open', (e) => e.innerText));
+  assert.equal(+m[1], got.filter((x) => !x.open && !x.off).length);
+  assert.equal(+m[2], got.length);
+  assert.equal(+m[3], got.filter((x) => !x.open && !x.off).reduce((a, x) => a + crOf(x.text), 0));
+  await shot(p, 'full-phone');
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});
+
+for (const desktop of [false, true]) test(`${desktop ? 'laptop' : 'phone'}: Taken in the open sheet changes its Status at once, and back`, async () => {
+  const p = await page(NEW(), desktop);
+  await go(p, 'flow'); await planTab(p, desktop);
+  const row = (await plan(p))[0].rows.find((r) => /social|humanities|arts/i.test(r[1]));
+  await p.click(`#sems li[data-item="${row[0]}"]`);
+  await p.waitForSelector('#clsDlg[open]'); await p.click('#clsPick'); await p.waitForSelector('#geDlg[open]');
+  const code = await chooseFree(p, () => p.click('#clsPick'));
+  const facts = () => p.$eval('#clsFacts', (e) => e.innerText.replace(/\s+/g, ' '));
+  assert.match(await facts(), /Planned/);
+  await p.evaluate(() => document.querySelector('#clsTaken').click());
+  assert.doesNotMatch(await facts(), /Planned|Move/);
+  assert.match(await facts(), /Taken/);
+  assert.equal(await p.$eval('#clsTaken', (e) => e.checked), true);
+  await shot(p, `taken-${desktop ? 'laptop' : 'phone'}`);
+  await p.evaluate(() => document.querySelector('#clsTaken').click());
+  assert.match(await facts(), new RegExp(`Planned.*${code}`));
+  assert.deepEqual(p.errors, []);
   await p.context().close();
 });

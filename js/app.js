@@ -1,6 +1,6 @@
 import { buildModel, makePlan, moveOptions, flowNodes, flowEdges, unitDone, optionDone, earliestStart, planStart, nextTerm, termLabel, tapCheck, cascadeUntake, currentTerm, termIndex, needsEarlierMath } from './planner.js';
 import { edgeRoles, hintText, placeHint } from './hover.js';
-import { genEdList, filterList, pickedOf, withPick, pickKeysOf, normPicks, plannedPicks, pickUnit } from './gened.js';
+import { genEdList, filterList, pickedOf, withPick, pickKeysOf, normPicks, plannedPicks, planWithPicks, classCredits, pickUnit } from './gened.js';
 import { flowChart, foldLabs } from './layout.js';
 import { groupNodes, placeGroups, groupProgress, groupList, shortName as groupName } from './groups.js';
 import { boxName, reqName, optionCode, shortTitle, rowName } from './shortnames.js';
@@ -927,8 +927,11 @@ function refresh(fresh = false) {
   const own = !sandbox(); // the student's own info (in progress, grades, audit dates): not in Hypothetical
   const grades = viewGrades();
   const showGrades = !!state.settings.grades;
-  const plan = makePlan(model, completed, planOpts());
-  const chosen = own ? layPicks(plan, completed) : new Map(); // unit id -> the classes chosen for its rows ahead
+  pickSizes = null;
+  const picked = own ? planWithPicks((sizes) => makePlan(model, completed, { ...planOpts(), sizes }), (p) => picksOf(p, completed), model.program.courses) : null;
+  pickSizes = picked?.sizes ?? null;
+  const plan = picked?.plan ?? makePlan(model, completed, planOpts());
+  const chosen = picked ? layPicks(plan, picked.got) : new Map(); // unit id -> the classes chosen for its rows ahead
   // which semester each unit is planned in (a choice group: its first chunk; a class chosen from it: its row's)
   const semOf = new Map();
   plan.semesters.forEach((s, i) => s.items.forEach((it) => {
@@ -1036,8 +1039,10 @@ function rowList(it, plan = lastPlan) {
 }
 const flat = (l) => (l ? l.groups.flatMap((g) => g.courses) : null);
 const picksSaved = () => normPicks(state.settings.intro?.picks)[major()] || {};
-function layPicks(plan, completed) {
-  const got = plannedPicks(plan, picksSaved(), (it) => flat(rowList(it, plan)), completed), by = new Map();
+let pickSizes = null; // the credits of the rows a class is chosen for, when they aren't the row's own (planOpts)
+const picksOf = (plan, completed) => plannedPicks(plan, picksSaved(), (it) => flat(rowList(it, plan)), completed);
+function layPicks(plan, got) {
+  const by = new Map();
   for (const it of rowsOf(plan)) if (got.has(it.id)) { it.pick = got.get(it.id); by.set(it.unitId, [...(by.get(it.unitId) || []), it.pick]); }
   return by;
 }
@@ -1172,7 +1177,7 @@ const parseTerm = (s) => { const [season, year] = String(s || '').split(' '); re
 // student take 17 at most. (The gear offered up to 21 until 2026-12-29: a saved 19 to 21 still counts, js/plancap.js)
 const gradPlan = () => /^grad/i.test(entry(progParts[0]?.id)?.level || '');
 const planOpts = (own = !sandbox()) => ({ maxCredits: capOf(state.settings.max, gradPlan()), summers: state.settings.summers, start: startTerm(), track: chosenTracks(), tracks: chosenTracks(), grades: viewGrades(),
-  moves: own ? movesNow() : {}, locks: own ? locksNow() : {},
+  moves: own ? movesNow() : {}, locks: own ? locksNow() : {}, sizes: own ? pickSizes : null,
   hard: diffData ? (it, partners) => isHard(it, diffData, partners) : null });
 // Tim picked (2026-10-22): "Difficulty balance (flag heavy semesters from RMP difficulty/labs/upper-level; auto plan
 // spreads hard classes)". A heavy semester's "Heavy" opens its hard classes, why each one counts, and Move.
@@ -2646,8 +2651,10 @@ function wireClassSheet() {
     } else if (nodeDone(n, s) !== want) toggle(n, el);
     $('clsTaken').checked = nodeDone(n, doneSet());
     if ($('clsTaken').checked !== want) { dlg.close(); return; } // blocked: the box shows what it needs
-    drawClsGrades();
-    drawClsHg();
+    // (the whole sheet again: its Status, Move and class list are the box's as it is now)
+    const top = dlg.scrollTop;
+    if (peeking === dlg) openClass({ node: n, peek: true }); else if (lastCls) openClass(lastCls.item ? { ...lastCls, item: rowsOf().find((x) => x.id === lastCls.item.id) || lastCls.item } : lastCls);
+    dlg.scrollTop = top;
   });
   // a hypothetical grade: tap a letter to try it, tap it again for none
   $('clsHg').addEventListener('click', (e) => {
@@ -2747,18 +2754,19 @@ function termState(code) {
   return t;
 }
 // the plan's courses for that term (a course with alternatives: the one offered), minus removed, plus added
-// -> { list: [codes], row: Map(code -> the plan row it was chosen for), open: [plan rows with no class yet] }: a row
+// -> { list: [codes], row: Map(code -> the plan row it was chosen for), open: [plan rows with no class yet], cr: Map(code ->
+// the plan's credits for it) }: a row
 // that isn't one fixed class ("Humanities", an elective) used to be left out without a word
 function termCourses(code, groups) {
   const t = termState(code);
   const sem = lastPlan?.semesters.find((s) => s.term === termInfo(code).label);
-  const list = [], row = new Map(), open = [];
+  const list = [], row = new Map(), open = [], cr = new Map();
   for (const it of sem?.items || []) {
     if (milestone(it)) continue;
     const codes = it.kind === 'course' && it.code ? [(model?.units.find((u) => u.id === it.unitId)?.codes || [it.code]).find((x) => groups.has(x)) || it.code]
       : it.pick?.alts.length ? [[it.pick.code, ...it.pick.alts].find((x) => groups.has(x)) || it.pick.code] : rowCodes(it);
     if (!codes.length) open.push(it);
-    for (const c of codes) if (!t.drop.includes(c) && !list.includes(c)) { list.push(c); if (it.pick) row.set(c, it); }
+    for (const c of codes) if (!t.drop.includes(c) && !list.includes(c)) { list.push(c); if (it.pick) row.set(c, it); const n = classCredits(it, c); if (n != null) cr.set(c, n); }
   }
   // a class added by hand ("+ Add class") fills a row it fits: one with a list that has it, else a free elective
   for (const c of t.add) {
@@ -2769,7 +2777,7 @@ function termCourses(code, groups) {
     if (i < 0) i = open.findIndex((it) => fits(it) === null && it.kind === 'placeholder' && (!it.upper || +/\d/.exec(c)[0] >= 3));
     if (i >= 0) open.splice(i, 1);
   }
-  return { list, row, open };
+  return { list, row, open, cr };
 }
 const renderSchedIfOpen = () => { if ($('main').dataset.tab === 'sched') renderSched(); };
 let schedGen = 0;
@@ -2796,7 +2804,7 @@ async function renderSched() {
   if (isMine) { mine.render(code, groups); return; }
   const t = termState(code);
   const tc = termCourses(code, groups);
-  sched.courses = tc.list.map((c) => ({ code: c, sections: groups.get(c) || [], row: tc.row.get(c) || null }));
+  sched.courses = tc.list.map((c) => ({ code: c, sections: groups.get(c) || [], row: tc.row.get(c) || null, cr: tc.cr.get(c) ?? null }));
   sched.open = tc.open;
   sched.list = buildSchedules(sched.courses, prefs(), sched.rmp, { pins: t.pin }).list;
   const i = sched.list.findIndex((s) => s.crns.join(' ') === t.crns.join(' '));
@@ -3013,17 +3021,18 @@ function whyUnplaced(c) {
 // elective" has none: Add a class). They have no block in the week above, so the line at the top says how many.
 const openRows = () => sched.open.map((it) => `<li><button type="button" class="sc-row" data-row="${esc(it.id)}"><span class="sw"></span><span class="sc-main"><span class="sc-name"><b>${itemName(it)}</b></span>`
   + `<span class="sc-ln pick-sec">Choose a class</span>${infoLine('Planned', crLine(it.credits))}</span></button></li>`).join('');
-function openLine() {
+// (a class with no section, "Full", isn't one of the chosen ones)
+const courseCr = (c, sec = c.sections[0]) => c.cr ?? schedCredits(c.code, sec);
+function openLine(s) {
   if (!sched.open.length) return '';
-  const sum = (l) => +l.reduce((a, x) => a + (Number(x) || 0), 0).toFixed(1), n = sched.courses.length;
-  const have = sum(sched.courses.map((c) => schedCredits(c.code, c.sections[0])));
-  return `<li class="src sc-open">${n} of ${classesWord(n + sched.open.length)} chosen · ${have} of ${sum([have, ...sched.open.map((it) => it.credits)])} cr</li>`;
+  const sum = (l) => +l.reduce((a, x) => a + (Number(x) || 0), 0).toFixed(1), set = sched.courses.filter((c, i) => s?.picks[i]);
+  return `<li class="src sc-open">${set.length} of ${classesWord(sched.courses.length + sched.open.length)} chosen · ${sum(set.map((c) => courseCr(c)))} of ${sum([...sched.courses.map((c) => courseCr(c)), ...sched.open.map((it) => it.credits)])} cr</li>`;
 }
 function drawList(s) {
   const t = termState(sched.term);
   // one block per class: the title first, then each fact on its own readable line, a line between classes
   // (Tim, 2026-10-23: "just put the class title and any relevant info below it and seperate the classes with lines")
-  $('scList').innerHTML = regLine(sched.term) + openLine() + sched.courses.map((c, i) => {
+  $('scList').innerHTML = regLine(sched.term) + openLine(s) + sched.courses.map((c, i) => {
     const o = s?.picks[i];
     const sw = `<span class="sw s${i % 10}"></span>`;
     const name = nameLine(c.code, schedName(c.code, c.sections[0]?.title));
@@ -3033,7 +3042,7 @@ function drawList(s) {
       + `<span class="sc-ln when">${esc(whenFull(sec))}</span>`
       + `<span class="sc-ln who">${esc(lastName(sec.instr))} ${ratingBadge(sec.instr)}</span>`
       + infoLine(esc(roomOf(sec)))
-      + `<span class="sc-ln"><span class="crn${t.pin[c.code] ? ' pin' : ''}">CRN ${o.secs.map((x) => x.crn).join('+')}</span> · <span class="seat${sec.seats > 0 ? '' : ' full'}">${seatText(sec)}</span>${crLine(schedCredits(c.code, sec)) ? ` · ${crLine(schedCredits(c.code, sec))}` : ''}</span>`
+      + `<span class="sc-ln"><span class="crn${t.pin[c.code] ? ' pin' : ''}">CRN ${o.secs.map((x) => x.crn).join('+')}</span> · <span class="seat${sec.seats > 0 ? '' : ' full'}">${seatText(sec)}</span>${crLine(courseCr(c, sec)) ? ` · ${crLine(courseCr(c, sec))}` : ''}</span>`
       + '</span></button></li>';
   }).join('') + openRows() + '<li class="sc-adds"><button type="button" class="sc-add" id="scAdd">+ Add class</button><button type="button" class="sc-add" data-mine>Add my schedule</button></li>' + schedSrc(sched.term);
 }

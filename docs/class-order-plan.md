@@ -462,6 +462,39 @@ corequisite only in a list stays unnamed (naming it made Zoology longer).
 
 Tests: `tests/prereq-gaps.test.mjs` (8; 6 fail with `ORDER_JS=<js/ of 486a66b>`, the ENG 2010 one on the old data).
 
+## Re-test (2026-12-30)
+
+A tester read eight plans against UVU's pages. Counted over the 413 current programs, both starts:
+
+| finding | before | now |
+|---|---|---|
+| UVU wants every Gen Ed done before admission, the plan had some after Apply | 19 of 26 programs that ask it | 0 |
+| UVU's page asks for an audition, the site only said "apply" | 8 of 14 programs | 0 |
+| an elective list tied to the wrong rows of UVU's map | ~58 programs (119 files, both years) | 0 |
+| two classes of one language sequence in one semester | 31 programs | 0 |
+| internship, capstone or senior class two semesters or more ahead of UVU's map | 93 plans | ≤ 6 |
+| a list row that can hold a class of other credits than the row (counted wrong once chosen) | 279 programs | 0 |
+| a class with a range of credits: plan's number in the plan, the lowest one on the Schedule | 68 programs | 0 |
+
+**Rules (planner.js):** `beforeGened` (from UVU's admission text) puts the Gen Eds before Apply. `mapNamed`: a list takes the map
+rows that name its classes. Levels of one title (I, II, III) are chained only where the catalog names no prerequisite and
+UVU's map doesn't take them side by side. `onTime`: internships, capstones, practicums and senior classes come at most one semester
+before UVU's map, and only when the plan would run longer. A list UVU takes a credit at a time (`onMap`) keeps the map's
+semesters. `opts.sizes` / `sizeRows`: a chosen class counts its own credits; a list that asks for credits keeps its total.
+A corequisite inside an "A or B" isn't turned around any more (Ballet IV waited for the Repertory Ensemble).
+
+**Longer now (current catalog), each because the old plan broke UVU's order:** Architecture (Spring) 10 → 11, Languages minor
+2 → 3 (a sequence of four), the Integrated Community Studies certificate 3 → 4 / 5, Math Education, Occupational Therapy
+Assistant B.S. and Acting B.F.A. (Spring) 8 → 9, Respiratory Therapy B.S. (Fall) 8 → 9 (UVU's own map has nine). Computer Science
+Education (Spring) ends one term later. Four plans are shorter. Credits, over-limit semesters, warnings: unchanged (0).
+
+**UVU's pages that are unclear or contradict themselves:** Culinary Arts lists CA 1160 before Apply, though the class needs
+acceptance; Chemistry Education's map puts Gen Eds after the semester its text wants them done by (we follow the text);
+"70% of content area courses" before admission isn't modelled; Theatre Studies A.A.'s Humanities row is "filled by a level I
+foreign language course" with no class named.
+
+Tests: `plan-order.test.mjs` (7), `pick-credits.test.mjs` (4; `ALL=1` = every program), `admission.test.mjs`, `picks.e2e.mjs`.
+
 ## What does not change (Tim's calls, listed in the report)
 
 - **Outside prerequisites that are nowhere in the plan** (outside-not-planned, coreq-not-planned,
