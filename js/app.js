@@ -496,12 +496,12 @@ function pickChart(W) {
 function reqLabel(label, u, item = null) {
   const src = (u && model?.program?.requirements?.[u.order]?.src) || '';
   const base = reqName(shortData, label, u ? groupName(u, src) : '');
-  return u ? pickName(u, { label, base, src, prog: progOf(u), itemId: item?.id, track: item && trackOf(u), done: item && doneSet(), courses: model?.program?.courses || {}, data: shortData }) : base;
+  return u ? pickName(u, { label, base, src, prog: progOf(u), itemId: item?.id, track: item && trackOf(u), done: item && doneSet(), courses: model?.program?.courses || {}, data: shortData, item }) : base;
 }
 const progOf = (u) => u.prog || progParts[0]?.id || major();
 const trackOf = (u) => lastPlan?.tracks?.find((x) => x.groupId === u.id)?.track ?? chosenTracks()[u.id] ?? null;
 // a plan row whose list comes down to one class reads like that class's own row
-const oneClass = (it) => (it.kind === 'choice' && onlyChoice(rowOptions(unitOf(it.unitId) || it.unit, it.id, trackOf({ id: it.unitId }), model.program.courses), doneSet(), model.program.courses)) || null;
+const oneClass = (it) => (it.kind === 'choice' && onlyChoice(rowOptions(unitOf(it.unitId) || it.unit, it.id, trackOf({ id: it.unitId }), model.program.courses, it), doneSet(), model.program.courses)) || null;
 function buildBoxes() {
   const host = $('boxes');
   host.innerHTML = '';
@@ -2137,6 +2137,8 @@ function openClass({ node, item, peek = false }) {
     const un = unlocksOf(code, model.program.courses).filter((k) => boxOf(k));
     if (un.length) rows.push(['Unlocks', `<span class="chips">${un.slice(0, 10).map((k) => chip(k, stOf(k))).join('')}${un.length > 10 ? `<span class="cw">+${un.length - 10}</span>` : ''}</span>`]);
   }
+  // (a list's row only some of whose classes will do: the class that needs one of them)
+  if (!code && item?.openFor?.length) rows.push(['Options', `<span class="chips">${[...new Set(u.options.filter((o) => item.open.includes(o.id)).flatMap((o) => o.codes))].slice(0, 12).map((k) => chip(k, stOf(k))).join('')}</span>`], ['Unlocks', `<span class="chips">${item.openFor.map((k) => chip(k, stOf(k))).join('')}</span>`]);
   // what it counts for (the requirement, short) + the grade it needs to count
   let why = null;
   try { why = P.requirementFor ? P.requirementFor(model, code || u?.id) : null; } catch { why = null; }
@@ -2152,9 +2154,10 @@ function openClass({ node, item, peek = false }) {
   const all = listNode ? listOf(listNode).groups.flatMap((x) => x.courses) : [];
   $('clsPick').hidden = !listNode;
   if (listNode) $('clsPick').textContent = `${isDone ? 'Change the class' : 'Choose a class'} (${new Set(all.map((x) => x.code)).size})`;
-  const easy = listNode && !isDone ? easiest(all, diffData) : [];
+  const open = item?.open && u?.kind === 'choice' ? new Set(u.options.filter((o) => item.open.includes(o.id)).flatMap((o) => o.codes)) : null;
+  const easy = listNode && !isDone ? easiest(open ? all.filter((x) => open.has(x.code)) : all, diffData) : [];
   if (easy.length) rows.push(['Rated easiest', `<ul class="ez">${easy.map((x) => `<li><i>${x.d.toFixed(1)}</i><span><b>${esc(x.code)}</b> ${esc(shortTitle(shortData?.titles, x.title) || '')}</span></li>`).join('')}</ul>`]);
-  if (!listNode && kind !== 'course' && kind !== 'option' && g?.options?.length) rows.push(['Options', `<span class="chips">${g.options.slice(0, 12).map((o) => (o.code ? chip(o.code, stOf(o.code)) : `<span class="ck">${esc(o.label)}</span>`)).join('')}${g.options.length > 12 ? `<span class="cw">+${g.options.length - 12} more</span>` : ''}</span>`]);
+  if (!listNode && !item?.openFor && kind !== 'course' && kind !== 'option' && g?.options?.length) rows.push(['Options', `<span class="chips">${g.options.slice(0, 12).map((o) => (o.code ? chip(o.code, stOf(o.code)) : `<span class="ck">${esc(o.label)}</span>`)).join('')}${g.options.length > 12 ? `<span class="cw">+${g.options.length - 12} more</span>` : ''}</span>`]);
   // 6. this term's sections and professors (filled in once the class list has loaded)
   if (code) rows.push(['Professors', '<span class="secs" id="clsSecs"><span class="cw">…</span></span>']);
   const dl = (list) => list.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('');

@@ -23,8 +23,8 @@ function rowsOf(f) {
     if ((it.kind !== 'choice' && it.kind !== 'placeholder') || it.upper) continue;
     const u = units.get(it.unitId), src = m.program.requirements?.[u.order]?.src || '';
     const base = reqName(DATA, it.label, shortName(u, src)), track = plan.tracks?.find((x) => x.groupId === u.id)?.track ?? null;
-    const name = process.env.OLD_NAMES ? base : pickName(u, { label: it.label, base, src, prog: u.prog || f.id, itemId: it.id, track, courses: m.program.courses, data: DATA });
-    out.push({ key: f.key, base, name, label: it.label, options: rowOptions(u, it.id, track, m.program.courses) });
+    const name = process.env.OLD_NAMES ? base : pickName(u, { label: it.label, base, src, prog: u.prog || f.id, itemId: it.id, track, courses: m.program.courses, data: DATA, item: it });
+    out.push({ key: f.key, base, name, label: it.label, options: rowOptions(u, it.id, track, m.program.courses, it), openFor: it.openFor });
   }
   return out;
 }

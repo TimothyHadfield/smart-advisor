@@ -453,6 +453,28 @@ function addOutsidePrereqs(units, byCode, courses, gened, parts, ms = null, assu
     units.push(x);
     for (const k of x.codes) byCode[k] ??= x;
   }
+  // A box of "A or B" names the one every class behind it accepts: MKTG 3600 takes MKTG 2200G or ENGL 2010, but
+  // HR 3430 behind the same box takes ENGL 2010 only (Organizational Leadership and Change minor).
+  const mine = new Set([...all, ...added.keys()]);
+  for (const x of extra) {
+    if (x.codes.length < 2) continue;
+    const deps = units.filter((u) => u !== x && u.kind === 'course' && codesOf(u.prereqs).some((k) => x.codes.includes(k)));
+    const only = (k) => new Set([...[...mine].filter((c) => !x.codes.includes(c)), k]);
+    const takes = (e, k) => planReq(e, only(k), (c) => mine.has(c));
+    let good = [...new Set([...x.shown, ...x.codes])].filter((k) => courses[k] && courseLevel(k) >= 1000 && deps.every((u) => takes(u.prereqs, k)));
+    // (best one that also does for either half of an "A or B" behind it: MATH 1060 for SURV 2100 and GEOG 4100)
+    const both = good.filter((k) => deps.every((u) => Object.values(u.altPrereqs || {}).every((e) => takes(e, k))));
+    if (both.length) good = both;
+    if (!good.length || good.includes(x.code)) continue;
+    const key = good[0];
+    x.id = x.code = x.label = x.planCode = key;
+    x.title = courses[key].title || '';
+    x.credits = courses[key].credits ?? 3;
+    x.shown = [key, ...x.shown.filter((k) => k !== key)];
+    x.alts = x.shown.slice(1);
+    x.prereqs = x.planPrereqs = stripCodes(courses[key].prereqs ?? null, x.codes);
+    x.altPrereqs[key] = x.prereqs;
+  }
 }
 
 // the expression with class c also met by class `by`
@@ -1081,6 +1103,7 @@ function planOnce(model, completed, opts) {
   // same subject, in a semester before the classes that need X. The plan then names UVU's option, and it counts
   // as X. (Forensic Science AS: the map takes MATH 1080 where the plan named MATH 1050 + MATH 1060, two credits
   // and a semester more.) -> that option, or null
+  for (const c of opts.mustPick || []) must.add(c);
   const standIn = new Map(); // option -> the classes it counts as
   const numOf = (c) => +(String(c).match(/\d{4}/) || [0])[0];
   const mapOption = (g, o, c) => {
@@ -1117,6 +1140,20 @@ function planOnce(model, completed, opts) {
       }
     }
   }
+  // "A or B" of the program: the halves that every class after it accepts (a class that takes only B may say so inside
+  // an "or" of its own: DCPR 3210, "DCPR 1210 or THEA 2742"). -> null when nothing after it minds
+  const every = new Set(units.flatMap((u) => [...(u.codes || []), ...(u.options || []).flatMap((o) => [...o.codes, ...o.alts])]));
+  const later = [...units.filter((u) => u.kind === 'course' && u.codes.length === 1 && !unitDone(u, completed)), ...[...picks.values()].flat()];
+  const halvesOf = (u) => {
+    const known = u.codes.filter((c) => courses[c]);
+    let good = known;
+    for (const x of later) for (const e of [x.planPrereqs, x.planPrecoreqs]) {
+      if (!codesOf(e).some((c) => u.codes.includes(c))) continue;
+      const ok = known.filter((c) => planReq(e, new Set([...[...every].filter((k) => !u.codes.includes(k)), c]), (k) => every.has(k)));
+      if (ok.length) good = good.filter((c) => ok.includes(c));
+    }
+    return good.length && good.length < known.length ? good : null;
+  };
   const pushPick = (u, o) => {
     const unitId = u.showOptions ? o.id : u.id;
     const counts = standIn.get(o) || [];
@@ -1166,7 +1203,9 @@ function planOnce(model, completed, opts) {
       let code = u.repeat > 1 ? u.code : u.planCode ?? u.code;
       // "A or B" when a later class needs exactly one of the two: the plan names that one (and keeps to it)
       // (not a "Needed first" box: that one stands for every class of its "or")
-      const want = !prev && !u.outside && !(u.repeat > 1) && u.codes.length > 1 ? u.codes.filter((c) => must.has(c) && courses[c]) : [];
+      const halves = !prev && !u.outside && !(u.repeat > 1) && u.codes.length > 1;
+      let want = halves ? u.codes.filter((c) => must.has(c) && courses[c]) : [];
+      if (halves && !want.length) { const l = halvesOf(u); if (l) want = [l.includes(code) ? code : l[0]]; }
       const half = want.length === 1 && want[0] !== code ? want[0] : null;
       if (half) code = half;
       lastTake.set(u.id, pushRepeats({
@@ -1273,6 +1312,44 @@ function planOnce(model, completed, opts) {
         if (x.planSem < 99) b.planSem = Math.min(b.planSem ?? 99, Math.max(0, x.planSem - (pre ? 1 : 0)));
       }
     }
+    // Which of the list's classes the classes after it accept (CS 4230 takes CS 3250, 3260, 3270 or 3370; the list
+    // also holds CS 3380): the row before them is narrowed to those, and says what for. One class left: it is named,
+    // like any other class the plan can't do without. The student still picks among the rest.
+    const wants = []; // { x, id, codes }
+    for (const x of todo) {
+      if (!(x.kind === 'course' || x.kind === 'option')) continue;
+      // (an "A or B" row is held to what the half it names needs)
+      const own = x.kind === 'course' && x.codes.length > 1 && !x.needHalf ? x.altPrereqs?.[x.code] : null;
+      const es = [own || x.prereqs, x.precoreqs].filter((e) => e && !evalReq(e, named, inProgram));
+      for (const e of es) {
+        const ids = [...new Set(codesOf(e).map((c) => boxOf.get(c)).filter((id) => id && id !== x.unit.id))];
+        const works = (id, have) => {
+          const it = lead.get(id), l = it ? todo.filter((y) => y.kind === 'choice' && y.unit.id === id).flatMap((y) => y.options) : [];
+          return [...new Set(l)].filter((o) => o.codes.length && planReq(e, new Set([...have, ...o.codes, ...o.alts]), inProgram));
+        };
+        const size = (id) => new Set(todo.filter((y) => y.kind === 'choice' && y.unit.id === id).flatMap((y) => y.options)).size;
+        // one list that settles it alone (the one that leaves the most open), else each of them does its part
+        const alone = ids.map((id) => ({ id, l: works(id, named) })).filter((w) => w.l.length).sort((a, b) => b.l.length / size(b.id) - a.l.length / size(a.id));
+        const part = alone.length ? alone.slice(0, 1) : ids.map((id) => ({ id, l: works(id, [...named, ...[...boxOf].filter(([, k]) => k !== id).map(([c]) => c)]) }));
+        for (const w of part) if (w.l.length && w.l.length < size(w.id)) wants.push({ x, e, id: w.id, l: w.l });
+      }
+    }
+    const single = new Set();
+    for (const w of wants.sort((a, b) => a.l.length - b.l.length)) {
+      const pieces = todo.filter((y) => y.kind === 'choice' && y.unit.id === w.id && y.options.some((o) => w.l.includes(o)));
+      const p = pieces.find((y) => y.options.some((o) => w.l.includes(o) && (!y.narrow || y.narrow.includes(o))));
+      if (!p) continue;
+      p.narrow = (p.narrow || p.options).filter((o) => w.l.includes(o));
+      const code = w.x.label;
+      if (!(p.narrowFor ??= []).includes(code)) p.narrowFor.push(code);
+      if (w.x.planSem < 99) p.planSem = Math.min(p.planSem ?? 99, Math.max(0, w.x.planSem - 1));
+      const mine = new Set(w.l.flatMap((o) => [...o.codes, ...o.alts]));
+      for (const y of pieces) if (y !== p) y.boxCodes = (y.boxCodes || []).filter((c) => !mine.has(c));
+      if (p.narrow.length === 1) single.add(p.narrow[0].codes.find((c) => codesOf(w.e).includes(c)) || p.narrow[0].codes[0]);
+    }
+    const more = [...single].filter((c) => !(opts.mustPick || []).includes(c));
+    if (more.length) return planOnce(model, completed, { ...opts, mustPick: [...(opts.mustPick || []), ...more] });
+    for (const it of todo) if (it.narrow && it.narrow.length < it.options.length) it.options = it.narrow; else delete it.narrow;
     // A list waits too. When no option of a box can start until another box of the program is in (ENGL 4420 /
     // 4440 / 4450, the capstone's list, each need one of ENGL 3420 / 3440 / 3450, the "Choose 3" list), that
     // other box's first piece comes a semester before this one's. (English Creative Writing: UVU's map has the
@@ -1426,6 +1503,7 @@ function planOnce(model, completed, opts) {
   const sortKey = (a, b) => first(a) - first(b) || (sp?.lead && soft ? hardId.has(b.id) - hardId.has(a.id) : 0)
     || (up.size ? (b.cohort != null) - (a.cohort != null) || upOf(b) - upOf(a) : 0) || planKey(a, b);
 
+  const unnamed = new Set(); // the half of a placed "A or B" row that the plan doesn't name
   const sureMemo = new Map(); // a pick list -> its options that need only the plan's own classes
   const sureOf = (it) => { let l = sureMemo.get(it); if (!l) sureMemo.set(it, l = it.options.filter((o) => planReq(o.prereqs, planCodes, () => true, boxCode))); return l; };
   while (todo.length && semesters.length < 40) {
@@ -1506,6 +1584,14 @@ function planOnce(model, completed, opts) {
       if (!(it.kind === 'course' && it.codes.length > 1 && !it.after && !(it.repeat > 1) && !it.needHalf)) return null;
       const preOk = (c) => (!it.altPrereqs || evalReq(it.altPrereqs[c], before, inProgram)) && altCoOk(it, c);
       const runs = (c) => !seasons || offeredIn(seasons, [c], term.season);
+      // (an "A or B" row earlier in the plan names one of its two: a half that needs the other one gives way to one that
+      // doesn't. GIS certificate: GEOG 3600 named, so GEOG 3650, not GIS 3620, which needs GIS 2800)
+      if (preOk(it.code) && runs(it.code) && unnamed.size && it.altPrereqs) {
+        const said = new Set([...before].filter((c) => !unnamed.has(c)));
+        const sure = (c) => evalReq(it.altPrereqs[c], said, inProgram);
+        const alt = sure(it.code) ? null : it.codes.find((c) => preOk(c) && runs(c) && sure(c) && courses[c]);
+        if (alt) return alt;
+      }
       if (preOk(it.code) && runs(it.code)) return null;
       return it.codes.find((c) => preOk(c) && runs(c)) || (preOk(it.code) ? null : it.codes.find(preOk)) || null;
     };
@@ -1615,6 +1701,7 @@ function planOnce(model, completed, opts) {
       }
     }
     if (sem.items.some((x) => x.cohort === cohortNow)) for (const x of blockOf(cohortNow)) if (!sem.items.includes(x) && (blockCr(cohortNow) > limit || !seasonOk(x, term.season))) spilled.add(x.id);
+    for (const it of sem.items) if (it.kind === 'course' && it.codes.length > 1) for (const c of it.codes) if (c !== it.code) unnamed.add(c);
     for (const it of sem.items) { todo.splice(todo.indexOf(it), 1); placed.add(it.id); gives(it).forEach((c) => done.add(c)); }
     sem.items.sort((a, b) => (a.kind === 'course' ? 0 : 1) - (b.kind === 'course' ? 0 : 1) || String(a.label).localeCompare(String(b.label)));
     semesters.push(sem);
@@ -1649,6 +1736,14 @@ function planOnce(model, completed, opts) {
       if (pin && !pin.lock) out.moved = true;
       if (it.upper) out.upper = true;
       if (it.outside) out.neededFor = it.neededFor;
+      // a list's row says which of the list's classes it is still about, when that isn't all of them: not the ones with
+      // a row of their own, and only the ones a later class accepts
+      if (it.kind === 'choice' && (it.narrow || picks.has(it.unit.id))) {
+        const own = (it.narrow ? it.options : [...it.options, ...(picks.get(it.unit.id) || []).filter((o) => o.repeat > 1 || o.codes.some((c) => /\dR$/.test(c)))]).map((o) => o.id);
+        out.open = own;
+        if (it.narrow) out.openFor = it.narrowFor;
+        if (it.narrow) out.title = `${[...new Set(it.options.map((o) => o.label))].join(' or ')} (needed for ${it.narrowFor.join(', ')})`;
+      }
       if (it.kind === 'course' && lowOf.has(it.code)) out.retake = lowOf.get(it.code);
       if (it.kind === 'course' && sharedCodes.has(it.code)) out.shared = true;
       return out;

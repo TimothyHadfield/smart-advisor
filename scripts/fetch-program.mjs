@@ -26,7 +26,8 @@ export const text = (html) => decode(html.replace(/<br\s*\/?>/gi, ' ').replace(/
 // Catalog typos that name a course that does not exist (each fix is logged in the program's `typos`).
 // Codes the current catalog prints wrong. A code here is only fixed for a catalog year where it has no
 // course entry (ENGH 1005 was a real course in 2025-2026): see checkTypos().
-export const TYPOS = { 'ENGH 1005': 'ENGL 1005' };
+// (ENG 2010: THEA 3722's and HUM 4000R's prerequisite lines; no subject ENG exists)
+export const TYPOS = { 'ENGH 1005': 'ENGL 1005', 'ENG 2010': 'ENGL 2010' };
 let activeTypos = { ...TYPOS };
 let typoLog = null; // set while one program is parsed
 const fixCode = (c) => { if (activeTypos[c]) { typoLog?.add(`${c} -> ${activeTypos[c]}`); return activeTypos[c]; } return c; };

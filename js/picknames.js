@@ -101,7 +101,14 @@ function short(u, courses) {
 // the classes a row may be filled with. itemId: a plan row's, for a list with tracks: "#s2.0" is the third pick list
 // of the track, "#0" what the track leaves open. null: a box for all the tracks, or a list that isn't the whole choice
 // (Software Engineering BS: 15 credits from CS 2550 "or any CS course numbered 3000 or higher", a note of the page)
-export function rowOptions(u, itemId = '', track = null, courses = {}) {
+// item: the plan row, which knows what is still open (js/planner.js: not a class of the list with a row of its own, and
+// only the ones a later class accepts, openFor)
+export function rowOptions(u, itemId = '', track = null, courses = {}, item = null) {
+  const open = item?.open, still = (l) => (l && open ? l.filter((o) => open.includes(o.id)) : l);
+  if (item?.openFor && u?.kind === 'choice') return still(u.options);
+  return still(listOptions(u, itemId, track, courses));
+}
+function listOptions(u, itemId, track, courses) {
   if (u?.kind !== 'choice' || !u.options?.length) return null;
   if (!(u.tracks?.length > 1)) return short(u, courses) ? null : u.options;
   const s = /#s(\d+)\.\d+$/.exec(itemId || '');
@@ -146,11 +153,13 @@ export function listName(options, { courses = {}, elective = false, gened = fals
 
 // u: the requirement; ctx: label (the row's catalog wording), base (the name it has now, js/shortnames.js reqName), src
 // (its catalog line), prog (program id), itemId, track, done (the classes taken), courses, data (short-titles.json)
-export function pickName(u, { label = u?.label, base = '', src = '', prog = '', itemId = '', track = null, done = null, courses = {}, data = null } = {}) {
+export function pickName(u, { label = u?.label, base = '', src = '', prog = '', itemId = '', track = null, done = null, courses = {}, data = null, item = null } = {}) {
   if (!u) return base;
-  const options = rowOptions(u, itemId, track, courses);
+  const options = rowOptions(u, itemId, track, courses, item);
   const only = onlyChoice(options, done, courses);
   if (only) return listName([only], { courses }) || base;
+  // (only some of the list will do for a later class: the row says which, "MATH 1050 or 1055")
+  if (item?.openFor && options?.length && mainChoices(options, courses).length <= 3) { const t = listName(options, { courses }); if (/\d{4}/.test(t)) return t; }
   if (!isVague(base)) return base;
   // (after the list's own name: one catalog wording, "Choose 3 credits", may head two lists of a program)
   const hand = data?.picks?.[`${prog}|${label}`] ?? data?.picks?.[`${prog}|${u.label}`];

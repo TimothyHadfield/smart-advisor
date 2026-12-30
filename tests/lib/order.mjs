@@ -30,6 +30,8 @@ export const KINDS = {
   'uvu-first-semester': 'in semester 1 as in UVU\'s own semester map; the class it needs is only an option of a box, and a placement score also meets it',
   'box-earlier-assumed': 'the class it needs is one option of a box placed earlier; the plan does not say to pick it',
   'box-earlier-named': 'the class it needs is in a box placed earlier, and the box names it ("X (needed for Y)")',
+  'box-any-pick': 'the class it needs is in a box placed earlier, and every class the row offers will do',
+  'list-offers-named': 'a pick list still offers a class that has a row of its own in the plan',
   'other-half': 'the plan names A of an "A or B" row, the later class asks for B',
   'other-half-needed-first': 'a "Needed first" box names one class and stands for several',
   'math-placement': 'math beneath the first math class of the program, assumed from a placement score',
@@ -98,6 +100,7 @@ export function checkOrder(model, plan, ctx = {}) {
   const items = plan.semesters.flatMap((s) => s.items.map((it) => ({ ...it, term: s.term, t: ti(s.term) })));
   const named = items.filter((it) => it.codes?.length);
   const first = (m, k, t) => { if (!m.has(k) || m.get(k) > t) m.set(k, t); };
+  const boxes = []; // open pick lists: { t, unit, picks: [[codes]] } (picks: what the row still offers)
   const namedAt = new Map(), altAt = new Map(), altOutAt = new Map(), hintAt = new Map(), boxAt = new Map();
   for (const it of named) for (const c of it.codes) first(namedAt, c, it.t);
   for (const it of items) {
@@ -115,6 +118,12 @@ export function checkOrder(model, plan, ctx = {}) {
     for (const c of hint) first(hintAt, c, it.t);
     const codes = g?.kind === 'choice' ? g.options.flatMap((o) => [...o.codes, ...(o.alts || [])]) : g?.kind === 'placeholder' && /general\s+education/i.test(g.area || '') ? geCodes(g.label) : [];
     for (const c of codes) first(boxAt, c, it.t);
+    if (g?.kind === 'choice' && !g.tracks) boxes.push({ t: it.t, unit: g.id, it, all: g.options, picks: g.options.filter((o) => (it.open ? it.open.includes(o.id) : true)) });
+  }
+  // a class with a row of its own that another row of its list still offers (one that can be taken again may be)
+  for (const b of boxes) {
+    const twice = b.picks.filter((o) => !(o.repeat > 1) && !o.codes.some((c) => /\dR$/.test(c)) && items.some((x) => x.codes?.length && String(x.unitId).split('/')[0] === b.unit && o.codes.every((c) => namedAt.has(c))));
+    if (twice.length) out.push({ kind: 'list-offers-named', code: b.it.label, term: b.it.term, detail: `"${b.it.label}" in ${b.it.term} still offers ${twice.map((o) => o.codes.join(' + ')).join(', ')}` });
   }
   const inPlan = (k) => namedAt.has(k) || altAt.has(k) || altOutAt.has(k) || boxAt.has(k) || hintAt.has(k);
   // the classes UVU's published semester map puts in its semester 1, and the plan's own first semester
@@ -141,7 +150,10 @@ export function checkOrder(model, plan, ctx = {}) {
     const T3 = (k) => T2b(k) || at(hintAt)(k);
     if (sat(e, T3)) return say('box-earlier-named');
     const T4 = (k) => T3(k) || at(boxAt)(k);
-    if (sat(e, T4)) return say('box-earlier-assumed');
+    // every class the row offers meets it (with whatever the plan's other lists may hold)
+    const anyPick = (x) => sat(x, T3) || boxes.some((b) => b.t <= lim && b.picks.length && b.picks.every((o) => sat(x, (k) => T3(k) || o.codes.includes(k) || (o.alts || []).includes(k))))
+      || (x.and ? x.and.every(anyPick) : false);
+    if (sat(e, T4)) return say(anyPick(e) ? 'box-any-pick' : 'box-earlier-assumed');
     // The site's own rule (CLAUDE.md): a class from outside the program counts as met, but "A or B" with B in
     // the program waits for B. So: true / false (in the plan, not before it) / null (outside, assumed).
     const ev = (x, T) => {

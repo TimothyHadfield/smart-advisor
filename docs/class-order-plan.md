@@ -419,6 +419,49 @@ and 11 → 9; Music BA/BS 8.
 still 0. **Guard:** `tests/samples.test.mjs` + `tests/fixtures/sample-lengths.json`: a plan may not get longer than the
 stored number; after a real reason (UVU changed a page) run `check-samples --write` and say why in the commit.
 
+## Prerequisite gaps (2026-12-30)
+
+Tim picked "Smart Advisor accuracy: fix the known prerequisite gaps". Measured with `check-order` (866 files, both
+starts, old code against new). The checker got two kinds: `box-any-pick` (every class the row offers will do: no gap)
+and `list-offers-named`; `ORDER_JS` / `--js` runs the old code through it.
+
+| gap | program files before | now | findings before | now |
+|---|---|---|---|---|
+| a list before a class may give it the wrong class (`box-earlier-assumed`) | 52 | **4** | 172 | 12 |
+| an "A or B" row names the half a later class doesn't take (`other-half`) | 6 | **2** | 12 | 4 |
+| a "Needed first" box names one that some class behind it doesn't take | 6 | **0** | 18 | 0 |
+| a list still offers a class with its own row (`list-offers-named`) | 17 | **0** | 50 | 0 |
+| a prerequisite from outside is nowhere in the plan (`outside-not-planned`) | 204 | 197 | 555 | 545 |
+| a corequisite from outside / only in a list | 15 / 7 | 15 / 7 | 64 / 14 | same |
+
+(The old "111 files" of the first gap held 68 with nothing wrong: ECON 2010 takes all three classes of the math list.)
+57 of 1,732 plans changed; none ends later, none has a new warning. Also 1,242 plans of students part-way, with random
+picks, or 12 credits with summers: none later. Six short plans are a credit more, because the right half is a bigger class.
+
+**The rules (planner.js):**
+1. **A list row is narrowed to the classes the later class takes** (`narrow`, in planOnce): CS 4400 takes CS 3250, 3260,
+   3270 or 3370, so the row before it no longer offers CS 3380. It never picks among those. Down to one class: the class
+   gets its own row (`opts.mustPick`, SPAN 3050 before SPAN 3510G). On the plan item: `open` (option ids still open) and
+   `openFor` (the classes that need it). `picknames.js` names such a row "MATH 1050, 1055 or 1090" when it is two or three
+   classes that fit; the class panel shows them under Options and Unlocks.
+2. **"A or B" of the program names the half every later class takes** (`halvesOf`; before only a plain "needs B" counted).
+   A row that follows another "A or B" goes with the half named there (`unnamed`: GEOG 3600 then GEOG 3650).
+3. **A "Needed first" box names the class everything behind it takes**: ENGL 2010, not MKTG 2200G (Organizational
+   Leadership minor); MATH 1060, not EGDT 1600 without EGDT 1610 (Surveying certificate).
+4. **A list no longer offers, or rates "easiest", a class that has its own row** (`open`), unless it can be repeated.
+5. The catalog's typo "ENG 2010" (THEA 3722, HUM 4000R) is ENGL 2010: `TYPOS` in fetch-program.mjs + the stored files.
+
+**What is left, and why:** Pre-Engineering AS (both years): UVU's map starts MATH 1210 in semester 1 on a placement score.
+2025-26 Exercise Science outdoor (2): a "Needed first" class's own prerequisite in a Gen Ed box. 2025-26 Digital Cinema BS:
+DCPR 3210 against an alternative inside a track. Earth Science Education BS: UVU contradicts itself, its row is "BIOL 1010 or
+BIOL 1610", ENVT 3770 takes only BIOL 1010 and SCIE 2400 only BIOL 1610.
+**Outside prerequisites (still assumed done, Tim's call), by reason:** below a "Needed first" box 82 files; "before or
+with" classes 61; a retired class UVU still names 27; a minor's or certificate's ENGL 1010 / 2010, ASL 1020, MAT 1010 and the
+like 36; what a class picked from a list needs 15. **Corequisites:** outside labs and partners stay unplanned; a
+corequisite only in a list stays unnamed (naming it made Zoology longer).
+
+Tests: `tests/prereq-gaps.test.mjs` (8; 6 fail with `ORDER_JS=<js/ of 486a66b>`, the ENG 2010 one on the old data).
+
 ## What does not change (Tim's calls, listed in the report)
 
 - **Outside prerequisites that are nowhere in the plan** (outside-not-planned, coreq-not-planned,
