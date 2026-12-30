@@ -21,7 +21,7 @@ import { saveAudit, loadAudit, clearAudit, auditURL } from './auditfile.js';
 import { sourceLink, linkHTML, sourceLine, programSources, checked, CATALOG } from './sources.js';
 import { capOf, capChoices } from './plancap.js';
 import { difficultyOf, easiest, groupWords, readyFor } from './panel.js';
-import { urlPrograms, programsFromLink, urlWithPrograms, isFirstVisit, clearTaken, undoClear, pickLabel, tracksOf, milestonesOf, needsOf, advisorLink, gatedNeed, officialChart } from './uistate.js';
+import { urlPrograms, programsFromLink, urlWithPrograms, isFirstVisit, clearTaken, undoClear, pickLabel, tracksOf, milestonesOf, needsOf, advisorLink, gatedNeed, officialChart, admissionLine } from './uistate.js';
 import { initReport } from './reportui.js';
 import { viewSet, hypoFrom, normHypo, boxGrade, gpa, gpaPair, classGroups, geBoxFor, statusOf, auditLock, GRADES, HYPO_GRADES, POINTS } from './classes.js';
 import { matricSides, matricFacts, codeStatus } from './matric.js';
@@ -1381,7 +1381,7 @@ function renderPlan(plan) {
   const first = progParts[0]?.program || model.program;
   // needs program admission: the planner found an Apply step still ahead (gated classes, the page's
   // admission section), or the program is flagged as admission-only
-  const gated = plan.admission ? !plan.admission.admitted : !!first.admission;
+  const stones = planStones(plan), gated = plan.semesters.length ? admissionLine(plan, first, stones) : '';
   const tracks = model.units.filter((u) => u.kind === 'choice' && tracksOf(u).length > 1);
   const completed = doneSet();
   $('sum').innerHTML = (plan.graduation
@@ -1394,7 +1394,7 @@ function renderPlan(plan) {
     // and UVU's own limit on credits a semester
     + `<p class="src">${[programSources(progParts), plan.graduation ? linkHTML(sourceLink('load', { graduate: gradPlan() })) : ''].filter(Boolean).join(' · ')}</p>`
     // (its source = the catalog link on the line above, and the Matriculation sheet's ↗ links)
-    + (gated ? `<p class="adm">Requires admission — apply after these classes. ${advA(progParts[0]?.id)}</p>` : '')
+    + (gated ? `<p class="adm">${gated} ${advA(progParts[0]?.id)}</p>` : '')
     // (amber: the student's scores couldn't be read, so nothing they give is counted)
     + (!sandbox() && creditList().length && !creditData ? '<p class="adm" id="crMissing">Outside credit didn’t load, so it isn’t counted.</p>' : '')
     // the bachelor's 120 / 40 totals and classes a major and minor share (back from Home, 2026-10-23)
@@ -1409,7 +1409,6 @@ function renderPlan(plan) {
     + (!sandbox() && Object.keys(movesNow()).length ? '<button type="button" class="chip plain" id="movesReset">Reset moves</button>' : '');
   // admission programs: an "Apply" row before the program's semesters; an "Advanced Standing" row before the
   // first term the planner counts University Advanced Standing as reached (js/phases.js planPhases)
-  const stones = planStones(plan);
   const STONE = { admission: 'Apply', 'advanced-standing': 'Advanced Standing' };
   const rowsAt = (i) => stones.filter((m) => m.at === i).map((m) => `<div class="apply" data-gate="${esc(m.gate)}"><span>${STONE[m.gate] || esc(m.gate)}</span>${m.gate === 'admission' ? advA(progParts[0]?.id) + aplA(progParts[0]?.id) : ''}</div>`).join('');
   $('sems').innerHTML = plan.semesters.map((s, i) => rowsAt(i) + `

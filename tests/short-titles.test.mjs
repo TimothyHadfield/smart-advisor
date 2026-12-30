@@ -169,6 +169,20 @@ test('every requirement row label fits its box (2 lines) and its plan row (1 lin
   assert.deepEqual([...bad], [], 'add hand labels in scripts/short-titles-hand.json (labels / names), then node scripts/build-short-titles.mjs');
 });
 
+// the new-user test of 2026-12-30: Psychology B.A.'s "12 credits of one Foreign Language, including ASL" read "ASL elective"
+test('a language requirement is named a language, never one of the languages it allows', () => {
+  const bad = new Set();
+  let n = 0;
+  for (const [prog, list] of reqLabels()) for (const { label, name } of list) {
+    if (!/foreign language/i.test(label) || /^(?:any approved )?humanities\b/i.test(label) || label.length > 200) continue; // (a Humanities row a language class fills; a paragraph)
+    n++;
+    const s = reqName(DATA, label, name);
+    if (!/language/i.test(s)) bad.add(`${prog}: ${label} -> ${s}`);
+  }
+  assert.ok(n > 10, `only ${n}`);
+  assert.deepEqual([...bad], []);
+});
+
 // the review of 2026-12-28: Nursing's plan had ten rows ending in "…", automotive's eleven (their labs, which have
 // no box of their own, and box names that take two lines)
 test('every class row in the plan fits its one line, and no two classes of one program read the same', () => {

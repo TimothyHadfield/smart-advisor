@@ -302,6 +302,27 @@ test('T8: "Matriculation Requirements" over an "Admission Requirements" heading 
   assert.equal(m.minGrade, 'C+');
 });
 
+// (new-user test, 2026-12-30: these read as "needs admission", so the classes to finish first waited for an Apply step
+// that nothing came before, and the plan showed none)
+test('T9: classes to finish FOR matriculation don\'t need it; "until matriculated" still does', async () => {
+  for (const t of ['Matriculation Courses', 'Required for Matriculation.', 'Business Foundation Courses (required for matriculation)',
+    'A grade of C- or better is required in all matriculation courses (MKTG 2200G requires a grade of B- or better).',
+    'Students must complete all Pre-Professional and General Education courses with an overall GPA of 2.7 before they are formally admitted into the Teacher Preparation Program.']) assert.equal(F.gateOf(t), null, t);
+  for (const t of ['Cannot be taken until student is matriculated', 'Students must be matriculated before taking this course.', 'Must be accepted into Program to take these Courses',
+    'Matriculation into the Woodbury School of Business', 'Students must be formally admitted into the BSW program before they can register for these courses']) assert.equal(F.gateOf(t)?.gate, 'admission', t);
+  const html = page([R.total(6), R.comment('Matriculation Courses'), R.course(a('ABC 1010'), 'One', 3), R.course(a('ABC 3010'), 'Two', 3)])
+    .replace('<main>', '<main><h3><span class="diffadded">Matriculation Requirements</span></h3><p>Complete ABC 1010.</p></div>');
+  const p = await build(html, { 'ABC 1010': C(3), 'ABC 3010': C(3, { gate: 'admission', gateText: 'Matriculation into the School' }) });
+  assert.equal(p.requirements.find((r) => r.code === 'ABC 1010').gate, undefined);
+  assert.deepEqual([p.admissionInfo.before, p.admissionInfo.gated], [['ABC 1010'], ['ABC 3010']]);
+});
+
+test('T10: "for those who are not accepted into the competitive ... programs" is not an admission rule', async () => {
+  const say = async (t) => (await build(page([R.total(3), R.course(a('ABC 1010'), 'One', 3)], [], t), { 'ABC 1010': C(3) })).admission;
+  assert.equal(await say('It is an option for those who are not accepted into the competitive and limited healthcare cohort programs at the university.'), undefined);
+  assert.equal(await say('Students must be accepted into the competitive nursing program.'), true);
+});
+
 test('S13: a loose plan label ("HUMANITIES") links to its requirement ("Humanities Distribution")', async () => {
   const p = await build(page([R.total(3), R.comment('Humanities Distribution', 3)], [P.term('Semester 1', [P.label('HUMANITIES', 3)])]));
   assert.equal(p.gradPlan[0].items[0].label, 'Humanities Distribution');

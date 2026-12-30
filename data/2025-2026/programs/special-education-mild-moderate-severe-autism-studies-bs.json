@@ -155,9 +155,7 @@
    "alts": [],
    "credits": 2,
    "minGrade": "B-",
-   "src": "Pre-Professional Core Requirements: (16 credits) › EDEL 1010 Introduction to Education | 2 (Note: Must be completed with a grade of B- or higher.)",
-   "gate": "admission",
-   "gateText": "0 before they are formally admitted into the Teacher Preparation Program"
+   "src": "Pre-Professional Core Requirements: (16 credits) › EDEL 1010 Introduction to Education | 2 (Note: Must be completed with a grade of B- or higher.)"
   },
   {
    "type": "course",
@@ -166,9 +164,7 @@
    "alts": [],
    "credits": 3,
    "minGrade": "B-",
-   "src": "Pre-Professional Core Requirements: (16 credits) › EDEL 2330 Childrens Literature | 3 (Note: Must be completed with a grade of B- or higher.)",
-   "gate": "admission",
-   "gateText": "0 before they are formally admitted into the Teacher Preparation Program"
+   "src": "Pre-Professional Core Requirements: (16 credits) › EDEL 2330 Childrens Literature | 3 (Note: Must be completed with a grade of B- or higher.)"
   },
   {
    "type": "course",
@@ -177,9 +173,7 @@
    "alts": [],
    "credits": 3,
    "minGrade": "C",
-   "src": "Pre-Professional Core Requirements: (16 credits) › MATH 2010 Mathematics for Elementary Teachers I | 3 (Note: \"C\" grade or higher)",
-   "gate": "admission",
-   "gateText": "0 before they are formally admitted into the Teacher Preparation Program"
+   "src": "Pre-Professional Core Requirements: (16 credits) › MATH 2010 Mathematics for Elementary Teachers I | 3 (Note: \"C\" grade or higher)"
   },
   {
    "type": "course",
@@ -187,9 +181,7 @@
    "code": "AUTS 2500G",
    "alts": [],
    "credits": 3,
-   "src": "Pre-Professional Core Requirements: (16 credits) › AUTS 2500G Understanding the Autism Spectrum | 3",
-   "gate": "admission",
-   "gateText": "0 before they are formally admitted into the Teacher Preparation Program"
+   "src": "Pre-Professional Core Requirements: (16 credits) › AUTS 2500G Understanding the Autism Spectrum | 3"
   },
   {
    "type": "course",
@@ -197,9 +189,7 @@
    "code": "EDSP 2840",
    "alts": [],
    "credits": 2,
-   "src": "Pre-Professional Core Requirements: (16 credits) › EDSP 2840 Instruction and Assistive Technology | 2",
-   "gate": "admission",
-   "gateText": "0 before they are formally admitted into the Teacher Preparation Program"
+   "src": "Pre-Professional Core Requirements: (16 credits) › EDSP 2840 Instruction and Assistive Technology | 2"
   },
   {
    "type": "course",
@@ -208,9 +198,7 @@
    "alts": [],
    "credits": 3,
    "minGrade": "C",
-   "src": "Pre-Professional Core Requirements: (16 credits) › MATH 2020 Mathematics for Elementary Teachers II | 3 (Note: \"C\" grade or higher)",
-   "gate": "admission",
-   "gateText": "0 before they are formally admitted into the Teacher Preparation Program"
+   "src": "Pre-Professional Core Requirements: (16 credits) › MATH 2020 Mathematics for Elementary Teachers II | 3 (Note: \"C\" grade or higher)"
   },
   {
    "type": "placeholder",
@@ -1149,17 +1137,22 @@
   }
  },
  "admission": true,
- "admissionNote": "(Optional) Completion of the Associate of Science degree in Pre-Elementary Education or equivalent (completion of this degree does not guarantee acceptance into the UVU Special Education Program) .",
+ "admissionNote": "(Optional) Completion of the Associate of Science degree in Pre-Elementary Education or equivalent (completion of this degree does not guarantee acceptance into the UVU Special Education Program) ..",
  "admissionInfo": {
-  "note": "(Optional) Completion of the Associate of Science degree in Pre-Elementary Education or equivalent (completion of this degree does not guarantee acceptance into the UVU Special Education Program) .",
+  "note": "(Optional) Completion of the Associate of Science degree in Pre-Elementary Education or equivalent (completion of this degree does not guarantee acceptance into the UVU Special Education Program) ..",
   "text": "Admission criteria includes: ENGL and MATH QL courses must have a grade C or higher. GPA of 2.7 or higher General Education and Pre-program coursework Grade of B- or higher in pre-program courses (Math courses C or higher) Pass LiveScan Criminal Background Check (Recommended) Complete Autism Studies Minor (Optional) Completion of the Associate of Science degree in Pre-Elementary Education or equivalent (completion of this degree does not guarantee acceptance into the UVU Special Education Program)",
-  "before": [],
-  "gated": [
-   "AUTS 2500G",
+  "before": [
+   "ENGL 1010",
    "EDEL 1010",
+   "ENGL 2010",
+   "MATH 2010",
    "EDEL 2330",
+   "MATH 2020",
+   "AUTS 2500G",
+   "EDSP 2840"
+  ],
+  "gated": [
    "EDEL 4410",
-   "EDSP 2840",
    "EDSP 3000",
    "EDSP 4100",
    "EDSP 4110",
@@ -1179,10 +1172,21 @@
    "EDSP 4550G",
    "EDSP 4885",
    "EDSP 4895",
-   "EDSP 4990",
-   "MATH 2010",
-   "MATH 2020"
+   "EDSP 4990"
   ],
+  "beforeLabels": [
+   "Complete one of the following:",
+   "Humanities",
+   "Elective",
+   "Physical Science",
+   "US Institutions Distribution",
+   "Fine Arts",
+   "Personal, Professional, & Civic Growth",
+   "Social Sciences",
+   "Biology"
+  ],
+  "beforeFrom": "graduation plan",
+  "beforeAll": true,
   "minGrade": "C"
  }
 }

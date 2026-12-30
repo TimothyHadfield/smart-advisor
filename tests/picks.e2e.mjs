@@ -34,6 +34,17 @@ const SHOTS = process.env.SHOTS;
 const shot = (p, n) => (SHOTS ? p.waitForTimeout(350).then(() => p.screenshot({ path: `${SHOTS}/${n}.png` })) : null);
 const plan = (p) => p.$$eval('#sems .sem', (l) => l.map((s) => ({ term: s.querySelector('.sem-go').textContent, cr: +s.querySelector('h3 > span').textContent, rows: [...s.querySelectorAll('li')].map((x) => [x.dataset.item, x.firstElementChild.textContent, +x.lastElementChild.textContent]) })));
 const sum = (p) => p.$eval('#sum', (e) => /(\d+) credits · \d+ semesters/.exec(e.textContent)[0]);
+// the first class of the open list with nothing in the way (one that needs another class says so and closes the list)
+const chooseFree = async (p, reopen) => {
+  const codes = await p.$$eval('#geList button[data-code]', (l) => l.map((b) => b.dataset.code));
+  for (const c of codes.slice(0, 12)) {
+    if (!await p.$('#geDlg[open]')) { await reopen(); await p.waitForSelector('#geDlg[open]'); }
+    await p.click(`#geList button[data-code="${c}"]`);
+    const said = await p.$eval('#toastText', (e) => e.textContent);
+    if (!said.startsWith(`${c} needs `)) return c;
+  }
+  throw new Error('every class of the list needs another one');
+};
 const planTab = async (p, desktop) => { if (!desktop) { const b = p.locator('button', { hasText: /^Plan$/ }).first(); if (await b.isVisible()) await b.click(); } };
 const back = async (p) => { for (let i = 0; i < 4 && await p.evaluate(() => document.querySelector('#main').dataset.tab !== 'home'); i++) { await p.goBack(); await p.waitForTimeout(150); } };
 
@@ -48,8 +59,7 @@ for (const desktop of [false, true]) test(`${desktop ? 'laptop' : 'phone'}: a pl
   await p.waitForSelector('#clsDlg[open]');
   await p.click('#clsPick');
   await p.waitForSelector('#geDlg[open]');
-  const code = await p.$eval('#geList button[data-code]', (b) => b.dataset.code);
-  await p.click(`#geList button[data-code="${code}"]`);
+  const code = await chooseFree(p, () => p.click('#clsPick'));
   await p.waitForSelector('#geDlg:not([open])', { state: 'attached' });
   // planned, not taken: nothing in the taken classes, the credits and semesters as they were
   assert.deepEqual((await stored(p)).done[PSY], []);
@@ -149,7 +159,10 @@ test('someone whose planned choice was already marked taken: nothing changes by 
   await p.evaluate(([k, i, m]) => { const s = JSON.parse(localStorage.getItem(k)); s.done[m] = [i, `${i}=HUM 1010`]; localStorage.setItem(k, JSON.stringify(s)); }, [KEY, id, PSY]);
   await p.reload(); await p.waitForSelector(`#boxes .box.done[data-id="${id}"]`);
   assert.deepEqual((await stored(p)).done[PSY], [id, `${id}=HUM 1010`]);
-  await p.click(`#boxes .box[data-id="${id}"] .gl`);
+  await p.click(`#boxes .box[data-id="${id}"] b`); // (a taken box: its details, then its list, as before)
+  await p.waitForSelector('#clsDlg[open]:not(.peek)');
+  await p.click('#clsPick');
+  await p.waitForSelector('#geDlg[open]');
   assert.equal(await p.$eval('#geUntake', (b) => b.textContent), 'Untake');
   await p.click('#geUntake');
   assert.deepEqual((await stored(p)).done[PSY], []);
@@ -160,12 +173,12 @@ test('an elective list: a choice is planned, not taken; a class that needs one n
   const p = await page(NEW('computer-science-bs'), true);
   await go(p, 'flow');
   await p.waitForSelector('.gframe.listed');
-  const id = await p.$eval('.gmore', (b) => b.dataset.gm);
-  await p.click(`.gmore[data-gm="${id}"]`);
+  const id = await p.$eval('.gframe.listed', (b) => b.dataset.gf), list = () => p.click(`.gframe[data-gf="${id}"] > b`);
+  await list();
   await p.waitForSelector('#geDlg[open]');
   const codes = await p.$$eval('#geList button[data-code]', (l) => l.map((b) => b.dataset.code));
   for (const c of codes.slice(0, 6)) {
-    if (!await p.$('#geDlg[open]')) { await p.click(`.gmore[data-gm="${id}"]`); await p.waitForSelector('#geDlg[open]'); }
+    if (!await p.$('#geDlg[open]')) { await list(); await p.waitForSelector('#geDlg[open]'); }
     await p.click(`#geList button[data-code="${c}"]`);
     const said = await p.$eval('#toastText', (e) => e.textContent);
     assert.match(said, / planned for (Spring|Fall|Summer) \d{4}$| needs /);

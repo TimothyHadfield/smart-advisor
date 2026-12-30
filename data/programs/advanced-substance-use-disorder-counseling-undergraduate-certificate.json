@@ -274,10 +274,12 @@
   }
  },
  "admissionInfo": {
+  "text": "Students must apply and be admitted to the UVU SUDC program. The following four courses must be completed with a C- grade or higher prior to starting the SUDC program: ENGL 2010 Intermediate Academic Writing , PSY 1010 General Psychology , PSY 1100 Human Development Life Span , and PSY 2300 Abnormal Psychology . Completion of these courses, as well as University Advanced Standing, must be verified on the application for admission. For additional admission information for this program please visit www.uvu.edu/besc/sudc.html",
   "before": [
    "ENGL 2010",
    "PSY 1010",
-   "PSY 1100"
+   "PSY 1100",
+   "PSY 2300"
   ],
   "gated": [
    "SUDC 3430",
@@ -288,6 +290,7 @@
    "SUDC 4720",
    "SUDC 4810R"
   ],
-  "beforeFrom": "graduation plan"
+  "beforeFrom": "matriculation section",
+  "minGrade": "C-"
  }
 }

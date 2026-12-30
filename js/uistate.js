@@ -114,6 +114,16 @@ export function applyIndex(plan, phases) {
   return k;
 }
 
+// The summary's line about program admission ('' = none). It points at the plan's Apply row only when the plan draws
+// one; with none (a graduate program, a way in the plan can't place, everything before it done) the application comes
+// first. Programs entered by audition (the page's own admission words) say so.
+export function admissionLine(plan, program, stones = []) {
+  const info = program?.admissionInfo, audition = /\b(?:pass|complete)\b[^.]{0,20}\baudition\b|\baudition or\b/i.test(info?.text || info?.note || '');
+  if (plan?.admission ? plan.admission.admitted : !(program?.admission || audition)) return '';
+  if (stones.some((m) => m.gate === 'admission')) return 'Requires admission — apply after these classes.';
+  return `Requires admission — ${audition ? 'audition' : 'apply'} before these classes.`;
+}
+
 // ---------- tracks ----------
 // a group's real tracks (ones that have courses), in catalog order
 export function tracksOf(g) {

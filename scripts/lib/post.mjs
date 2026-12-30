@@ -351,7 +351,7 @@ export function splitPlanPairs(gradPlan, courses) {
 // Programs a student must be formally accepted into (cohorts: nursing, dental hygiene, respiratory
 // therapy, PA, auditions ...). The planner may use it later; the note is the catalog's own sentence.
 const ADM = /formally (?:accepted|admitted)|formal (?:acceptance|admission)|accepted into the (?:[A-Z][\w/-]* )+program|acceptance into the [A-Z]|competitive,? (?:point-based |merit-based )?(?:application|admission)|merit-based,? competitive admission|admission is competitive|matriculation into a cohort|must be accepted into (?:the )?program|admission to the [A-Z][\w-]* program/i;
-// Also `admissionInfo` = { note?, text?, before[], beforeFrom?, beforeLabels?, gated[], minGrade? }:
+// Also `admissionInfo` = { note?, text?, before[], beforeFrom?, beforeLabels?, beforeAll?, gated[], minGrade? }:
 // - gated: program courses the catalog says need program admission (course prerequisites, requirement
 //   notes such as "Must be accepted into Program to take these Courses")
 // - before: courses to finish before applying: the codes the page's Matriculation/Admission Requirements
@@ -360,7 +360,7 @@ const ADM = /formally (?:accepted|admitted)|formal (?:acceptance|admission)|acce
 export function admissionInfo(html, items, courses, gradPlan = [], matric = null) {
   const main = html.slice(Math.max(0, html.indexOf('<main')), html.indexOf('</main>') > 0 ? html.indexOf('</main>') : undefined).replace(/<script[\s\S]*?<\/script>/g, '');
   const t = main.replace(/<(?:br|p|li|tr|div|h\d)[^>]*>/gi, '. ').replace(/<[^>]+>/g, ' ').replace(/&#160;|&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&rsquo;/g, "'").replace(/\s+/g, ' ');
-  const sent = t.split(/(?<=[.!?])\s+/).map((s) => s.replace(/^[.\s]+/, '').trim()).find((s) => s.length < 300 && ADM.test(s));
+  const sent = t.split(/(?<=[.!?])\s+/).map((s) => s.replace(/^[.\s]+/, '').trim()).find((s) => s.length < 300 && ADM.test(s) && !/\bnot (?:accepted|admitted)\b/i.test(s)); // ("for those who are not accepted into ...")
   const out = sent ? { admission: true, admissionNote: sent } : {};
   const gated = new Set();
   for (const [c, x] of Object.entries(courses)) if (x?.gate === 'admission') gated.add(c);
@@ -384,6 +384,9 @@ export function admissionInfo(html, items, courses, gradPlan = [], matric = null
       info.beforeFrom = 'graduation plan';
     }
   }
+  // "must complete all Pre-Professional and General Education courses ... before they are formally admitted" (the two
+  // teacher programs): with the listed codes, all that the sample plan puts before the first gated class
+  if (/\bcomplete all Pre-Professional and General Education courses\b/i.test(t)) info.beforeAll = true;
   if (matric?.minGrade) info.minGrade = matric.minGrade;
   out.admissionInfo = info;
   return out;

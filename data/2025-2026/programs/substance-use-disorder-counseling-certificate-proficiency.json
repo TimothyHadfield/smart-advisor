@@ -12,9 +12,7 @@
    "code": "ENGL 2010",
    "alts": [],
    "credits": 3,
-   "src": "Matriculation Courses › ENGL 2010 Intermediate Academic Writing | 3",
-   "gate": "admission",
-   "gateText": "Matriculation Courses"
+   "src": "Matriculation Courses › ENGL 2010 Intermediate Academic Writing | 3"
   },
   {
    "type": "course",
@@ -22,9 +20,7 @@
    "code": "PSY 1010",
    "alts": [],
    "credits": 3,
-   "src": "Matriculation Courses › PSY 1010 General Psychology | 3",
-   "gate": "admission",
-   "gateText": "Matriculation Courses"
+   "src": "Matriculation Courses › PSY 1010 General Psychology | 3"
   },
   {
    "type": "course",
@@ -32,9 +28,7 @@
    "code": "PSY 1100",
    "alts": [],
    "credits": 3,
-   "src": "Matriculation Courses › PSY 1100 Human Development Life Span | 3",
-   "gate": "admission",
-   "gateText": "Matriculation Courses"
+   "src": "Matriculation Courses › PSY 1100 Human Development Life Span | 3"
   },
   {
    "type": "course",
@@ -42,9 +36,7 @@
    "code": "PSY 2300",
    "alts": [],
    "credits": 3,
-   "src": "Matriculation Courses › PSY 2300 Abnormal Psychology | 3",
-   "gate": "admission",
-   "gateText": "Matriculation Courses"
+   "src": "Matriculation Courses › PSY 2300 Abnormal Psychology | 3"
   },
   {
    "type": "course",
@@ -252,12 +244,13 @@
  },
  "admissionInfo": {
   "text": "Students must apply and be admitted to the UVU SUDC program. The following four courses must be completed with a C- grade or higher prior to starting the SUDC program: ENGL 2010 Intermediate Academic Writing , PSY 1010 General Psychology , PSY 1100 Human Development Life Span , and PSY 2300 Abnormal Psychology . Completion of these courses, as well as University Advanced Standing, must be verified on the application for admission. For additional admission information for this program please visit www.uvu.edu/besc/sudc.html",
-  "before": [],
-  "gated": [
+  "before": [
    "ENGL 2010",
    "PSY 1010",
    "PSY 1100",
-   "PSY 2300",
+   "PSY 2300"
+  ],
+  "gated": [
    "SUDC 3430",
    "SUDC 3470",
    "SUDC 4300",

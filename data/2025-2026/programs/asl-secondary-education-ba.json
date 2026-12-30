@@ -201,8 +201,6 @@
    "code": "ASL 3060",
    "alts": [],
    "credits": 1,
-   "gate": "admission",
-   "gateText": "Required for Matriculation",
    "src": "Discipline Core Requirements (74 credits) › ASL 3060 American Sign Language Proficiency | 1 (Note: Required for Matriculation.)",
    "minGrade": "B-"
   },
@@ -1203,10 +1201,10 @@
  "admissionInfo": {
   "text": "ENGL 2010 and MATH QL courses must have a grade C or higher. Successful completion of ASL 3060 American Sign Language Proficiency. GPA of 3.0 or higher with no grade lower than a B- in content area courses. Completion of all General Education requirements and 70% of content area courses. Pass LiveScan Criminal Background Check.",
   "before": [
-   "ENGL 2010"
+   "ENGL 2010",
+   "ASL 3060"
   ],
   "gated": [
-   "ASL 3060",
    "EDSC 3000",
    "EDSC 3250G",
    "EDSC 4200",

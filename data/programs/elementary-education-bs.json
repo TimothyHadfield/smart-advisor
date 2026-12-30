@@ -15,8 +15,6 @@
    ],
    "credits": 3,
    "src": "General Education Requirements (30 credits) › ENGL 1010 Introduction to Academic Writing | 3 or ENGL 1005 Foundations of Academic Writing",
-   "gate": "admission",
-   "gateText": "7 before they are formally admitted into the Teacher Preparation Program",
    "creditsBy": {
     "ENGL 1010": 3,
     "ENGL 1005": 4
@@ -28,9 +26,7 @@
    "code": "ENGL 2010",
    "alts": [],
    "credits": 3,
-   "src": "General Education Requirements (30 credits) › ENGL 2010 Intermediate Academic Writing | 3",
-   "gate": "admission",
-   "gateText": "7 before they are formally admitted into the Teacher Preparation Program"
+   "src": "General Education Requirements (30 credits) › ENGL 2010 Intermediate Academic Writing | 3"
   },
   {
    "type": "choice",
@@ -63,8 +59,6 @@
    "text": "Complete one of the following:",
    "src": "General Education Requirements (30 credits) › Complete one of the following: | 3 (Note: Course requires a C grade or higher)",
    "minGrade": "C",
-   "gate": "admission",
-   "gateText": "7 before they are formally admitted into the Teacher Preparation Program",
    "ge": "math"
   },
   {
@@ -110,8 +104,6 @@
    ],
    "text": "Complete one of the following;",
    "src": "General Education Requirements (30 credits) › Complete one of the following; | 3",
-   "gate": "admission",
-   "gateText": "7 before they are formally admitted into the Teacher Preparation Program",
    "notes": [
     "Distribution Courses:"
    ],
@@ -122,54 +114,42 @@
    "area": "General Education Requirements",
    "label": "Biology",
    "credits": 3,
-   "src": "General Education Requirements (30 credits) › Biology | 3",
-   "gate": "admission",
-   "gateText": "7 before they are formally admitted into the Teacher Preparation Program"
+   "src": "General Education Requirements (30 credits) › Biology | 3"
   },
   {
    "type": "placeholder",
    "area": "General Education Requirements",
    "label": "Physical Science",
    "credits": 3,
-   "src": "General Education Requirements (30 credits) › Physical Science | 3",
-   "gate": "admission",
-   "gateText": "7 before they are formally admitted into the Teacher Preparation Program"
+   "src": "General Education Requirements (30 credits) › Physical Science | 3"
   },
   {
    "type": "placeholder",
    "area": "General Education Requirements",
    "label": "Social Behavioral Science",
    "credits": 3,
-   "src": "General Education Requirements (30 credits) › Social Behavioral Science | 3 (Note: PSY 1100 recommended)",
-   "gate": "admission",
-   "gateText": "7 before they are formally admitted into the Teacher Preparation Program"
+   "src": "General Education Requirements (30 credits) › Social Behavioral Science | 3 (Note: PSY 1100 recommended)"
   },
   {
    "type": "placeholder",
    "area": "General Education Requirements",
    "label": "Personal, Professional, and Civic Growth",
    "credits": 3,
-   "src": "General Education Requirements (30 credits) › Personal, Professional, and Civic Growth | 3",
-   "gate": "admission",
-   "gateText": "7 before they are formally admitted into the Teacher Preparation Program"
+   "src": "General Education Requirements (30 credits) › Personal, Professional, and Civic Growth | 3"
   },
   {
    "type": "placeholder",
    "area": "General Education Requirements",
    "label": "Humanities",
    "credits": 3,
-   "src": "General Education Requirements (30 credits) › Humanities | 3",
-   "gate": "admission",
-   "gateText": "7 before they are formally admitted into the Teacher Preparation Program"
+   "src": "General Education Requirements (30 credits) › Humanities | 3"
   },
   {
    "type": "placeholder",
    "area": "General Education Requirements",
    "label": "Fine Arts",
    "credits": 3,
-   "src": "General Education Requirements (30 credits) › Fine Arts | 3",
-   "gate": "admission",
-   "gateText": "7 before they are formally admitted into the Teacher Preparation Program"
+   "src": "General Education Requirements (30 credits) › Fine Arts | 3"
   },
   {
    "type": "course",
@@ -1190,7 +1170,12 @@
  "admissionInfo": {
   "note": "Students must complete all Pre-Professional and General Education courses with an overall GPA of 2.7 before they are formally admitted into the Teacher Preparation Program.",
   "text": "Admissions Requirements: 1. Reading and Writing--Complete ENGL 2010 with a B- or higher 2. Mathematics--Complete MATH 1050, 1055, or 2000 with a C or higher 3. GPA of 2.7 or higher 4. General Education coursework completed 5. Completion of Pre-Professional Core Requirements with a B- or higher (Math courses C or higher) 6. Pass LiveScan Criminal Background Check",
-  "before": [],
+  "before": [
+   "ENGL 2010",
+   "MATH 1050",
+   "MATH 1055",
+   "MATH 2000"
+  ],
   "gated": [
    "EDEL 3000",
    "EDEL 3100",
@@ -1214,20 +1199,10 @@
    "EDEL 4620",
    "EDEL 4880",
    "EDEL 4990",
-   "ENGL 1010",
-   "ENGL 2010",
-   "HIST 1700",
-   "HIST 1740",
-   "HIST 2700",
-   "HIST 2710",
-   "MATH 1050",
-   "MATH 1055",
-   "MATH 2000",
-   "PETE 3150",
-   "POLS 1000",
-   "POLS 1100"
+   "PETE 3150"
   ],
   "beforeFrom": "matriculation section",
+  "beforeAll": true,
   "minGrade": "B-"
  }
 }

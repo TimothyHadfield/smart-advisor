@@ -1926,6 +1926,8 @@ function gateSetup(model, todo, completed, opts) {
   if (Array.isArray(listed) && listed.length) { set = units.filter((u) => codesIn(u).some((c) => listed.includes(c))); out.listed = true; }
   else if (firstGate < 99) set = units.filter((u) => (u.kind === 'course' || u.kind === 'choice') && u.planSem < firstGate && lower(u));
   else set = units.filter((u) => u.kind === 'course' && lower(u));
+  // "all Pre-Professional and General Education courses" (admissionInfo.beforeAll): the free electives can still wait
+  if (info?.beforeAll && firstGate < 99) set = [...new Set([...set, ...units.filter((u) => u.planSem < firstGate && lower(u) && !/elective/i.test(u.area || ''))])];
   void gatedUnits;
   if (!out.listed && firstGate < 99) out.firstGate = firstGate;
   for (const u of set) if (!blocked.has(u.id) && !unitDone(u, completed)) out.applyUnits.add(u.id);

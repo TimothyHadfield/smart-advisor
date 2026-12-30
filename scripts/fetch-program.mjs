@@ -737,11 +737,14 @@ export function gradeIn(s) {
 // "formally admitted into the BSW program") and University Advanced Standing gates.
 const ADMIT_GATE = /\b(?:acceptance|accepted|admission|admitted|admittance|matriculat(?:ion|ed)|enrollment)\b[^.;]{0,30}?\b(?:in(?:to)?|to)\b[^.;]{0,120}?(?:\bprograms?\b|\binstitute\b|\bemphasis\b|\bcohort\b|\bdegree\b|\bmajor\b|\bB-?Arch\b|\bBFA\b|\bBSW\b|\bASN\b|\bBSN\b|\bMPAS\b|\bAAS\b)|\bprogram (?:acceptance|admission)\b|\bmatriculat(?:ion|ed)\b(?! (?:requirements?|exam))/i;
 const STANDING_GATE = /\badvanced standing\b/i;
+// words about what to finish FOR admission, never a class that needs it: "Matriculation Courses", "Required for
+// Matriculation", "must complete all ... courses ... before they are formally admitted into ..."
+const FOR_ADMIT = /\bmatriculation courses?\b|\b(?:required )?for (?:matriculation|admission)\b|\bcomplete\b(?:[^.;]|\.\d)*\bbefore (?:they|students?|you) (?:are|is) (?:formally )?(?:admitted|accepted|matriculated)\b[^.;]*/gi;
 // the gate a prereq text names (an undergraduate course listed with a "Graduate course: Admission to ..." twin is not gated)
 // The page's "Matriculation Requirements" / "Admission Requirements" section (what a student must finish
 // before applying to a limited-entry program): { text, codes, minGrade? } or null.
 export function matriculationSection(html) {
-  const i = html.search(/<h[2-4][^>]*>\s*(?:Program )?(?:Matriculation|Admissions?) Requirements?\b/i);
+  const i = html.search(/<h[2-4][^>]*>(?:\s|<[^>]+>)*(?:Program )?(?:Matriculation|Admissions?) Requirements?\b/i); // (the words may sit in a <span>)
   if (i < 0) return null;
   const rest = html.slice(i);
   const j = rest.slice(5).search(/<h[2-4][^>]*>|id="[a-z]+textcontainer"/);
@@ -754,7 +757,7 @@ export function matriculationSection(html) {
 }
 export function gateOf(s) {
   if (!s) return null;
-  const t = s.replace(/\bGraduate course:[\s\S]*$/i, '');
+  const t = s.replace(/\bGraduate course:[\s\S]*$/i, '').replace(FOR_ADMIT, '');
   const adm = t.match(ADMIT_GATE);
   if (adm) return { gate: 'admission', text: sentenceAround(t, adm.index) };
   const st = t.match(STANDING_GATE);
