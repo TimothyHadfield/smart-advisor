@@ -36,7 +36,7 @@ Public UVU advisor for any student: prereq flowchart + auto semester plan for al
 | Google sign-in | live | Firebase `smart-advisor-th` (Spark, $0); `js/account.js` + `js/sync.js`; popup sign-in; owner-only field-checked rules |
 | Sections + schedule | live | Banner 9 data `data/sections/{202640,202720}.json` (weekly Action `refresh-data.yml`); Schedule tab (`js/schedule.js`); saved in `settings.sched`. Terms: D32. Full row → archive c |
 | RMP | live | `data/rmp.json` keyed by section `instr`; overall rating + link only |
-| Auto-update | live (a010c3b) | `js/fresh.js`: phones pick up new builds without a hard refresh (one reload per build, never while typing); Settings opens without a focus ring |
+| Auto-update | live (a010c3b) | `js/fresh.js`: phones pick up new builds without a hard refresh (one reload per build, never while typing). Since 2026-12-30 a newer date is only a hint (GitHub dates one deploy 1-6 s apart): it reloads only if the live files differ from the cached ones, so a push of notes no longer reloads anyone. Settings opens without a focus ring |
 | Accuracy wave 1 | live 2026-10-17 | per-requirement `src`/`minGrade`/`gate`, tracks, admission phases, Advanced Standing step, class sheet. Full row → archive file (checkpoint section) |
 | My schedule | built 2026-10-17 | the student's real classes: audit IP prefill, paste/upload myUVU registration page (`js/mysched.js`, `js/mineui.js`), saved `settings.sched.terms[term].mine`. Full row → archive |
 | Classes + Explore/Actual | live 2026-10-17 | `js/classes.js`; `done[major]` = actual, `settings.hypo[major]` = Explore taps (D24 sandbox, D29 Explore button); Plan \| Classes panel with GPA, groups, grades. Tests `classes.*`, `hypo.e2e.mjs`. Full row → archive |

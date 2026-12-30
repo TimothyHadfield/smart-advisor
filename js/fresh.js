@@ -4,8 +4,9 @@
 // deploy time), so a phone can keep running an old build from its cache for up to 10 minutes after a
 // deploy. On load, and when the tab comes back into view (at most once a minute), this asks the server
 // for the page's live Last-Modified. "What I'm running" is the oldest Last-Modified among the page and
-// the startup code files as the browser cached them. If the live build is newer: refetch those files
-// past the cache, then reload once. Any error or missing header = do nothing.
+// the startup code files as the browser cached them. A newer live date is only a hint, because GitHub's
+// servers stamp one deploy a few seconds apart: the live files are then compared with the cached ones.
+// If they really differ: refetch those files past the cache, then reload once. Any error or missing header = do nothing.
 // Loaded by its own <script> tag so a crash in app.js can't stop it. Also shows the version in Settings.
 
 // css + every module loaded at startup (static imports from js/app.js down; pdftext.js and Firebase
@@ -17,7 +18,10 @@ export const STARTUP = ['css/app.css', 'js/fresh.js', 'js/app.js', 'js/planner.j
   'js/panel.js', 'js/incoming.js', 'js/start.js', 'js/startui.js', 'js/report.js', 'js/reportui.js', 'js/plancap.js'];
 
 const KEY = 'smart-advisor:fresh'; // sessionStorage: the live Last-Modified we already reloaded for
+const SAME_KEY = 'smart-advisor:fresh-same'; // sessionStorage: the live Last-Modified whose files proved the same as ours
 const EVERY_MS = 60_000;
+const SKEW_MS = 10_000;     // one deploy's dates lie within this (seen: 1-6 s)
+const ONE_BUILD_MS = 60_000; // cached files further apart than this come from different deploys
 
 // ms since epoch, or NaN for a missing/unparseable date
 export const toMs = (s) => (s ? Date.parse(s) : NaN);
@@ -29,8 +33,20 @@ export function shouldReload({ live, running, reloadedFor = null }) {
   if (!Number.isFinite(l) || !running?.length) return false;
   const r = running.map(toMs);
   if (r.some((x) => !Number.isFinite(x))) return false;
-  if (reloadedFor && reloadedFor === live) return false;
+  if (reloadedFor && Math.abs(l - toMs(reloadedFor)) <= SKEW_MS) return false;
   return l > Math.min(...r);
+}
+
+// The hint said "newer". pairs = [{ was, wasAt, now, nowAt }]: each file's cached text and date, its live text
+// and date. 'new' = really another build; 'same' = the same files under another date (another server, or a
+// deploy of notes); 'wait' = a server that doesn't have the new files yet. Cached dates from two deploys =
+// a mix of builds (or the page's own copy is gone from the cache): 'new', as before.
+export function compareBuilds({ live, pageAt, pairs }) {
+  const dates = [toMs(pageAt), ...pairs.map((p) => toMs(p.wasAt))];
+  if (dates.some((d) => !Number.isFinite(d))) return 'wait';
+  if (Math.max(...dates) - Math.min(...dates) > ONE_BUILD_MS) return 'new';
+  if (pairs.some((p) => !(toMs(p.nowAt) >= toMs(live) - ONE_BUILD_MS))) return 'wait';
+  return pairs.some((p) => p.was !== p.now) ? 'new' : 'same';
 }
 
 // "Oct 17, 2026, 6:52 PM"
@@ -46,7 +62,9 @@ const busy = () => {
   return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
 };
 
-let last = 0, inFlight = false;
+// the address this page was opened with (the app rewrites it later): the cache holds the running copy under it
+const openedAt = typeof location === 'undefined' ? '' : location.href.split('#')[0];
+let last = 0, inFlight = false, foundNew = false;
 async function check() {
   if (inFlight || busy()) return;
   inFlight = true;
@@ -57,14 +75,24 @@ async function check() {
     const live = head.ok ? head.headers.get('last-modified') : null;
     if (!live) return;
     const files = STARTUP.map((f) => new URL(f, base).href);
-    const mods = await Promise.all(files.map((u) => fetch(u, { cache: 'force-cache' })
-      .then((r) => (r.ok ? r.headers.get('last-modified') : null))));
-    let reloadedFor = null;
-    try { reloadedFor = sessionStorage.getItem(KEY); } catch {}
-    if (!shouldReload({ live, running: [document.lastModified, ...mods], reloadedFor })) return;
-    // refresh the HTTP cache so the reload gets the new files, then reload once
-    const page = location.href.split('#')[0];
-    await Promise.all([page, location.pathname, ...files].map((u) => fetch(u, { cache: 'reload' })));
+    const cached = await Promise.all(files.map((u) => fetch(u, { cache: 'force-cache' })));
+    const at = (r) => (r.ok ? r.headers.get('last-modified') : null);
+    let reloadedFor = null, same = null;
+    try { reloadedFor = sessionStorage.getItem(KEY); same = sessionStorage.getItem(SAME_KEY); } catch {}
+    if (Math.abs(toMs(live) - toMs(same)) <= SKEW_MS || !shouldReload({ live, running: [document.lastModified, ...cached.map(at)], reloadedFor })) return;
+    const was = await Promise.all([await fetch(openedAt, { cache: 'force-cache' }), ...cached].map(async (r) => ({ was: await r.text(), wasAt: at(r) })));
+    // 'reload' also refreshes the HTTP cache, so a reload below gets the new files without a second download
+    const now = await Promise.all([openedAt, ...files].map((u) => fetch(u, { cache: 'reload' })));
+    if (now.some((r) => !r.ok && r.status !== 404)) return;
+    const pairs = await Promise.all(was.map(async (w, i) => ({ ...w,
+      now: now[i].ok ? await now[i].text() : null, nowAt: now[i].ok ? at(now[i]) : live })));
+    // files proven the same under a newer date: the page counts as that newer deploy (its cached files now do)
+    const pageAt = toMs(same) > toMs(document.lastModified) ? same : document.lastModified;
+    const verdict = foundNew ? 'new' : compareBuilds({ live, pageAt, pairs });
+    if (verdict === 'same') try { sessionStorage.setItem(SAME_KEY, live); } catch {}
+    if (verdict !== 'new') return;
+    foundNew = true; // if the student is typing now, the next check reloads (the cache is already new)
+    await Promise.all([location.href.split('#')[0], location.pathname].map((u) => fetch(u, { cache: 'reload' })));
     if (busy()) return;
     try { sessionStorage.setItem(KEY, live); } catch {}
     location.reload();

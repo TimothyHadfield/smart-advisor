@@ -11,7 +11,8 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { join, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -23,7 +24,7 @@ const OLD = 'Smart Advisor', NEW = 'Smart Advisor NEW';
 // the "deploy": a time shared by every file, plus a visible string in index.html
 let deploy = new Date(Date.now() - 3600_000);
 deploy.setMilliseconds(0);
-let brand = OLD;
+let brand = OLD, code = ''; // code: text added to js/app.js, a deploy that leaves index.html alone
 const log = [];
 
 const server = createServer(async (req, res) => {
@@ -34,6 +35,7 @@ const server = createServer(async (req, res) => {
   let body;
   try { body = await readFile(file); } catch { res.writeHead(404); return res.end(); }
   if (file.endsWith('index.html')) body = Buffer.from(body.toString('utf8').replace('<title>Smart Advisor</title>', `<title>${brand}</title>`));
+  if (path === '/js/app.js') body = Buffer.from(body + code);
   const etag = `"${deploy.getTime().toString(16)}-${createHash('md5').update(body).digest('hex').slice(0, 12)}"`;
   const head = { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': 'max-age=600',
     'Last-Modified': deploy.toUTCString(), ETag: etag };
@@ -75,8 +77,12 @@ test('a new deploy reaches a phone that has the old build cached, with one reloa
     .then(() => NEW, async () => brandText());
   assert.equal(got, NEW, `new build shown without a hard refresh (requests: ${log.join(', ')})`);
   // the reload landed on Home (their own saved major): go to the flowchart again
-  await p.waitForFunction(() => document.querySelector('#main')?.dataset.tab).catch(() => {});
-  await p.evaluate(() => { if (document.querySelector('#main').dataset.tab === 'home') document.querySelector('#hmGo [data-go="flow"]').click(); });
+  // (index.html itself says "home", so tap until the app has started and answers)
+  await p.waitForFunction(() => {
+    if (document.querySelector('#main')?.dataset.tab !== 'home') return true;
+    document.querySelector('#hmGo [data-go="flow"]')?.click();
+    return false;
+  }, null, { polling: 250 });
   await p.waitForSelector('.box[data-id="MATH 1210"]');
   await p.waitForTimeout(1500);
   assert.equal(loads, 2, 'exactly one reload (stale copy, then the new one)');
@@ -90,6 +96,45 @@ test('a new deploy reaches a phone that has the old build cached, with one reloa
   // WebKit reports a data fetch that the reload itself cuts off as "access control checks": harmless
   assert.deepEqual(errors.filter((e) => !/Fetch API cannot load .*\/data\/[\w/.-]+\.json due to access control checks/.test(e)), []);
   await ctx.close();
+});
+
+// GitHub's servers stamp one deploy a few seconds apart, and a push of notes redeploys the same files
+test('the same files under a newer date never reload; a deploy that only changes code does, once', async (t) => {
+  // on-disk profile, like a phone: WebKit's in-memory one keeps no HTTP cache, so fetch() can't see the running copy
+  const dir = mkdtempSync(join(tmpdir(), 'fresh-e2e-'));
+  const ctx = await webkit.launchPersistentContext(dir, { ...devices['iPhone 15'], serviceWorkers: 'block' });
+  t.after(async () => { await ctx.close(); try { rmSync(dir, { recursive: true, force: true }); } catch {} });
+  const p = await ctx.newPage();
+  let loads = 0;
+  p.on('load', () => loads++);
+  const open = async () => {
+    await p.goto('about:blank');
+    loads = 0;
+    await p.goto(APP);
+    await p.waitForSelector('#main[data-tab]');
+    await p.waitForTimeout(4000);
+  };
+  await open();
+  assert.equal(loads, 1);
+  for (const sec of [3, 600]) {
+    deploy = new Date(deploy.getTime() + sec * 1000);
+    await open(); // from the browser's cache, so the page has the old date
+    assert.equal(loads, 1, `same files dated ${sec} s later: no reload`);
+  }
+  // the page stays open over two more pushes of notes, and another server's date for the second one
+  for (const sec of [600, 600, 4]) {
+    deploy = new Date(deploy.getTime() + sec * 1000);
+    const heads = log.filter((l) => l.startsWith('HEAD')).length;
+    await p.evaluate(() => { const now = Date.now; Date.now = () => now() + 61_000; document.dispatchEvent(new Event('visibilitychange')); });
+    await p.waitForTimeout(3000);
+    assert.ok(log.filter((l) => l.startsWith('HEAD')).length > heads, 'the check ran');
+    assert.equal(loads, 1, `open page, same files dated ${sec} s later: no reload`);
+  }
+  deploy = new Date(deploy.getTime() + 600_000);
+  code = '\nwindow.__code = 2;';
+  await open();
+  assert.equal(loads, 2, 'new code: one reload');
+  assert.equal(await p.evaluate(() => window.__code), 2);
 });
 
 // sections open from Home's rows (2026-10-23: no tab bar): back to Home, then the section's row

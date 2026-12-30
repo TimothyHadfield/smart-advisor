@@ -3,8 +3,8 @@
 export const STORED = {
   // localStorage: the plan (programs, classes, grades, settings) · whose copy it is · when reports were sent
   local: ['smart-advisor:v1', 'smart-advisor:owner', 'smart-advisor:reports'],
-  // sessionStorage: which site version this tab already reloaded for
-  session: ['smart-advisor:fresh'],
+  // sessionStorage: which site version this tab already reloaded for · which one proved the same as ours
+  session: ['smart-advisor:fresh', 'smart-advisor:fresh-same'],
   // IndexedDB: the imported audit file (js/auditfile.js)
   databases: ['smart-advisor-files'],
   // IndexedDB kept by Google's sign-in code (seen in tests/privacy.e2e.mjs): deleting the first signs this device

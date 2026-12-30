@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { shouldReload, versionText, STARTUP } from '../js/fresh.js';
+import { shouldReload, compareBuilds, versionText, STARTUP } from '../js/fresh.js';
 
 const ROOT = new URL('../', import.meta.url);
 const DEPLOY1 = 'Fri, 16 Oct 2026 18:00:00 GMT';
@@ -33,6 +33,25 @@ test('missing or unparseable headers: do nothing', () => {
   assert.equal(shouldReload({ live: DEPLOY2, running: [] }), false);
   assert.equal(shouldReload({ live: DEPLOY2, running: [DEPLOY1, null] }), false);
   assert.equal(shouldReload({ live: DEPLOY2, running: [DEPLOY1, 'nope'] }), false);
+});
+
+test('loop guard also holds when another server stamps the same deploy a few seconds apart', () => {
+  assert.equal(shouldReload({ live: 'Sat, 17 Oct 2026 00:52:16 GMT', running: [DEPLOY1], reloadedFor: DEPLOY2 }), false);
+});
+
+const file = (was, now, wasAt = DEPLOY1, nowAt = DEPLOY2) => ({ was, now, wasAt, nowAt });
+test('a newer date alone is not a new build: the files decide', () => {
+  const at = { live: DEPLOY2, pageAt: local(DEPLOY1) };
+  assert.equal(compareBuilds({ ...at, pairs: [file('page', 'page'), file('code', 'code')] }), 'same');
+  assert.equal(compareBuilds({ ...at, pairs: [file('page', 'page'), file('code', 'code 2')] }), 'new');
+  assert.equal(compareBuilds({ ...at, pairs: [file('page', 'page'), file('code', null)] }), 'new'); // file gone
+});
+test('cached files from two deploys: a mix, reload as before', () => {
+  assert.equal(compareBuilds({ live: DEPLOY2, pageAt: local(DEPLOY1), pairs: [file('page', 'page', DEPLOY2)] }), 'new');
+});
+test('live copies still from the old deploy, or without a date: wait', () => {
+  assert.equal(compareBuilds({ live: DEPLOY2, pageAt: local(DEPLOY1), pairs: [file('page', 'page', DEPLOY1, DEPLOY1)] }), 'wait');
+  assert.equal(compareBuilds({ live: DEPLOY2, pageAt: local(DEPLOY1), pairs: [file('page', 'page', null)] }), 'wait');
 });
 
 test('version text: "Version Oct 17, 2026, 6:52 PM"', () => {
