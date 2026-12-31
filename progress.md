@@ -102,6 +102,7 @@ Public UVU advisor for any student (what it does → `CLAUDE.md`). All live; now
 ## Traps / rules that bite
 - **The synced settings are full (20 of 20).** `firestore.rules` refuses a doc with more, so every save would fail: put a new setting inside an existing key (`settings.intro`). `tests/start.test.mjs` guards it.
 - **A box id (`ph:16`) means nothing without its program and catalog year.** A new place that saves one goes in `rename` in `js/rows.js`, or it stays behind when the numbers change. Save a real catalog year, never null for "current" (null can't reach another device).
+- **A redraw the student didn't ask for waits until no finger is down** (`js/press.js`), or the tap is lost: load files only with `getJSON`, wrap other late answers in `whenReleased`. Tests: `taps.e2e.mjs`.
 - A new module loaded at startup must be added to `STARTUP` in `js/fresh.js` (a test fails otherwise).
 - Old worktrees under `AppData\Local\Temp` lose files to Windows' cleanup: make a fresh one for a test snapshot, never reuse `wt/smart-advisor-suite`.
 - **Rerun `node scripts/build-short-titles.mjs` after every data refresh** (fetch-all, build-prereq-courses, new catalog year). A new title or requirement wording that has no fitting short name makes it exit 1 and lists it → add a hand name to `scripts/short-titles-hand.json`. `tests/short-titles.test.mjs` fails when `data/short-titles.json` is stale.
@@ -148,8 +149,7 @@ Public UVU advisor for any student (what it does → `CLAUDE.md`). All live; now
 ## NOT verified
 - Sync (12-31): two devices on the emulators only. A box filled under another catalog year before this build has no name saved: it is taken as a row of the year open now. **For Tim (defaults built):** "Not saved" when the server refuses a save; signing out without a connection keeps the student signed in ("Offline, will save"); a box whose requirement is gone is kept but not counted, without a word.
 - Refresh guards (12-31): not run on GitHub yet (monthly Jan 3, weekly Jan 4). **For Tim:** on Jan 20 Spring turns into "my schedule", which stays empty until the student adds it or uploads a new audit (a schedule built before is saved, not shown; it always worked this way).
-- A tap in the first moment after Home appears can be lost while it redraws (about 1 in 25 opens in a robot test on GitHub's slow machine, old code too; not fixed). It times out an e2e test now and then.
-- `schedterms.e2e` "week grid" fails since a data refresh, on older code too: a section with a second meeting shows "T 6–9 +", which the test doesn't expect.
+- Lost taps (12-31, `js/press.js`): headless WebKit with a mouse only, not a finger on a real iPhone.
 - New-user fixes (12-30): headless WebKit only; sync of picks by unit test, not the emulator. Anyone who chose a planned Gen Ed before this build still has it marked taken (never changed for them): tap the box → Change the class → Untake.
 - Re-test fixes (12-30): headless WebKit + Node only. A class with a range of credits added by hand ("+ Add class") counts the catalog's low number. Graduate programs are hidden in the picker since 10-15 (7a603c8) with no recorded decision by Tim.
 - Round 2 (12-29): no real iPhone; Move sheet median 1.4 s on a loaded laptop. Plan rows follow the Labels switch only at the next redraw.
