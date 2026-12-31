@@ -1,12 +1,6 @@
 # Smart Advisor — chat log (for Claude)
 
-_One entry per session, newest at the bottom, capped at 60 KB. Older entries are in `docs/archive/chat-archive.md` and `chat-archive-2026-12-30.md`. The current state is in `progress.md`._
-
-## 2026-10-17 · Manager batch 1 (sweep leftovers)
-- **Asked (via manager, Tim's standing go):** "any fixes or improvements you feel confident about go ahead and do."
-- **Built:** 20c1a30 (CLAUDE.md, sweep notes), e2ef6cc (head meta, favicon 404, rules comment only), a010c3b (`js/fresh.js` auto-update + Settings focus ring).
-- **Verified how:** suite 1043 pass / 1 skipped; fresh e2e + import e2e (local http.server 8137), 2026-10-17. Rules file changed only in a comment, so no rules deploy was needed.
-- **Open:** real iPhone auto-update not checked.
+_One entry per session, newest at the bottom, capped at 60 KB. Older entries are in `docs/archive/chat-archive.md`, `chat-archive-2026-12-30.md` and `chat-archive-2026-12-31.md`. The current state is in `progress.md`._
 
 ## 2026-10-17 · Accuracy wave 1 (full analysis → 3 builders → integration)
 - **Asked (Tim):** "I really care about how accurate the requirements for majors are ... do a full analysis on smart advisor and implement any features, improvements, calculation changes, custumization, and smart layout"; "For my EE major the flowchart says ECE 4900 doesn't have any prerequisits but it does ... make sure this is fixed everywhere else and doesn't happen again"; "don't ask me any questions from now on if you have a recommended answer."
@@ -258,3 +252,10 @@ _One entry per session, newest at the bottom, capped at 60 KB. Older entries are
 - **Verified how:** `tests/terms.test.mjs` (26; 17 failed on 6acc620): 19 days from Oct 2026 to Dec 2027, four made-up students. Live f2aecb9, 4:36 AM. `terms.e2e` (4) with the clock on Dec 31, Jan 1 and Jan 5, 393 + 1440 px, headless WebKit.
 - **Second push, same day (the two refreshes; findings H2, M7, L1, M3):** see the "Refresh guards" row. 60 programs cut in half were accepted, now refused by name; a refresh of an unchanged catalog rewrote 21 files, now 0. Three weekly class reads were lost in November to one new small term. **Trap met:** Banner repeats the last search unless its form is reset first (a listing asked after a subject search came back with that subject's 36 rows).
 - **Tim could redirect:** a class or requirement UVU just added shows its full name, cut by "…" where it's too long, until it gets a short one.
+
+## 2026-12-31 · Sync, accounts and catalog years (builder `fix-advisor-sync`, 13 review findings)
+- **Asked (Tim):** the same words as the entry above.
+- **Was:** a phone opened after the laptop could put its old copy over the laptop's edits (H3); a filled Gen Ed box jumped to another requirement when the catalog year changed (M2); a current catalog year never reached the other device; signing out offline deleted unsaved edits.
+- **Built:** see the "Sync and accounts" row; how and why → `docs/archive/progress-status-2026-12-31.md`. No rules change, no new account field.
+- **Verified how (12-31):** every finding's test failed on the old code first. Node suite 1312 pass, 0 fail (without `audit`, `moves-all`, `balance-all`, `planner-all`). Two devices through the real Firestore SDK on emulators, headless WebKit, on a throwaway GitHub branch: `account-sync.e2e` 9 pass. The old build beside the new one: tested with the real old files.
+- **Trap met:** a browser test on a page seeded before the account is up edits too early; wait for the sign-in, not the page.
