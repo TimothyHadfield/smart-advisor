@@ -11,6 +11,7 @@ import { toDoc, applyDoc } from './sync.js';
 import { initAccount } from './account.js';
 import { filterPrograms, programGroup, catalogInfo, programYears, programPath, yearFor, combinePrograms, auditPrograms, shortName } from './programs.js';
 import { termInfo, defaultTerm, currentTermCode, groupSections, buildSchedules, courseOptions, optionsConflict, meetingsOf, whenOf, fmtTime, rmpHue, DEFAULT_PREFS, splitTerms, classesInTerm, timeRange, whenFull, hourWindow, codeOfLabel } from './schedule.js';
+import { ipByTerm } from './terms.js';
 import * as P from './planner.js'; // optional planner extras (planPhases, requirementFor, pickTrack): used only when present
 import { registration, earnedCredits, weeklyEvents, buildICS } from './calendar.js';
 import { initMine } from './mineui.js';
@@ -3075,6 +3076,7 @@ function wireSched() {
     nameLine, schedName, schedCredits, crLine, whenFull, roomOf,
     render: () => renderSched(),
     lastTerm: () => state.settings.lastTerm || null,
+    when: () => state.settings.when || {},
     planHas: (code) => !!lastPlan?.semesters.find((s) => s.term === termInfo(code).label)?.items.some((it) => !milestone(it)),
     // the imported audit's in-progress classes: course rows marked IP, and Gen Ed boxes filled with a class
     ipCodes: () => {
@@ -3383,8 +3385,13 @@ function wireImport() {
     // (set before setActual, which saves)
     if (parsed?.lastTerm) state.settings.lastTerm = termLabel(parsed.lastTerm);
     if (extras) state.applyInfo = extras;
-    // in-progress classes fill this term's "my schedule" (Schedule tab) until the student changes it
-    if (ipOn && parsed?.inProgress?.length) termState(currentTermCode()).ip = parsed.inProgress.map((r) => r.code);
+    // in-progress classes fill their own term's "my schedule" (Schedule tab) until the student changes it;
+    // this audit replaces what an earlier one said about the terms not over yet
+    if (ipOn && parsed?.inProgress?.length) {
+      const by = ipByTerm(parsed.inProgress), now = currentTermCode();
+      for (const [c, t] of Object.entries(state.settings.sched.terms)) if (t?.ip && c >= now) t.ip = [];
+      for (const [c, codes] of Object.entries(by)) termState(c).ip = codes;
+    }
     setActual(s);
     if (switching) loadPlan(); else refresh();
     // the exact file applied (the PDF, or the pasted text): "View submitted audit" in the account menu

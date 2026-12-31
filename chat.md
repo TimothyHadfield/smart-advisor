@@ -250,3 +250,9 @@ _One entry per session, newest at the bottom, capped at 60 KB. Older entries are
 - **Accepted:** Special Education 2025-26, Spring start, is 3 semesters longer than UVU's sample (was 1): UVU wants all Gen Ed and pre-professional classes done before applying, and the program classes run in Fall only.
 - **Follow-up, same day (re-test, one builder):** eight findings, each fixed for every program; counts, causes and UVU's unclear pages in `docs/class-order-plan.md` "Re-test". Graduate degrees stay hidden (since 2026-10-15, 7a603c8; no decision by Tim is on file): only reported.
 - **Tim could redirect:** "3 of 5 classes chosen · 9 of 15 cr"; "Choose a class" on Schedule rows; "ANTH 1020 planned for Spring 2027"; "Requires admission — apply before these classes." / "— audition before these classes."; labels "Foreign Language", "Second language", "Free elective".
+
+## 2026-12-31 · Spring 2027 stays plannable until Jan 19 (builder `fix-advisor-terms`, review finding H1 + L5)
+- **Asked (Tim):** "I want to change and improve things specifically, a code review would be good, but also something where it would actually be improved in some way aswell."
+- **Was:** on Jan 1 every plan would have started in Fall 2027, and the Spring tab would have filled itself with the audit's Fall classes. Four copies of "which term is it" disagreed Aug 1–19.
+- **Built:** `js/terms.js`; in-progress classes are filed under their own semester at import and filtered when shown (older imports filed all of them under one).
+- **Verified how:** `tests/terms.test.mjs` (26; 17 failed on 6acc620): 19 days from Oct 2026 to Dec 2027, four made-up students.

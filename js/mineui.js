@@ -4,11 +4,12 @@
 // js/mysched.js; this file is the screen. Saved per term in settings.sched.terms[term].mine (synced).
 import { parseRegistration, entriesFrom, prefillFromAudit, termOfText, htmlToText, normDays, normTime, mineRows, choose, labelToCode } from './mysched.js';
 import { termInfo, currentTermCode, whenOf, optionsConflict } from './schedule.js';
+import { ipOfTerm } from './terms.js';
 
 /**
  * ctx: { $, esc, openDlg, save, toast, termState, termGroups, sched (app's schedule state), render (renderSched),
  *        drawWeek, ratingBadge, lastName, schedSrc (term) -> source <li>, secSrc (code) -> source line, lastTerm () -> "Fall 2026" | null, planHas (code) -> bool,
- *        ipCodes () -> in-progress course codes from the imported audit, subjects () -> promise of {SUBJ: name} }
+ *        ipCodes () -> in-progress course codes from the imported audit, when () -> { class code: "Fall 2026" } from it, subjects () -> promise of {SUBJ: name} }
  */
 export function initMine(ctx) {
   const { $, esc } = ctx;
@@ -24,12 +25,11 @@ export function initMine(ctx) {
     const last = [currentTermCode(), labelToCode(ctx.lastTerm())].filter(Boolean).sort().pop();
     return code <= last;
   }
-  // saved entries, or (nothing saved yet, current term) the audit's in-progress classes
+  // saved entries, or (nothing saved yet) the audit's in-progress classes of this term, never another term's
   function entriesOf(code, groups) {
     const t = ctx.termState(code);
     if (Array.isArray(t.mine)) return t.mine;
-    if (code !== currentTermCode()) return [];
-    return prefillFromAudit(t.ip?.length ? t.ip : ctx.ipCodes(), groups).entries;
+    return prefillFromAudit(ipOfTerm({ code, saved: t.ip || [], all: ctx.ipCodes(), when: ctx.when?.() || {}, last: ctx.lastTerm() }), groups).entries;
   }
   function setEntries(code, entries) {
     ctx.termState(code).mine = entries;

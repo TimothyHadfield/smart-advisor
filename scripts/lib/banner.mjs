@@ -2,6 +2,8 @@
 // Source: https://userve.uvu.edu/StudentRegistrationSsb/ssb/ (no login; cookie session; no CORS).
 // Compact row keys are documented in scripts/fetch-sections.mjs.
 
+import { currentTermCode } from '../../js/terms.js';
+
 export const BANNER = 'https://userve.uvu.edu/StudentRegistrationSsb/ssb';
 const UA = 'SmartAdvisor/1.0 (student project; github.com/TimothyHadfield/smart-advisor)';
 
@@ -106,9 +108,7 @@ export function compactSection(row) {
 
 /** Terms worth fetching: regular (not Non-Credit) terms whose code is >= the current term. */
 export function upcomingTerms(terms, today = new Date()) {
-  const y = today.getFullYear(), mo = today.getMonth() + 1;
-  // UVU suffixes: 20 Spring (Jan–Apr), 30 Summer (May–Aug), 40 Fall (Aug–Dec).
-  const cur = mo <= 4 ? `${y}20` : mo <= 7 ? `${y}30` : `${y}40`;
+  const cur = currentTermCode(today);
   return terms
     .filter((t) => /^\d{4}[234]0$/.test(t.code) && !/non-credit/i.test(t.description) && t.code >= cur)
     .map((t) => ({ code: t.code, name: t.description.replace(/\s*\(View Only\)\s*/i, '').trim() }))

@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { currentTerm, termLabel } from '../js/planner.js';
 
 const { webkit, devices } = createRequire(join(homedir(), '.claude/tools/'))('playwright');
 const APP = process.env.APP_URL || 'http://localhost:8137/';
@@ -52,8 +53,7 @@ async function openBox(p, id) {
 // case for IP classes, because the grade isn't official yet." An older import (no settings.agrade) where the student
 // typed a grade on a class the audit had in progress this term: not locked. A past class's audit grade stays locked.
 test('a grade typed on a class the audit had in progress is not locked; a past audit grade is', async () => {
-  const d = new Date(), m = d.getMonth();
-  const now = `${m <= 3 ? 'Spring' : m <= 6 || (m === 7 && d.getDate() < 20) ? 'Summer' : 'Fall'} ${d.getFullYear()}`;
+  const now = termLabel(currentTerm());
   const saved = { ...SEED,
     grades: { [EE]: { ...SEED.grades[EE], 'ECE 1000': 'A' } },
     settings: { ...SEED.settings, src: { [EE]: { 'MATH 1210': 'audit', 'ECE 1000': 'audit' } }, when: { 'ECE 1000': now, 'MATH 1210': 'Fall 2024' } } };

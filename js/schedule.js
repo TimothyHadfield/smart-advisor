@@ -5,6 +5,8 @@
 // A course's "option" is what a student registers for to take it: one section, or a lecture + its
 // linked lab ({ secs: [lecture, lab] }). A schedule picks one option (or none) per course.
 
+import { currentTermCode } from './terms.js';
+
 // ---------- terms ----------
 // Banner term codes: yyyy20 = Spring, yyyy30 = Summer, yyyy40 = Fall
 const SEASON = { 20: 'Spring', 30: 'Summer', 40: 'Fall' };
@@ -12,11 +14,7 @@ export function termInfo(code) {
   const year = +String(code).slice(0, 4), season = SEASON[+String(code).slice(4)] || '?';
   return { code: String(code), season, year, label: `${season} ${year}`, short: `${season.slice(0, 2)} ${String(year).slice(2)}` };
 }
-/** The term in session (or about to start) on a date: Jan-Apr Spring, May-Jul Summer, Aug-Dec Fall. */
-export function currentTermCode(date = new Date()) {
-  const m = date.getMonth();
-  return `${date.getFullYear()}${m <= 3 ? 20 : m <= 6 ? 30 : 40}`;
-}
+export { currentTermCode }; // the term in session on a date (js/terms.js)
 /** The next term after the current one that has data; else the newest one there is. */
 export function defaultTerm(codes, date = new Date()) {
   const sorted = [...codes].map(String).sort();

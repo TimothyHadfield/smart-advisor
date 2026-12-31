@@ -24,6 +24,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BannerSession } from './lib/banner.mjs';
+import { currentTermCode } from '../js/terms.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data', 'seasons.json');
@@ -79,11 +80,8 @@ export function knownFrom(file) {
   return known;
 }
 
-/** The Banner code of the term a date falls in (Spring Jan-Apr, Summer May-Aug 19, Fall Aug 20+; D7). */
-export function termOfDate(d = new Date()) {
-  const m = d.getMonth() + 1, y = d.getFullYear();
-  return `${y}${m <= 4 ? 20 : m < 8 || (m === 8 && d.getDate() < 20) ? 30 : 40}`;
-}
+/** The Banner code of the term in session on a date (js/terms.js). */
+export { currentTermCode as termOfDate };
 
 function args(argv) {
   const o = { per: 3, delay: 500, cache: null, only: null, full: false };
@@ -180,7 +178,7 @@ async function main() {
   // subject by subject, so they carry a section count) unless --full
   let old = {};
   try { old = knownFrom(JSON.parse(await readFile(OUT, 'utf8'))); } catch {}
-  const now = termOfDate();
+  const now = currentTermCode();
   const known = {};
   for (const t of window) {
     const file = opt.cache && join(opt.cache, `${t}.json`);
