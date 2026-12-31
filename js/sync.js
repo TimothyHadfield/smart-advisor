@@ -93,11 +93,123 @@ export function mergeDocs(local, remote) {
   };
 }
 
+// ---------- edits made on two devices ----------
+// Three copies: base = what both last agreed on, l = this device's, r = the account's. What only one side changed is
+// taken from that side, key by key; when both changed the same thing, `win` ('local' | 'remote') decides. Something one
+// side removed and the other changed is kept.
+const same = (a, b) => sameDoc(a, b);
+// a list as a map, so it merges like one: "MATH 1210" -> itself, a box's class "ph:8=DANC 1010" -> one entry per box
+const PICK = /^((?:[\w-]+\/)?(?:ph|choice):\d+)=/;
+const asMap = (list) => Object.fromEntries(strList(list).map((k) => [PICK.exec(k)?.[0] || k, k]));
+function mergeList(b, l, r, win) {
+  const B = asMap(b), L = asMap(l), R = asMap(r), out = new Set();
+  for (const k of new Set([...Object.keys(R), ...Object.keys(L)])) { const v = merge3(B[k], L[k], R[k], win); if (v != null) out.add(v); }
+  for (const k of out) { const box = PICK.exec(k)?.[1]; if (box) out.add(box); } // (a box's class never without the box)
+  return [...out];
+}
+const isStrs = (v) => v == null || (Array.isArray(v) && v.every((x) => typeof x === 'string'));
+// one choice, not a set of them: the schedule built (its sections fit together), the student's own schedule, the math answer
+const WHOLE = new Set(['crns', 'mine', 'math']);
+function merge3(b, l, r, win, key = '') {
+  if (same(l, r)) return l;
+  if (b !== undefined && same(l, b)) return r;
+  if (b !== undefined && same(r, b)) return l;
+  if (l === undefined) return r;
+  if (r === undefined) return l;
+  if (!WHOLE.has(key)) {
+    if (isObj(l) && isObj(r)) {
+      const B = isObj(b) ? b : {}, out = {};
+      for (const k of new Set([...Object.keys(r), ...Object.keys(l)])) { const v = merge3(B[k], l[k], r[k], win, k); if (v !== undefined) out[k] = v; }
+      return out;
+    }
+    if (Array.isArray(l) && Array.isArray(r) && isStrs(b) && isStrs(l) && isStrs(r)) return mergeList(b, l, r, win);
+  }
+  return win === 'remote' ? r : l;
+}
+function mergeSettings(b, l, r, win) {
+  const B = cleanSettings(b), L = cleanSettings(l), R = cleanSettings(r), out = {};
+  for (const k of SETTINGS) {
+    // (a build that doesn't know a setting saves the account without it: missing is not "removed")
+    if (!(k in L) && !(k in R)) continue;
+    if (!(k in R) || !(k in L)) { out[k] = k in L ? L[k] : R[k]; continue; }
+    if (k === 'credit') {
+      const by = (v) => Object.fromEntries(normEntries(v).map((e) => [e.id, e]));
+      out[k] = normEntries(Object.values(merge3(by(B[k]), by(L[k]), by(R[k]), win)));
+    } else out[k] = merge3(B[k], L[k], R[k], win, k);
+  }
+  return out;
+}
+const isCourse = (k) => !/^(ph|choice):|\//.test(k); // (a box id means nothing in another major)
+/** base (null: not known), this device's doc and the account's -> one doc with both sides' changes. */
+export function mergeEdits(base, local, remote, win = 'local') {
+  const b = base || {}, l = local, r = { ...remote, program: remote.program || local.program }; // (the oldest docs name none)
+  const program = merge3(b.program, l.program, r.program, win);
+  const mine = l.program === program, theirs = r.program === program;
+  let taken, grades;
+  if (mine && theirs) {
+    taken = mergeList(b.taken, l.taken, r.taken, win);
+    grades = merge3(strMap(b.grades), strMap(l.grades), strMap(r.grades), win);
+  } else {
+    // two majors: the chosen one's list, and what the other side did to its course codes since
+    const w = mine ? l : r, o = mine ? r : l, had = new Set(strList(b.taken)), have = strList(o.taken);
+    const gone = o.program === b.program ? new Set([...had].filter((k) => isCourse(k) && !have.includes(k))) : new Set();
+    taken = [...new Set([...strList(w.taken).filter((k) => !gone.has(k)), ...have.filter((k) => isCourse(k) && !had.has(k))])];
+    grades = { ...strMap(w.grades) };
+    const bg = strMap(b.grades);
+    for (const [k, g] of Object.entries(strMap(o.grades))) if (isCourse(k) && g !== bg[k] && (!grades[k] || grades[k] === bg[k])) grades[k] = g;
+  }
+  const rest = (d) => strList(d.programs).slice(1);
+  const others = base || (mine && theirs) ? mergeList(rest(b), rest(l), rest(r), win) : rest(mine ? l : r);
+  return {
+    taken,
+    grades,
+    settings: mergeSettings(b.settings, l.settings, r.settings, win),
+    program,
+    programs: [program, ...others.filter((x) => x !== program)].slice(0, 6), // (firestore.rules takes 6)
+    catalogYear: l.catalogYear && r.catalogYear ? merge3(b.catalogYear ?? undefined, l.catalogYear, r.catalogYear, win) : l.catalogYear || r.catalogYear || null,
+  };
+}
+
+// ---------- which writes an account copy already has in it ----------
+// updatedAt = { at: server time, ids: [the last writes it was built on, newest last] }. '?' = there were earlier ones it
+// can't name (an older build writes a plain time and forgets the list).
+const KEEP = 30;
+const UNKNOWN = '?';
+export const idsOf = (remote) => (Array.isArray(remote?.updatedAt?.ids) ? remote.updatedAt.ids : remote ? [UNKNOWN] : []);
+export const addId = (ids, id) => (ids.length < KEEP ? [...ids, id] : [UNKNOWN, ...ids.slice(-(KEEP - 2)), id]);
+
+/**
+ * The account's copy arrived: what this device should hold, and whether the account needs it sent.
+ *   owner = { uid, dirty, base: the last account copy this device had, sent: [{ id, doc }] writes not confirmed yet }
+ *     (an older build keeps only uid and dirty)
+ * -> { doc: to put on this device (null: nothing changes here), owner, push }
+ */
+export function reconcile({ owner, uid, local, remote }) {
+  const mode = decide(owner, uid);
+  if (!remote) return { doc: null, owner: { ...(mode === 'merge' ? {} : owner), uid, dirty: true }, push: true };
+  const { updatedAt, ...acct } = remote;
+  let doc = acct, sent = [];
+  if (mode === 'merge') doc = mergeDocs(local, remote);
+  else if (mode === 'push') {
+    const all = Array.isArray(owner.sent) ? owner.sent : [], ids = idsOf(remote);
+    let i = all.findLastIndex((s) => ids.includes(s.id));
+    if (i < 0) i = all.findLastIndex((s) => same(s.doc, acct));
+    // a write that may or may not be in there: where both changed the same thing and this device did nothing since, the
+    // account's is the later one
+    const unsure = i < 0 && all.length > 0 && ids.includes(UNKNOWN) && same(local, all.at(-1).doc);
+    const base = i >= 0 ? all[i].doc : owner.base;
+    doc = mergeEdits(base || null, local, acct, unsure || !base ? 'remote' : 'local');
+    sent = all.slice(i + 1);
+  }
+  const push = !same(doc, acct);
+  return { doc: same(doc, local) ? null : doc, owner: { uid, dirty: push, base: acct, ...(push && sent.length ? { sent } : {}) }, push };
+}
+
 /**
  * A signed-in session starts on this device. owner = {uid, dirty} saved with the local copy (or null).
  *   'merge' : the local data is a guest's (or someone else's) -> merge it into the account
  *   'pull'  : the local data is this account's cached copy -> the account wins
- *   'push'  : this account's copy has edits that never reached the server -> send them
+ *   'push'  : this account's copy has edits the server hasn't confirmed -> merge them into it (reconcile)
  */
 export function decide(owner, uid) {
   if (!owner || owner.uid !== uid) return 'merge';

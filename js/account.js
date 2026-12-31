@@ -3,9 +3,10 @@
 // Guest by default: the app saves to localStorage as before and works fully if Firebase never loads.
 // Firebase (pinned v10, gstatic) loads after the first paint. Signing in on a device with guest data
 // merges it into the account (js/sync.js); later edits are written after a short pause and other
-// devices update live (onSnapshot, last write wins). Signing out clears this device's copy.
+// devices update live (onSnapshot). Edits the account hasn't got yet are merged into its newest copy, key by key; for the
+// same thing changed on two devices the last write wins. Signing out clears this device's copy.
 // Google sign-in uses signInWithPopup, never redirect (redirect breaks on iOS Safari + GitHub Pages).
-import { mergeDocs, decide, sameDoc } from './sync.js';
+import { reconcile, sameDoc, idsOf, addId } from './sync.js';
 
 export const SDK = 'https://www.gstatic.com/firebasejs/10.14.1';
 export const CONFIG = {
@@ -18,9 +19,10 @@ export const CONFIG = {
 };
 // local testing against the emulators (firebase.json ports): http://localhost:<port>/?emu
 export const EMU = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('emu');
-// whose data the local copy is: {uid, dirty} (dirty = edits not yet on the server). Absent = a guest's.
+// whose data the local copy is: {uid, dirty} (dirty = edits not yet on the server), plus the last account copy and the
+// writes not confirmed yet (js/sync.js reconcile). Absent = a guest's.
 const OWNER = 'smart-advisor:owner';
-const WRITE_MS = 800;
+const WRITE_MS = 800, RETRY_MS = 15000;
 
 const $ = (id) => document.getElementById(id);
 let hooks;          // { local(): doc, apply(doc), clear() } from app.js
@@ -28,11 +30,22 @@ let fb = null;      // { auth, db, A: auth module, F: firestore module } once lo
 let failed = false; // Firebase couldn't load (offline, blocked)
 let user = null;
 let synced = false; // first server copy seen for this sign-in
-let unsub = null, timer = 0, slow = 0, gen = 0;
+let heard = false;  // the server's copy was seen since this page last came into view
+let ids = [];       // the writes the account's copy was built on (js/sync.js idsOf)
+let unsub = null, timer = 0, slow = 0, again = 0, gen = 0, sending = 0;
 let status = '';    // 'saving' | 'saved' | 'offline' | ''
 
-function owner() { try { return JSON.parse(localStorage.getItem(OWNER)); } catch { return null; } }
-function setOwner(o) { try { if (o) localStorage.setItem(OWNER, JSON.stringify(o)); else localStorage.removeItem(OWNER); } catch {} }
+// (read once: it describes this page's copy, and another tab of the site has its own)
+let own;
+function owner() {
+  if (own === undefined) try { own = JSON.parse(localStorage.getItem(OWNER)); } catch { own = null; }
+  return own;
+}
+function setOwner(o) {
+  own = o;
+  const put = (v) => { try { localStorage.setItem(OWNER, JSON.stringify(v)); return true; } catch { return false; } };
+  if (!o) { try { localStorage.removeItem(OWNER); } catch {} } else if (!put(o)) put({ uid: o.uid, dirty: o.dirty }); // (no room: at least that)
+}
 
 // an older build saves the whole doc without the scores: put this device's back in the account
 function heal(remote) { if (remote?.settings && !('credit' in remote.settings) && hooks.local().settings?.credit) changed(); }
@@ -41,10 +54,17 @@ export function initAccount(h) {
   hooks = h;
   wireSheet();
   render();
+  // an older build kept no synced copy: a copy without unsaved edits is that copy (read once app.js has finished starting)
+  queueMicrotask(() => { const o = owner(); if (o && !o.dirty && !o.base) own = { ...o, base: hooks.local() }; });
   const go = () => load().catch(() => { failed = true; render(); });
   if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 300);
-  addEventListener('pagehide', () => { if (timer) flush(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && timer) flush(); });
+  addEventListener('pagehide', (e) => { if (!e?.persisted) leave(); else if (timer) flush(); });
+  addEventListener('online', () => resend());
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (timer) flush(); return; }
+    heard = false; // (a phone may have slept for hours: other devices' changes haven't arrived yet)
+    resend();
+  });
   return { changed, report };
 }
 
@@ -100,45 +120,33 @@ function listen() {
   const uid = user.uid;
   unsub = fb.F.onSnapshot(ref(uid), { includeMetadataChanges: true }, (snap) => {
     if (user?.uid !== uid) return;
-    if (!synced) {
-      if (snap.metadata.fromCache) { setStatus('offline'); return; } // wait for the server's copy
-      synced = true;
-      first(snap.exists() ? snap.data() : null);
-      return;
-    }
-    if (snap.metadata.hasPendingWrites || snap.metadata.fromCache) return; // our own write, or offline
-    if (timer || owner()?.dirty) return; // this device has newer edits on the way
-    const remote = snap.exists() ? snap.data() : null;
-    if (remote && !sameDoc(remote, hooks.local())) hooks.apply(remote); // another device changed it
-    setStatus('saved');
-    heal(remote);
+    if (snap.metadata.fromCache) { if (!synced) setStatus('offline'); return; } // wait for the server's copy
+    if (snap.metadata.hasPendingWrites) return; // our own write
+    settle(snap.exists() ? snap.data() : null);
   }, () => setStatus('offline'));
 }
 
-// the first server copy after signing in on this device
-function first(remote) {
-  const uid = user.uid;
-  const mode = decide(owner(), uid);
-  if (mode === 'merge') {
-    const merged = mergeDocs(hooks.local(), remote);
-    hooks.apply(merged);
-    setOwner({ uid, dirty: true });
-    if (!remote || !sameDoc(merged, remote)) flush(); else { setOwner({ uid, dirty: false }); setStatus('saved'); }
-  } else if (mode === 'pull' && remote) {
-    if (!sameDoc(remote, hooks.local())) hooks.apply(remote);
-    setStatus('saved');
-    heal(remote);
-  } else {
-    setOwner({ uid, dirty: true });
-    flush();
-  }
+// the server's copy: the first one after signing in on this device, or another device changed it
+function settle(remote) {
+  const first = !synced;
+  synced = heard = true;
+  if (!remote && !first && !owner()?.dirty) { setStatus('saved'); return; }
+  ids = idsOf(remote);
+  const r = reconcile({ owner: owner(), uid: user.uid, local: hooks.local(), remote });
+  setOwner(r.owner);
+  if (r.doc) hooks.apply(r.doc);
+  if (r.push) { flush(); return; }
+  clearTimeout(timer); timer = 0;
+  setStatus('saved');
+  heal(remote);
 }
 
 function stopSync() {
   if (unsub) unsub();
   unsub = null;
-  synced = false;
+  synced = heard = false;
   clearTimeout(timer); timer = 0;
+  clearTimeout(again); again = 0;
 }
 
 // app.js calls this after every local save
@@ -150,26 +158,64 @@ function changed() {
     return;
   }
   if (!o || o.uid !== user.uid) return; // the first-sign-in merge hasn't run yet; it will include this
-  setOwner({ uid: user.uid, dirty: true });
+  setOwner({ ...o, dirty: true });
   if (!synced) return;
   clearTimeout(timer);
   timer = setTimeout(flush, WRITE_MS);
   setStatus('saving');
 }
 
+// this device's copy as one write, remembered (owner.sent) until the server confirms it: a page closed before the answer
+// can tell later whether it arrived
+function newWrite() {
+  const id = Math.random().toString(36).slice(2, 10), doc = hooks.local(), o = owner();
+  ids = addId(ids, id);
+  setOwner({ ...o, uid: user.uid, dirty: true, sent: [...(o?.sent || []), { id, doc }].slice(-3) });
+  return { id, doc, data: { ...doc, updatedAt: { at: fb.F.serverTimestamp(), ids } } };
+}
+
+// Save. The account is read in the same step, so what another device saved meanwhile is merged, never replaced.
 async function flush() {
   clearTimeout(timer); timer = 0;
+  clearTimeout(again); again = 0;
   if (!user || !synced) return;
-  const uid = user.uid, mine = ++gen;
+  if (navigator.onLine === false) { setStatus('offline'); return; } // (sent when the connection is back)
+  const uid = user.uid, mine = ++gen, was = owner(), w = newWrite();
+  sending++;
   setStatus('saving');
   clearTimeout(slow);
   slow = setTimeout(() => { if (mine === gen && status === 'saving') setStatus('offline'); }, 5000);
   try {
-    await fb.F.setDoc(ref(uid), { ...hooks.local(), updatedAt: fb.F.serverTimestamp() });
-    if (mine === gen && user?.uid === uid) { setOwner({ uid, dirty: false }); setStatus('saved'); }
+    const moved = await fb.F.runTransaction(fb.db, async (tx) => {
+      const s = await tx.get(ref(uid)), remote = s.exists() ? s.data() : null;
+      if (mine !== gen || user?.uid !== uid) return null; // a newer save is on its way
+      const known = !remote || [was?.base, ...(was?.sent || []).map((x) => x.doc)].some((d) => d && sameDoc(d, remote));
+      if (!known) return remote;
+      tx.set(ref(uid), w.data);
+      return null;
+    });
+    if (mine !== gen || user?.uid !== uid) return;
+    if (moved) { settle(moved); return; }
+    heard = true;
+    // confirmed: it is the synced copy now (an edit made meanwhile stays unsaved)
+    // (not in the list any more: settle() already saw it arrive)
+    if (owner()?.sent?.some((x) => x.id === w.id)) setOwner({ uid, dirty: !!timer, base: w.doc });
+    if (!timer) setStatus('saved');
   } catch {
-    if (mine === gen) setStatus('offline');
-  }
+    if (mine !== gen) return;
+    setStatus('offline');
+    again = setTimeout(resend, RETRY_MS);
+  } finally { sending--; }
+}
+function resend() { if (user && synced && !timer && owner()?.dirty) flush(); }
+
+// The page is going away and can't wait for an answer: send as is. Only when this page has heard from the server since it
+// was last in view; otherwise the edit stays marked unsaved and is merged the next time the site opens.
+function leave() {
+  if (!(timer || sending) || !user || !synced || !heard || navigator.onLine === false) return;
+  clearTimeout(timer); timer = 0;
+  gen++;
+  fb.F.setDoc(ref(user.uid), newWrite().data).catch(() => {});
 }
 
 // ---------- actions ----------

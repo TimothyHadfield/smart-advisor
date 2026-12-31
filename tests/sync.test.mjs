@@ -3,7 +3,7 @@
 // what to do when a signed-in session starts on a device.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toDoc, applyDoc, mergeDocs, decide, sameDoc } from '../js/sync.js';
+import { toDoc, applyDoc, mergeDocs, mergeEdits, idsOf, addId, decide, sameDoc } from '../js/sync.js';
 
 // A local state shaped like js/app.js keeps it (localStorage 'smart-advisor:v1') after an audit
 // import of ~20 classes plus a few taps (real course codes and box ids from data/programs/ee-bs.json).
@@ -185,6 +185,58 @@ test('moved classes + locked semesters (settings.moves / locks) sync both ways, 
   assert.deepEqual([s.settings.moves, s.settings.locks], [moves, locks]);
   applyDoc(s, toDoc({ settings: { moves: {}, locks: {} }, done: {}, grades: {} }, 'ee-bs'), 'ee-bs');
   assert.deepEqual([s.settings.moves, s.settings.locks], [{}, {}]);
+});
+
+// ---------- edits made on two devices (mergeEdits) ----------
+const D = (o = {}) => ({ taken: ['MATH 1210', 'ph:8', 'ph:8=DANC 1010'], grades: { 'MATH 1210': 'B' }, program: 'ee-bs', programs: ['ee-bs'], catalogYear: '2025-2026', ...o,
+  settings: { max: 16, start: null, sched: { prefs: { days: 'MTWR' }, terms: { 202720: { add: ['ENGL 2010'], drop: [], pin: {}, crns: ['1', '2'] } } }, ...o.settings } });
+test('mergeEdits: each side\'s own changes, removals too; the same thing changed on both: the last writer', () => {
+  const b = D();
+  const l = D({ taken: ['MATH 1210', 'ph:8', 'ph:8=ART 1010', 'ENGL 1010'], grades: { 'MATH 1210': 'A' }, settings: { max: 12, start: 'Fall 2027' } });
+  const r = D({ taken: ['ph:8', 'ph:8=DANC 1010', 'PHYS 2210'], grades: { 'MATH 1210': 'B', 'PHYS 2210': 'C' }, settings: { max: 18 } });
+  const m = mergeEdits(b, l, r);
+  assert.deepEqual([...m.taken].sort(), ['ENGL 1010', 'PHYS 2210', 'ph:8', 'ph:8=ART 1010'], 'one class per box');
+  assert.deepEqual(m.grades, { 'MATH 1210': 'A', 'PHYS 2210': 'C' });
+  assert.equal(m.settings.start, 'Fall 2027');
+  assert.equal(m.settings.max, 12);
+  assert.equal(mergeEdits(b, l, r, 'remote').settings.max, 18);
+  assert.ok(sameDoc(mergeEdits(b, b, r), r) && sameDoc(mergeEdits(b, l, b), l));
+});
+test('mergeEdits: a box removed on one device and refilled on the other stays, with its class', () => {
+  const m = mergeEdits(D(), D({ taken: ['MATH 1210', 'ph:8', 'ph:8=ART 1010'] }), D({ taken: ['MATH 1210'] }));
+  assert.deepEqual([...m.taken].sort(), ['MATH 1210', 'ph:8', 'ph:8=ART 1010']);
+});
+test('mergeEdits: a built schedule is one choice, never half of two; added classes join', () => {
+  const at = (t) => D({ settings: { sched: { prefs: { days: 'MTWR' }, terms: { 202720: t } } } });
+  const m = mergeEdits(at({ add: [], drop: [], pin: {}, crns: ['1', '2'] }), at({ add: ['A 1000'], drop: [], pin: {}, crns: ['3', '2'] }), at({ add: ['B 1000'], drop: [], pin: {}, crns: ['1', '4'] }));
+  assert.deepEqual(m.settings.sched.terms[202720].crns, ['3', '2']);
+  assert.deepEqual([...m.settings.sched.terms[202720].add].sort(), ['A 1000', 'B 1000']);
+});
+test('mergeEdits: a new major on one device takes the other\'s class changes, never its boxes', () => {
+  const b = D(), nursing = D({ program: 'nursing-bs', programs: ['nursing-bs'], taken: ['MATH 1210', 'NURS 2300'], grades: { 'MATH 1210': 'B' } });
+  const ee = D({ taken: ['MATH 1210', 'ph:8', 'ph:8=DANC 1010', 'ph:9', 'ENGL 1010'], grades: { 'MATH 1210': 'A', 'ph:9': 'A', 'ENGL 1010': 'A-' } });
+  for (const m of [mergeEdits(b, nursing, ee), mergeEdits(b, ee, nursing)]) {
+    assert.equal(m.program, 'nursing-bs');
+    assert.deepEqual(m.programs, ['nursing-bs']);
+    assert.deepEqual([...m.taken].sort(), ['ENGL 1010', 'MATH 1210', 'NURS 2300']);
+    assert.deepEqual(m.grades, { 'MATH 1210': 'A', 'ENGL 1010': 'A-' });
+  }
+});
+test('mergeEdits: minors added on both devices; a setting an older build doesn\'t know is not a removal', () => {
+  const b = D({ settings: { credit: [{ id: 'AP Psychology', s: 3 }] } });
+  const m = mergeEdits(b, D({ programs: ['ee-bs', 'a-minor'], settings: { credit: [{ id: 'AP Psychology', s: 3 }] } }), D({ programs: ['ee-bs', 'b-minor'] }));
+  assert.deepEqual([...m.programs].sort(), ['a-minor', 'b-minor', 'ee-bs']);
+  assert.equal(m.programs[0], 'ee-bs');
+  assert.deepEqual(m.settings.credit, [{ id: 'AP Psychology', s: 3 }]);
+});
+test('write ids: a list this long says it forgot the oldest; an older build\'s plain time names none', () => {
+  let ids = [];
+  for (let i = 0; i < 70; i++) ids = addId(ids, 'w' + i);
+  assert.ok(ids.length <= 30);
+  assert.equal(ids[0], '?');
+  assert.equal(ids.at(-1), 'w69');
+  assert.deepEqual(idsOf({ taken: [], updatedAt: { seconds: 5 } }), ['?']);
+  assert.deepEqual(idsOf(null), []);
 });
 
 // ---------- outside credit scores on the first sign-in ----------
