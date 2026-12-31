@@ -12,6 +12,7 @@ import { initAccount } from './account.js';
 import { filterPrograms, programGroup, catalogInfo, programYears, programPath, yearFor, combinePrograms, auditPrograms, shortName } from './programs.js';
 import { termInfo, defaultTerm, currentTermCode, groupSections, buildSchedules, courseOptions, optionsConflict, meetingsOf, whenOf, fmtTime, rmpHue, DEFAULT_PREFS, splitTerms, classesInTerm, timeRange, whenFull, hourWindow, codeOfLabel } from './schedule.js';
 import { ipByTerm } from './terms.js';
+import { boxRows, followRows, stampRows } from './rows.js';
 import * as P from './planner.js'; // optional planner extras (planPhases, requirementFor, pickTrack): used only when present
 import { registration, earnedCredits, weeklyEvents, buildICS } from './calendar.js';
 import { initMine } from './mineui.js';
@@ -22,7 +23,7 @@ import { saveAudit, loadAudit, clearAudit, auditURL } from './auditfile.js';
 import { sourceLink, linkHTML, sourceLine, programSources, checked, CATALOG } from './sources.js';
 import { capOf, capChoices } from './plancap.js';
 import { difficultyOf, easiest, groupWords, readyFor } from './panel.js';
-import { urlPrograms, programsFromLink, urlWithPrograms, isFirstVisit, clearTaken, undoClear, pickLabel, tracksOf, milestonesOf, needsOf, advisorLink, gatedNeed, officialChart, admissionLine } from './uistate.js';
+import { moveProgram, urlPrograms, programsFromLink, urlWithPrograms, isFirstVisit, clearTaken, undoClear, pickLabel, tracksOf, milestonesOf, needsOf, advisorLink, gatedNeed, officialChart, admissionLine } from './uistate.js';
 import { initReport } from './reportui.js';
 import { viewSet, hypoFrom, normHypo, boxGrade, gpa, gpaPair, classGroups, geBoxFor, statusOf, auditLock, GRADES, HYPO_GRADES, POINTS } from './classes.js';
 import { matricSides, matricFacts, codeStatus } from './matric.js';
@@ -45,7 +46,7 @@ const ALIAS = { 'ee-bs': 'electrical-engineering-bs' };
 const KEY = 'smart-advisor:v1';
 
 // ---------- saved state (localStorage; a signed-in student's copy also syncs to their account) ----------
-// plan            = { programs: [major, minor...], catalogYear (null = current) }
+// plan            = { programs: [major, minor...], catalogYear (null = never picked: the current one) }
 // done[major]     = taken course codes / Gen Ed box ids (a minor's boxes: "<minor id>/ph:3"); a Gen Ed box
 //                   filled from its class list also has "<box id>=<code>" ("ph:8=DANC 1010", js/gened.js)
 // grades[major]   = { code or box id: grade } ("A-", "TCR", "IP" = in progress, or ""), from an audit or the student
@@ -57,7 +58,19 @@ function load() {
 function saveLocal() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
 }
-function save() { saveLocal(); account.changed(); }
+function save() {
+  if (rowsFor && rowsFor === planSig()) stampRows(state, major(), boxNames);
+  saveLocal();
+  account.changed();
+}
+// the loaded program's Gen Ed boxes and elective lists (js/rows.js): a saved box follows its requirement when the numbers
+// change (another catalog year, a row UVU added). rowsFor = the plan they belong to
+let boxNames = {}, rowsFor = null;
+function useRows(program) {
+  boxNames = boxRows(program);
+  rowsFor = planSig();
+  if (followRows(state, major(), boxNames)) saveLocal(); // (every device does this for itself: not an edit to send)
+}
 const state = load();
 function defaults() {
   state.settings ??= { max: 16, summers: false, start: null };
@@ -91,6 +104,7 @@ const account = initAccount({
     const was = planSig();
     applyDoc(state, doc, major());
     tidyPlan();
+    if (rowsFor === planSig()) followRows(state, major(), boxNames);
     saveLocal();
     if (planSig() !== was) loadPlan(); else redraw();
   },
@@ -242,8 +256,9 @@ let shortData = null; // data/short-titles.json: the short names boxes and plan 
 const cache = new Map();
 function getJSON(path) {
   if (!cache.has(path)) {
-    // a missing file (404) stays missing; a network error is tried again next time
-    cache.set(path, fetch(path).then((r) => (r.ok ? r.json() : null)).catch(() => { cache.delete(path); return null; }));
+    // a missing file (404) stays missing; any other error (no network, a busy server) is tried again next time
+    cache.set(path, fetch(path).then((r) => { if (!r.ok && r.status !== 404) throw new Error(r.status); return r.ok ? r.json() : null; })
+      .catch(() => { cache.delete(path); return null; }));
   }
   return cache.get(path);
 }
@@ -252,6 +267,7 @@ function loadCatalog() {
   catalog.ready ??= getJSON(`${DATA}/programs/index.json`).then((index) => {
     catalog.list = Array.isArray(index?.programs) ? index.programs : [];
     catalog.info = catalogInfo(index, null);
+    if (!index) catalog.ready = null; // try again next time
   });
   return catalog.ready;
 }
@@ -266,7 +282,7 @@ async function loadProgram(id, year) {
   return cur ? { program: cur, year: catalog.info.current } : null;
 }
 
-// renamed ids -> their new id (taken classes come along); no program chosen yet -> EE (the first program)
+// renamed ids -> their new id (everything saved under them comes along); no program chosen yet -> EE (the first program)
 function tidyPlan() {
   const known = (id) => !catalog.list.length || !!entry(id);
   // saved before programs could be picked: EE, and the catalog year its audit import found
@@ -278,7 +294,7 @@ function tidyPlan() {
   state.plan.programs = [...new Set(state.plan.programs.filter((id) => typeof id === 'string').map((id) => {
     const to = ALIAS[id];
     if (known(id) || !to || !entry(to)) return id;
-    for (const k of ['done', 'grades']) if (state[k][id] && !state[k][to]) state[k][to] = state[k][id];
+    moveProgram(state, id, to);
     return to;
   }))];
 }
@@ -421,6 +437,8 @@ async function loadPlan() {
   $('uvuChart').hidden = !official;
   if (official) { const a = $('uvuChart').firstElementChild; a.href = official.url; a.title = official.label; a.innerHTML = esc(`${official.label} ↗`).replace(/^UVU(?:'|’|&#39;)s(?= )| official| \([^)]*\)/g, '<span>$&</span>'); }
   progParts = parts;
+  useRows(built.model.program);
+  if (stampRows(state, major(), boxNames)) save(); // (once: the account needs the names too, for the student's other devices)
   fillProfile();
   syncURL();
   model = built.model;
@@ -2812,11 +2830,12 @@ async function renderSched() {
   sched.idx = i >= 0 ? i : 0;
   drawSched();
 }
-function drawSched() {
+// picked = the student chose this one. The one the site shows by itself is only remembered on this device: looking is no edit
+function drawSched(picked = false) {
   const s = sched.list[sched.idx];
   const t = termState(sched.term);
   const crns = s ? s.crns : [];
-  if (crns.join(' ') !== t.crns.join(' ')) { t.crns = crns; save(); }
+  if (crns.join(' ') !== t.crns.join(' ')) { t.crns = crns; if (picked) save(); else saveLocal(); }
   $('scRank').textContent = `${sched.list.length ? sched.idx + 1 : 0}/${sched.list.length}`;
   $('scPrev').disabled = sched.idx <= 0;
   $('scNext').disabled = sched.idx >= sched.list.length - 1;
@@ -3117,8 +3136,8 @@ function wireSched() {
     pushNav({ tab: 'sched', from: tabNow() });
     setTab('sched', false);
   });
-  $('scPrev').addEventListener('click', () => { if (sched.idx > 0) { sched.idx--; drawSched(); } });
-  $('scNext').addEventListener('click', () => { if (sched.idx < sched.list.length - 1) { sched.idx++; drawSched(); } });
+  $('scPrev').addEventListener('click', () => { if (sched.idx > 0) { sched.idx--; drawSched(true); } });
+  $('scNext').addEventListener('click', () => { if (sched.idx < sched.list.length - 1) { sched.idx++; drawSched(true); } });
   $('scCal').addEventListener('click', saveCalendar);
   $('scCopy').addEventListener('click', async () => {
     const text = (sched.list[sched.idx]?.crns || []).join(' ');
@@ -3270,7 +3289,7 @@ function wirePicker() {
     const b = e.target.closest('button[data-x]');
     if (b) apply(state.plan.programs.filter((x) => x !== b.dataset.x));
   });
-  $('pickYear').addEventListener('change', (e) => apply(state.plan.programs, e.target.value === catalog.info.current ? null : e.target.value));
+  $('pickYear').addEventListener('change', (e) => apply(state.plan.programs, e.target.value)); // (the current year too: null would never reach another device)
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 }
 
@@ -3299,8 +3318,6 @@ function wireImport() {
     $('impProg').innerHTML = progRows.map((r, i) => `<li><label><input type="checkbox" data-p="${i}"${r.same ? ' disabled' : ''} checked>`
       + `<span>${esc(r.role === 'year' ? r.label : shortName(r.label, 34))}</span>${r.role === 'year' ? '' : `<em>${r.role === 'major' ? 'Major' : 'Minor'}</em>`}</label></li>`).join('');
     $('impProg').hidden = !progRows.length;
-    state.audit ??= {};
-    if (parsed.catalogYear && major()) { state.audit[major()] = { catalogYear: parsed.catalogYear }; save(); }
     await rematch();
     step(2);
     goOK();
@@ -3312,10 +3329,11 @@ function wireImport() {
     let ids = [...state.plan.programs];
     let year = state.plan.catalogYear;
     progRows.forEach((r, i) => {
+      // (always a real year: "current" can't reach the student's other devices; unticked = the year they had)
+      if (r.role === 'year') { year = on(i) ? parsed.catalogYear : year ?? catalog.info.current; return; }
       if (!on(i) || r.same) return;
       if (r.role === 'major') ids = [r.id, ...ids.slice(1).filter((x) => x !== r.id)];
-      else if (r.role === 'minor') ids.push(r.id);
-      else year = parsed.catalogYear === catalog.info.current ? null : parsed.catalogYear;
+      else ids.push(r.id);
     });
     return { ids: [...new Set(ids)], year };
   };
@@ -3325,7 +3343,7 @@ function wireImport() {
     // (with every "needed first" math class, so the audit's own ones are found)
     const same = JSON.stringify([t.ids, t.year]) === planSig(), b = same && !model?.mathStart?.assumed ? null : await buildFor(t.ids, t.year);
     const m = b?.make(false) || model;
-    found = m ? matchAudit(parsed, m) : { rows: [] }; // (no major picked, and the audit's isn't one we know)
+    found = m ? { ...matchAudit(parsed, m), program: m.program } : { rows: [] }; // (no major picked, and the audit's isn't one we know)
     const n = found.rows.filter((r) => r.status === 'taken').length, ip = found.rows.length - n;
     // (a new student with no major yet, and the audit's isn't ticked or isn't one we know: nowhere to put the classes)
     $('impSum').innerHTML = t.ids.length ? `<b>Found ${n} taken, ${ip} in progress</b>` : '<b>Pick your major on Home first</b>';
@@ -3347,7 +3365,8 @@ function wireImport() {
     if (dlg.dataset.step === '1') { if ($('impText').value.trim()) read($('impText').value); return; }
     const t = target();
     const switching = JSON.stringify([t.ids, t.year]) !== planSig();
-    if (switching) setPlan(t.ids, t.year);
+    if (switching) { setPlan(t.ids, t.year); if (found.program) useRows(found.program); } // (the audit's boxes have the new year's numbers)
+    if (parsed.catalogYear) state.audit = { ...(state.audit || {}), [major()]: { catalogYear: parsed.catalogYear } }; // (setActual saves)
     // the audit is actual data (never hypothetical)
     const s = actualSet(), src = srcMap(), grades = gradeMap();
     const ipOn = $('impIP').checked;

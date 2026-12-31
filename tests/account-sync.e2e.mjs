@@ -135,8 +135,8 @@ test('L8: looking at the schedule is not an edit', async () => {
 });
 
 // ---------- one device, a guest ----------
-async function guest(saved, route) {
-  const ctx = await browser.newContext({ ...devices['iPhone 15'], serviceWorkers: 'block' });
+async function guest(saved, route, view = devices['iPhone 15']) {
+  const ctx = await browser.newContext({ ...view, serviceWorkers: 'block' });
   await ctx.route(/gstatic\.com\/firebasejs/, (r) => r.abort());
   if (route) await route(ctx);
   await ctx.addInitScript(([k, v]) => { if (location.protocol !== 'about:' && !localStorage.getItem(k)) localStorage.setItem(k, v); }, [KEY, JSON.stringify(saved)]);
@@ -158,10 +158,9 @@ test('L7: reading an audit changes nothing until Apply; Apply keeps its year', a
     await p.click('#impGo');
     await p.waitForSelector('#impStep2:not([hidden])');
   };
-  const before = await p.evaluate((k) => localStorage.getItem(k), KEY);
   await read();
   await p.click('#impBack'); await p.click('#impBack');
-  assert.equal(await p.evaluate((k) => localStorage.getItem(k), KEY), before);
+  { const s = await state(p); assert.deepEqual([s.audit?.[EE], s.plan.catalogYear, s.done[EE] || []], [undefined, null, []]); }
   await p.keyboard.press('Escape');
   await read();
   await p.click('#impGo');
@@ -174,13 +173,36 @@ test('L7: reading an audit changes nothing until Apply; Apply keeps its year', a
 
 test('L2: a server error is asked again, a missing file isn\'t', async () => {
   let bad = 0, asked = 0;
-  const p = await guest(PLAN(), (ctx) => ctx.route(/data\/courses\.json/, (r) => (++asked === 1 ? (bad++, r.fulfill({ status: 503, body: 'busy' })) : r.continue())));
+  const p = await guest(PLAN(), (ctx) => ctx.route(/data\/courses\.json/, (r) => (++asked === 1 ? (bad++, r.fulfill({ status: 503, body: 'busy' })) : r.continue())), { viewport: { width: 1280, height: 800 } });
   await p.click('#hmGo [data-go="flow"]');
   await p.waitForSelector('.box[data-id="MATH 1210"]');
-  const open = async () => { await p.click('#fpSeg [data-v="plan"]'); await p.click('#planSeg [data-v="classes"]'); await sleep(1500); await p.click('#planSeg button:not([data-v="classes"])'); };
-  for (let i = 0; i < 3 && asked < 2; i++) { await open(); await p.click('#back'); await p.click('#hmGo [data-go="flow"]'); await p.waitForSelector('.box[data-id="MATH 1210"]'); }
+  for (let i = 0; i < 3 && asked < 2; i++) { await p.click('#planSeg [data-v="classes"]'); await sleep(800); await p.click('#planSeg [data-v="plan"]'); }
   assert.equal(bad, 1);
   assert.ok(asked >= 2, `asked ${asked} time(s)`);
+  await p.context().close();
+});
+
+test('M2: another catalog year: a filled box stays on its own requirement, also back again', async () => {
+  const BIO = 'biology-aa', LANG = /same foreign language/i;
+  const idIn = async (path) => { const r = (await (await fetch(APP + path)).json()).requirements; return `ph:${r.findIndex((x) => x.type === 'placeholder' && LANG.test(x.label))}`; };
+  const old = await idIn(`data/${PREV}/programs/${BIO}.json`), now = await idIn(`data/programs/${BIO}.json`);
+  assert.notEqual(old, now, 'the numbers differ, or this checks nothing');
+  const p = await guest(PLAN({ plan: { programs: [BIO], catalogYear: PREV }, done: { [BIO]: [old, `${old}=SPAN 1010`, 'SPAN 1010'] }, grades: { [BIO]: { [old]: 'A' } } }));
+  const shown = async (id) => { await p.click('#hmGo [data-go="flow"]'); await p.waitForSelector(`.box[data-id="${id}"]`); const v = await p.evaluate(() => [...document.querySelectorAll('.box.done')].map((b) => b.dataset.id)); await p.click('#back'); return v; };
+  assert.deepEqual(await shown(old), [old]);
+  const check = async (id) => {
+    await until(async () => (await state(p)).done[BIO].includes(id));
+    const s = await state(p);
+    assert.deepEqual([[...s.done[BIO]].sort(), s.grades[BIO]], [['SPAN 1010', id, `${id}=SPAN 1010`].sort(), { [id]: 'A' }]);
+    assert.deepEqual(await shown(id), [id]);
+  };
+  await pickYear(p, CUR);
+  await check(now);
+  await p.reload();
+  await check(now);
+  await pickYear(p, PREV);
+  await check(old);
+  assert.deepEqual(p.errors, []);
   await p.context().close();
 });
 

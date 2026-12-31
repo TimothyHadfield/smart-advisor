@@ -8,6 +8,7 @@
 // program = the major (programs[0]); taken/grades are kept under it locally. Older docs have no programs.
 import { normEntries } from './credit.js';
 import { normPicks } from './gened.js';
+import { alignBoxes, normRows } from './rows.js';
 
 // sched = schedule builder: { prefs, terms: {[term code]: {add, drop, pin, crns}} } (js/app.js)
 // hypo = flowchart taps {[program]: {add, del}}, src = where actual classes came from {[program]: {key: 'audit'|'added'}}
@@ -16,7 +17,8 @@ import { normPicks } from './gened.js';
 // credit = AP / IB / CLEP / DSST scores [{id, s}] (js/credit.js); what they give is never saved
 // name = the student's own display name (Profile), labels = flowchart box labels 'code' | 'title' | 'both' (labelsHand: picked by hand)
 // intro = what the student said on Home: { who, maybe: [majors being compared], school, codes, math: { code, start } } (js/start.js),
-// plus picks {[program]: {plan item id: class}}, the classes chosen for plan rows still ahead (js/gened.js plannedPicks)
+// plus picks {[program]: {plan item id: class}}, the classes chosen for plan rows still ahead (js/gened.js plannedPicks),
+// and rows {[program]: {box id: requirement}}, what each saved box number stands for (js/rows.js)
 // firestore.rules allows 20 keys: this list is full, so a new setting goes inside one of these
 export const SETTINGS = ['max', 'summers', 'start', 'grades', 'sched', 'lastTerm', 'tracks', 'hypo', 'src', 'when', 'semColors', 'name', 'labels', 'labelsHand', 'hgrade', 'agrade', 'moves', 'locks', 'credit', 'intro'];
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -70,8 +72,9 @@ export function applyDoc(state, doc, program) {
  */
 const JOIN = ['sched', 'tracks', 'hypo', 'src', 'when', 'hgrade', 'agrade', 'moves', 'locks'];
 export function mergeDocs(local, remote) {
-  const { updatedAt, ...l } = local || {};
-  if (!remote) return { ...l };
+  const { updatedAt, ...own } = local || {};
+  if (!remote) return own;
+  const l = alignBoxes(own, remote);
   const here = !remote.program || remote.program === l.program ? () => true : isCourse;
   const taken = mergeList(undefined, strList(l.taken).filter(here), remote.taken, 'remote');
   const lg = strMap(l.grades), rg = strMap(remote.grades);
@@ -90,6 +93,9 @@ export function mergeDocs(local, remote) {
     for (const [k, m] of Object.entries(lp)) picks[k] = { ...m, ...(rp[k] || {}) };
     rs.intro = { ...rs.intro, picks };
   }
+  // and which requirement each saved box number stands for (js/rows.js)
+  const lr = normRows(l.settings?.intro?.rows);
+  if (isObj(rs.intro) && Object.keys(lr).length) rs.intro = { ...rs.intro, rows: merge3(undefined, lr, normRows(rs.intro.rows), 'remote') };
   return {
     taken,
     grades,
@@ -161,7 +167,9 @@ function mergeSettings(b, l, r, win) {
 const isCourse = (k) => !/^(ph|choice):|\//.test(k); // (a box id means nothing in another major)
 /** base (null: not known), this device's doc and the account's -> one doc with both sides' changes. */
 export function mergeEdits(base, local, remote, win = 'local') {
-  const b = base || {}, l = local, r = { ...remote, program: remote.program || local.program }; // (the oldest docs name none)
+  const r = { ...remote, program: remote.program || local.program }; // (the oldest docs name none)
+  // (the box numbers of the account's copy: another device may have a catalog where the same rows have other numbers)
+  const b = alignBoxes(base || {}, r), l = alignBoxes(local, r);
   const program = merge3(b.program, l.program, r.program, win);
   const mine = l.program === program, theirs = r.program === program;
   let taken, grades;

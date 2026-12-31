@@ -6,6 +6,7 @@
 import { transferOf } from './incoming.js';
 import { unlocksOf } from './clsinfo.js';
 import { normPicks } from './gened.js';
+import { normRows } from './rows.js';
 
 // who: key -> [button on Home, tab in the sheet, what Home offers once a major is picked]
 export const WHO = {
@@ -21,7 +22,7 @@ export const MAX_MAYBE = 5; // majors compared at once
 // picks = the classes chosen for plan rows still ahead (js/gened.js plannedPicks), only when there are any
 export function normIntro(v) {
   const o = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-  const picks = normPicks(o.picks);
+  const picks = normPicks(o.picks), rows = normRows(o.rows); // (rows: what each saved box number stands for)
   return {
     who: WHO[o.who] ? o.who : null,
     maybe: [...new Set((Array.isArray(o.maybe) ? o.maybe : []).filter((x) => typeof x === 'string'))].slice(0, MAX_MAYBE),
@@ -29,6 +30,7 @@ export function normIntro(v) {
     codes: typeof o.codes === 'string' ? o.codes.slice(0, 2000) : '',
     ...(typeof o.math?.code === 'string' && typeof o.math.start === 'boolean' ? { math: { code: o.math.code, start: o.math.start } } : {}),
     ...(Object.keys(picks).length ? { picks } : {}),
+    ...(Object.keys(rows).length ? { rows } : {}),
   };
 }
 
