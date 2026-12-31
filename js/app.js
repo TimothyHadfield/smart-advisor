@@ -9,6 +9,7 @@ import { isHard, hardIn, HEAVY } from './difficulty.js';
 import { parseAudit, matchAudit, gradeInfo } from './audit.js';
 import { toDoc, applyDoc } from './sync.js';
 import { initAccount } from './account.js';
+import { whenReleased, released, earlyTap } from './press.js';
 import { filterPrograms, programGroup, catalogInfo, programYears, programPath, yearFor, combinePrograms, auditPrograms, shortName } from './programs.js';
 import { termInfo, defaultTerm, currentTermCode, groupSections, buildSchedules, courseOptions, optionsConflict, meetingsOf, whenOf, fmtTime, rmpHue, DEFAULT_PREFS, splitTerms, classesInTerm, timeRange, whenFull, hourWindow, codeOfLabel } from './schedule.js';
 import { ipByTerm } from './terms.js';
@@ -96,9 +97,10 @@ const LINK = urlPrograms(location.search);
 const NAV0 = history.state;
 // the signed-in account ({ name, email }) for Home's greeting; null = signed out
 let who = null;
-// accounts (js/account.js): the account's copy replaces this device's; signing out clears it
+// accounts (js/account.js): the account's copy replaces this device's; signing out clears it. Saved at once, drawn
+// when no finger is down (js/press.js), like every file that arrives (getJSON)
 const account = initAccount({
-  user: (u) => { who = u; queueMicrotask(() => { renderHome(); fillProfile(); }); },
+  user: (u) => { who = u; queueMicrotask(() => whenReleased(() => { renderHome(); fillProfile(); })); },
   local: () => toDoc(state, major()),
   apply: (doc) => {
     const was = planSig();
@@ -106,7 +108,7 @@ const account = initAccount({
     tidyPlan();
     if (rowsFor === planSig()) followRows(state, major(), boxNames);
     saveLocal();
-    if (planSig() !== was) loadPlan(); else redraw();
+    drawAnswer(planSig() !== was);
   },
   clear: () => {
     const was = planSig();
@@ -116,9 +118,10 @@ const account = initAccount({
     try { localStorage.removeItem(KEY); } catch {}
     // the submitted audit file names the student: it leaves this device with their classes (sign out, Delete account)
     clearAudit().then(refreshAuditLink);
-    if (planSig() !== was) loadPlan(); else redraw();
+    drawAnswer(planSig() !== was);
   },
 });
+function drawAnswer(newPlan) { whenReleased(newPlan ? loadPlan : redraw); }
 function redraw() {
   if (!model) return;
   if (creditList().length && !creditData) loadCredit().then((d) => d && refresh());
@@ -258,7 +261,7 @@ function getJSON(path) {
   if (!cache.has(path)) {
     // a missing file (404) stays missing; any other error (no network, a busy server) is tried again next time
     cache.set(path, fetch(path).then((r) => { if (!r.ok && r.status !== 404) throw new Error(r.status); return r.ok ? r.json() : null; })
-      .catch(() => { cache.delete(path); return null; }));
+      .catch(() => { cache.delete(path); return null; }).then(async (d) => { await released(); return d; })); // (what it draws waits for a finger that's down)
   }
   return cache.get(path);
 }
@@ -327,6 +330,7 @@ async function boot() {
   $('gradesOn').addEventListener('change', (e) => { state.settings.grades = e.target.checked; save(); refresh(); });
   fillProfile();
   wireGlossary();
+  earlyTap()?.click();
   await loadCatalog();
   // (a program in the link that UVU's catalog doesn't have is left out: it never replaces the saved major)
   const link = (LINK || []).filter((id) => !gone(id)), missed = link.length < (LINK || []).length;
@@ -1963,6 +1967,7 @@ function fillProfile() {
 let auditHref = '';
 async function refreshAuditLink() {
   const rec = await loadAudit();
+  await released();
   if (auditHref) URL.revokeObjectURL(auditHref);
   auditHref = auditURL(rec);
   const a = $('pfAudit');

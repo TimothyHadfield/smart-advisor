@@ -8,6 +8,7 @@
 // servers stamp one deploy a few seconds apart: the live files are then compared with the cached ones.
 // If they really differ: refetch those files past the cache, then reload once. Any error or missing header = do nothing.
 // Loaded by its own <script> tag so a crash in app.js can't stop it. Also shows the version in Settings.
+import { released } from './press.js';
 
 // css + every module loaded at startup (static imports from js/app.js down; pdftext.js and Firebase
 // load later and are not needed for the first paint). tests/fresh.test.mjs checks this list.
@@ -15,7 +16,7 @@ export const STARTUP = ['css/app.css', 'js/fresh.js', 'js/app.js', 'js/planner.j
   'js/audit.js', 'js/sync.js', 'js/account.js', 'js/programs.js', 'js/schedule.js', 'js/uistate.js',
   'js/mysched.js', 'js/mineui.js', 'js/classes.js', 'js/hover.js', 'js/matric.js', 'js/application.js', 'js/sources.js', 'js/clsinfo.js', 'js/glossary.js',
   'js/groups.js', 'js/shortnames.js', 'js/picknames.js', 'js/curprereqs.js', 'js/touch.js', 'js/auditfile.js', 'js/difficulty.js', 'js/calendar.js', 'js/minors.js', 'js/credit.js',
-  'js/terms.js', 'js/panel.js', 'js/incoming.js', 'js/start.js', 'js/startui.js', 'js/report.js', 'js/reportui.js', 'js/plancap.js', 'js/rows.js'];
+  'js/terms.js', 'js/panel.js', 'js/incoming.js', 'js/start.js', 'js/startui.js', 'js/report.js', 'js/reportui.js', 'js/plancap.js', 'js/rows.js', 'js/press.js'];
 
 const KEY = 'smart-advisor:fresh'; // sessionStorage: the live Last-Modified we already reloaded for
 const SAME_KEY = 'smart-advisor:fresh-same'; // sessionStorage: the live Last-Modified whose files proved the same as ours
@@ -93,6 +94,7 @@ async function check() {
     if (verdict !== 'new') return;
     foundNew = true; // if the student is typing now, the next check reloads (the cache is already new)
     await Promise.all([location.href.split('#')[0], location.pathname].map((u) => fetch(u, { cache: 'reload' })));
+    await released(); // (a tap under way counts first)
     if (busy()) return;
     try { sessionStorage.setItem(KEY, live); } catch {}
     location.reload();

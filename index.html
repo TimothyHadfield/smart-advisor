@@ -8,6 +8,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="css/app.css">
+<script>/* a tap before the site's code has started is kept for it (js/press.js) */
+(function(){var s=window.saEarly={down:false,tap:null},T=['pointerdown','pointerup','pointercancel','click'];function f(e){if(e.type==='click'){s.down=false;s.tap=e.target.closest?e.target.closest('button'):null}else s.down=e.type==='pointerdown'&&!e.button}s.off=function(){T.forEach(function(t){removeEventListener(t,f,true)})};T.forEach(function(t){addEventListener(t,f,true)})})()</script>
 </head><body data-tab="home">
 <header class="top" id="top">
   <button type="button" class="icon back" id="back" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>

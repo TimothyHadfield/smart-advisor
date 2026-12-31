@@ -7,6 +7,7 @@
 // same thing changed on two devices the last write wins. Signing out clears this device's copy.
 // Google sign-in uses signInWithPopup, never redirect (redirect breaks on iOS Safari + GitHub Pages).
 import { reconcile, sameDoc, idsOf, addId } from './sync.js';
+import { whenReleased } from './press.js';
 
 export const SDK = 'https://www.gstatic.com/firebasejs/10.14.1';
 export const CONFIG = {
@@ -302,7 +303,9 @@ function armDelete(on) {
   b.textContent = on ? 'Delete forever' : 'Delete account';
 }
 
-function render() {
+// (the account's answer never moves the menu's buttons under a finger)
+const render = () => whenReleased(draw);
+function draw() {
   const signedIn = !!user;
   const p = $('profile');
   p.classList.toggle('in', signedIn);
