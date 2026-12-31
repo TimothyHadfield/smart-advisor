@@ -1,7 +1,8 @@
 // js/uistate.js: ?p= links vs the saved plan, first visit, Clear taken + Undo, labels, links, Apply row.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { urlPrograms, programsFromLink, urlWithPrograms, isFirstVisit, clearTaken, undoClear, pickLabel, courseURL, applyIndex, tracksOf, milestonesOf, needsOf } from '../js/uistate.js';
+import * as U from '../js/uistate.js';
+import { urlPrograms,programsFromLink, urlWithPrograms, isFirstVisit, clearTaken, undoClear, pickLabel, courseURL, applyIndex, tracksOf, milestonesOf, needsOf } from '../js/uistate.js';
 
 const group = (id) => (/minor/.test(id) ? 'minor' : 'major');
 const SAVED = ['electrical-engineering-bs', 'mathematics-minor'];
@@ -92,6 +93,18 @@ test('applyIndex + milestonesOf read js/phases.js planPhases (milestone { gate, 
   assert.deepEqual(milestonesOf(plan, phases), [{ at: 2, gate: 'advanced-standing' }, { at: 3, gate: 'admission' }]);
   assert.equal(applyIndex(plan, [{ kind: 'semesters', phase: 'all', from: 0, to: 4 }]), -1, 'no admission step');
   assert.deepEqual(milestonesOf(plan, [{ kind: 'semesters', phase: 'all', from: 0, to: 4 }]), []);
+});
+
+test('L6: a renamed program takes along everything saved under its old id, over nothing already there', () => {
+  const s = { done: { old: ['A 1000'] }, grades: { old: { 'A 1000': 'B' } }, audit: { old: { catalogYear: '2025-2026' } },
+    settings: { max: 12, sched: { terms: {} }, ...Object.fromEntries(['tracks', 'hypo', 'src', 'hgrade', 'agrade', 'locks'].map((k) => [k, { old: { x: k } }])), moves: { old: { x: 'Fall 2027' }, neu: { y: 'Fall 2028' } },
+      intro: { who: 'new', maybe: ['old', 'other'], picks: { old: { 'ph:3#0': 'ART 1010' } } } } };
+  U.moveProgram(s, 'old', 'neu');
+  assert.deepEqual([s.done.neu, s.grades.neu, s.audit.neu], [['A 1000'], { 'A 1000': 'B' }, { catalogYear: '2025-2026' }]);
+  for (const k of ['tracks', 'hypo', 'src', 'hgrade', 'agrade', 'locks']) assert.deepEqual(s.settings[k].neu, { x: k }, k);
+  assert.deepEqual(s.settings.moves.neu, { y: 'Fall 2028' });
+  assert.deepEqual(s.settings.intro, { who: 'new', maybe: ['neu', 'other'], picks: { old: { 'ph:3#0': 'ART 1010' }, neu: { 'ph:3#0': 'ART 1010' } } });
+  assert.doesNotThrow(() => U.moveProgram({ done: {}, grades: {} }, 'old', 'neu'));
 });
 
 test('needsOf: the catalog own words for gates (ECE 4900 2025-26), else plain gate names', () => {

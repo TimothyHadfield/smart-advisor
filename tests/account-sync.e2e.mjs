@@ -88,6 +88,117 @@ test('edits made without a connection join what the other device saved', async (
   await a.context().close(); await b.context().close();
 });
 
+const CUR = '2026-2027', PREV = '2025-2026';
+const year = async (p) => (await state(p)).plan.catalogYear;
+async function pickYear(p, y) {
+  await p.click('#hmFacts [data-pick], #homePanel [data-pick]');
+  await p.waitForSelector('#pick[open]');
+  await p.waitForFunction(() => document.querySelectorAll('#pickYear option').length > 1);
+  await p.selectOption('#pickYear', y);
+  await p.evaluate(() => document.querySelector('#pick').close());
+}
+test('M1: picking the current catalog year reaches the other device', async () => {
+  const a = await device('claude-test-year'), b = await device('claude-test-year'), { uid } = await owner(a);
+  await pickYear(a, PREV);
+  assert.ok(await until(async () => await year(b) === PREV));
+  await pickYear(a, CUR);
+  assert.ok(await until(async () => await year(b) === CUR), `B stayed on ${await year(b)}`);
+  // B's next edit doesn't bring the old year back
+  await max(b, 18);
+  assert.ok(await until(async () => (await remote(uid)).max === 18));
+  await sleep(1500);
+  assert.equal(await year(a), CUR);
+  await a.context().close(); await b.context().close();
+});
+
+test('L8: looking at the schedule is not an edit', async () => {
+  const a = await device('claude-test-look'), { uid } = await owner(a);
+  await max(a, 15);
+  await until(async () => (await remote(uid))?.max === 15 && clean(a));
+  await sleep(500);
+  const at = async () => (await (await fetch(DOC + uid, { headers: { authorization: 'Bearer owner' } })).json()).updateTime, t = await at();
+  await a.click('#hmGo [data-go="sched"]');
+  await a.waitForSelector('#scWeek .wk-b');
+  await sleep(300);
+  assert.equal((await owner(a)).dirty, false);
+  await sleep(2000);
+  assert.equal(await at(), t);
+  // choosing another schedule is one, and it is still the chosen one after a reload
+  await a.click('#scNext');
+  const rank = await a.textContent('#scRank');
+  assert.ok(await until(async () => await at() !== t && clean(a)));
+  await a.goto(APP + '?emu');
+  await a.click('#hmGo [data-go="sched"]');
+  await a.waitForSelector('#scWeek .wk-b');
+  assert.equal(await a.textContent('#scRank'), rank);
+  await a.context().close();
+});
+
+// ---------- one device, a guest ----------
+async function guest(saved, route) {
+  const ctx = await browser.newContext({ ...devices['iPhone 15'], serviceWorkers: 'block' });
+  await ctx.route(/gstatic\.com\/firebasejs/, (r) => r.abort());
+  if (route) await route(ctx);
+  await ctx.addInitScript(([k, v]) => { if (location.protocol !== 'about:' && !localStorage.getItem(k)) localStorage.setItem(k, v); }, [KEY, JSON.stringify(saved)]);
+  const p = await ctx.newPage();
+  p.errors = [];
+  p.on('pageerror', (e) => p.errors.push(String(e)));
+  await p.goto(APP);
+  return p;
+}
+const PLAN = (o = {}) => ({ plan: { programs: [EE], catalogYear: null }, done: {}, grades: {}, settings: { max: 16, grades: true }, ...o });
+
+test('L7: reading an audit changes nothing until Apply; Apply keeps its year', async () => {
+  const p = await guest(PLAN());
+  await p.waitForSelector('#hmGo [data-go="flow"]');
+  const read = async () => {
+    await p.click('#gear');
+    await p.click('#importBtn');
+    await p.fill('#impText', `Catalog Year: ${PREV}\n\nENGL 1010 Introduction to Academic Writing A 3 Fall 2025\n`);
+    await p.click('#impGo');
+    await p.waitForSelector('#impStep2:not([hidden])');
+  };
+  const before = await p.evaluate((k) => localStorage.getItem(k), KEY);
+  await read();
+  await p.click('#impBack'); await p.click('#impBack');
+  assert.equal(await p.evaluate((k) => localStorage.getItem(k), KEY), before);
+  await p.keyboard.press('Escape');
+  await read();
+  await p.click('#impGo');
+  await until(async () => (await state(p)).done[EE]?.length);
+  const s = await state(p);
+  assert.deepEqual([s.plan.catalogYear, s.audit[EE].catalogYear, s.done[EE]], [PREV, PREV, ['ENGL 1010']]);
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});
+
+test('L2: a server error is asked again, a missing file isn\'t', async () => {
+  let bad = 0, asked = 0;
+  const p = await guest(PLAN(), (ctx) => ctx.route(/data\/courses\.json/, (r) => (++asked === 1 ? (bad++, r.fulfill({ status: 503, body: 'busy' })) : r.continue())));
+  await p.click('#hmGo [data-go="flow"]');
+  await p.waitForSelector('.box[data-id="MATH 1210"]');
+  const open = async () => { await p.click('#fpSeg [data-v="plan"]'); await p.click('#planSeg [data-v="classes"]'); await sleep(1500); await p.click('#planSeg button:not([data-v="classes"])'); };
+  for (let i = 0; i < 3 && asked < 2; i++) { await open(); await p.click('#back'); await p.click('#hmGo [data-go="flow"]'); await p.waitForSelector('.box[data-id="MATH 1210"]'); }
+  assert.equal(bad, 1);
+  assert.ok(asked >= 2, `asked ${asked} time(s)`);
+  await p.context().close();
+});
+
+test('L6: a plan saved under a program\'s old id opens with everything the student made', async () => {
+  const p = await guest(PLAN({ plan: { programs: ['ee-bs'], catalogYear: null }, done: { 'ee-bs': ['ENGL 1010'] }, grades: { 'ee-bs': { 'ENGL 1010': 'A' } },
+    settings: { max: 16, grades: true, src: { 'ee-bs': { 'ENGL 1010': 'added' } }, moves: { 'ee-bs': { 'ECE 2700': 'Fall 2028' } }, locks: { 'ee-bs': { 'Fall 2028': ['ECE 2700'] } } } }));
+  await p.click('#hmGo [data-go="flow"]');
+  await p.waitForSelector('.box.done[data-id="ENGL 1010"]');
+  await p.click('#fpSeg [data-v="plan"]');
+  await p.waitForSelector('#sems .sem');
+  await p.selectOption('#setMax', '15');
+  const s = await state(p);
+  assert.deepEqual(s.plan.programs, [EE]);
+  for (const k of ['src', 'moves', 'locks']) assert.deepEqual(s.settings[k][EE], s.settings[k]['ee-bs'], k);
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});
+
 test('both devices edit in the same second: both edits are in the account and on both devices', async () => {
   const a = await device('claude-test-sync3'), b = await device('claude-test-sync3'), { uid } = await owner(a);
   await Promise.all([tap(a, 'ENGL 1010'), tap(b, 'MATH 1210')]);

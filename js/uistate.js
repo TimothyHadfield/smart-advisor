@@ -47,6 +47,21 @@ export function isFirstVisit(state, ids) {
   return !any(state?.done) && !any(state?.grades) && !any(state?.audit);
 }
 
+// ---------- a program UVU's catalog renamed ----------
+// everything saved under its old id also goes under the new one (what is there already stays); in place
+export function moveProgram(state, from, to) {
+  const move = (o) => (o && o[from] && !o[to] ? { ...o, [to]: o[from] } : o);
+  const s = state.settings || {}, put = (o, k) => { const v = move(o[k]); if (v !== o[k]) o[k] = v; };
+  for (const k of ['done', 'grades', 'audit']) put(state, k);
+  for (const k of ['tracks', 'hypo', 'src', 'hgrade', 'agrade', 'moves', 'locks']) put(s, k);
+  if (s.intro && typeof s.intro === 'object') {
+    s.intro = { ...s.intro };
+    for (const k of ['picks', 'rows']) put(s.intro, k);
+    if (Array.isArray(s.intro.maybe)) s.intro.maybe = [...new Set(s.intro.maybe.map((id) => (id === from ? to : id)))];
+  }
+  return state;
+}
+
 // ---------- Clear taken (with undo) ----------
 // clears the major's taken classes, grades, imported term, hypothetical taps and sources (js/classes.js);
 // returns what Undo needs
