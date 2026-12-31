@@ -87,9 +87,19 @@ test('week grid: short titles by default, Code / Both in the schedule controls, 
   const rows = await p.$$eval('#scList .sc-row', (l) => l.filter((e) => e.querySelector('.crn')).map((e) => [e.querySelector('.crn').textContent.replace(/\D/g, ''), e.querySelector('.when').textContent]));
   const clock = (t) => `${(+t.slice(0, 2) + 11) % 12 + 1}${t.slice(2) === '00' ? '' : `:${t.slice(2)}`}`;
   const uvu = rows.map(([crn]) => SECTIONS.find((x) => x.crn === crn));
-  assert.ok(rows.length >= 4 && uvu.every((x) => x && x.days && x.start), JSON.stringify(rows));
-  assert.deepEqual(rows.map((x) => x[1]), uvu.map((x) => `${x.days} ${clock(x.start)}–${clock(x.end)}`));
-  assert.deepEqual(b.map((x) => x.time).sort(), uvu.flatMap((x) => [...x.days].map(() => `${clock(x.start)}–${clock(x.end)}`)).sort(), 'the grid: every class on every one of its days');
+  assert.ok(rows.length >= 4 && uvu.every(Boolean), JSON.stringify(rows));
+  // a section can meet at a second time (PHYS 2220: T 6–9 and R 6–7:10): the list says the first and "+", the grid
+  // shows both; an online one has no time and no block
+  const time = (m) => `${clock(m.start)}–${clock(m.end)}`;
+  const meets = (x) => (x.meetings?.length ? x.meetings : [x]).filter((m) => m.days && m.start && m.end);
+  const says = (x) => {
+    const [first, ...more] = meets(x);
+    if (!first) return x.mode === 'online' ? 'Online' : 'TBA';
+    const days = [first, ...more].filter((m) => time(m) === time(first)).map((m) => m.days).join('');
+    return `${[...new Set(days)].join('')} ${time(first)}${more.some((m) => time(m) !== time(first)) ? ' +' : ''}`;
+  };
+  assert.deepEqual(rows.map((x) => x[1]), uvu.map(says));
+  assert.deepEqual(b.map((x) => x.time).sort(), uvu.flatMap((x) => meets(x).flatMap((m) => [...m.days].map(() => time(m)))).sort(), 'the grid: every class at every one of its times');
   assert.match(cl, /CRN \d{5}/);
   assert.match(cl, /\d+ cr/);
   // Code, then Both (the same setting as the flowchart's)

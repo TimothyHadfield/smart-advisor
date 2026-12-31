@@ -221,6 +221,22 @@ test('L6: a plan saved under a program\'s old id opens with everything the stude
   await p.context().close();
 });
 
+test('a tap while another device\'s edit arrives opens what was pressed, and the edit shows after it', async () => {
+  const a = await device('claude-test-press'), b = await device('claude-test-press');
+  for (const p of [a, b]) { await p.click('#hmGo [data-go="flow"]'); await p.click('#fpSeg [data-v="plan"]'); await p.waitForSelector('#sems .sem-go'); }
+  await b.selectOption('#setMax', '9'); // (sent after a short pause: the press starts before it arrives)
+  const at = await a.locator('#sems .sem-go').first().boundingBox(), was = await a.textContent('#sems');
+  await a.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await a.mouse.down();
+  assert.ok(await until(async () => (await state(a)).settings.max === 9, 2900), 'the edit is saved here at once');
+  await sleep(100);
+  await a.mouse.up();
+  assert.ok(await until(async () => await a.getAttribute('#main', 'data-tab') === 'sched', 4000), 'the semester opened');
+  await a.click('#back');
+  assert.ok(await until(async () => await a.textContent('#sems') !== was), 'the plan was drawn again');
+  await a.context().close(); await b.context().close();
+});
+
 test('both devices edit in the same second: both edits are in the account and on both devices', async () => {
   const a = await device('claude-test-sync3'), b = await device('claude-test-sync3'), { uid } = await owner(a);
   await Promise.all([tap(a, 'ENGL 1010'), tap(b, 'MATH 1210')]);
