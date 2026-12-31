@@ -47,7 +47,7 @@ test('applyDoc: writes the account into local state for this program and keeps d
   assert.deepEqual(s.done['ee-bs'], ['MATH 1210', 'ph:7']);
   assert.deepEqual(s.grades['ee-bs'], { 'MATH 1210': 'B' });
   assert.deepEqual(s.settings, { max: 12, summers: false, start: null, grades: true });
-  assert.equal(s.audit['ee-bs'].catalogYear, '2026-2027');
+  assert.equal(s.plan.catalogYear, '2026-2027');
   assert.ok(sameDoc(toDoc(s, 'ee-bs'), { taken: ['MATH 1210', 'ph:7'], grades: { 'MATH 1210': 'B' }, settings: s.settings, program: 'ee-bs', programs: ['ee-bs'], catalogYear: '2026-2027', updatedAt: 5 }));
 });
 
@@ -237,6 +237,58 @@ test('write ids: a list this long says it forgot the oldest; an older build\'s p
   assert.equal(ids.at(-1), 'w69');
   assert.deepEqual(idsOf({ taken: [], updatedAt: { seconds: 5 } }), ['?']);
   assert.deepEqual(idsOf(null), []);
+});
+
+// ---------- the first sign-in on a device with a guest's plan (mergeDocs) ----------
+test('M4: a guest of another major gives the account its classes, never its boxes', () => {
+  const nursing = { taken: ['BIOL 2320', 'MATH 1210', 'ph:3', 'ph:3=ART 1010', 'choice:4', 'a-minor/ph:1'], grades: { 'BIOL 2320': 'B', 'MATH 1210': 'C', 'ph:3': 'A' },
+    settings: { src: { 'nursing-bs': { 'BIOL 2320': 'added' } }, moves: { 'nursing-bs': { 'NURS 2300': 'Fall 2027' } } }, program: 'nursing-bs', programs: ['nursing-bs', 'a-minor'], catalogYear: null };
+  const ee = { taken: ['MATH 1210', 'ph:8'], grades: { 'MATH 1210': 'A' }, settings: { max: 12, moves: { 'ee-bs': { 'ECE 2700': 'Fall 2027' } } }, program: 'ee-bs', programs: ['ee-bs'], catalogYear: '2026-2027' };
+  const m = mergeDocs(nursing, ee);
+  assert.deepEqual([...m.taken].sort(), ['BIOL 2320', 'MATH 1210', 'ph:8']);
+  assert.deepEqual(m.grades, { 'MATH 1210': 'A', 'BIOL 2320': 'B' });
+  assert.deepEqual(m.programs, ['ee-bs']);
+  assert.deepEqual(m.settings.moves, { 'nursing-bs': { 'NURS 2300': 'Fall 2027' }, 'ee-bs': { 'ECE 2700': 'Fall 2027' } }, 'both plans keep their moves');
+});
+test('M4: the guest\'s schedule, moves, locks, sources, tries and tracks join the account\'s; the account wins on the same thing', () => {
+  const t = (o) => ({ add: [], drop: [], pin: {}, crns: [], ...o });
+  const guest = D({ settings: { max: 18, sched: { prefs: { days: 'MW' }, terms: { 202720: t({ add: ['ART 1010'], pin: { 'ART 1010': '9', 'ENGL 2010': '8' }, crns: ['8', '9'] }), 202740: t({ add: ['ECE 2700'] }) } },
+    moves: { 'ee-bs': { 'ECE 2700': 'Fall 2027', 'ECE 3300': 'Fall 2028' } }, locks: { 'ee-bs': { 'Fall 2027': ['ECE 2700', 'MATH 2210'], 'Spring 2028': ['ECE 3300'] } },
+    src: { 'ee-bs': { 'MATH 1210': 'added', 'ART 1010': 'added' } }, hypo: { 'ee-bs': { add: ['CS 1400'], del: [] } }, hgrade: { 'ee-bs': { 'CS 1400': 'B', 'ECE 2700': 'C' } }, tracks: { 'ee-bs': { 'choice:1': 'Power' } } } });
+  const acct = D({ settings: { max: 12, sched: { prefs: { days: 'TR' }, terms: { 202720: t({ add: ['ENGL 2010'], pin: { 'ENGL 2010': '1' }, crns: ['1'] }) } },
+    moves: { 'ee-bs': { 'ECE 3300': 'Spring 2028' } }, locks: { 'ee-bs': { 'Spring 2028': ['MATH 2210'] } }, src: { 'ee-bs': { 'MATH 1210': 'audit' } }, hgrade: { 'ee-bs': { 'CS 1400': 'A' } } } });
+  const s = mergeDocs(guest, acct).settings;
+  assert.equal(s.max, 12);
+  assert.deepEqual(s.sched.prefs, { days: 'TR' });
+  assert.deepEqual([...s.sched.terms[202720].add].sort(), ['ART 1010', 'ENGL 2010']);
+  assert.deepEqual(s.sched.terms[202720].pin, { 'ENGL 2010': '1', 'ART 1010': '9' });
+  assert.deepEqual(s.sched.terms[202720].crns, ['1']);
+  assert.deepEqual(s.sched.terms[202740].add, ['ECE 2700']);
+  assert.deepEqual(s.moves['ee-bs'], { 'ECE 2700': 'Fall 2027', 'ECE 3300': 'Spring 2028' });
+  assert.deepEqual(s.locks['ee-bs'], { 'Fall 2027': ['ECE 2700'], 'Spring 2028': ['MATH 2210', 'ECE 3300'] }, 'a class is locked in one semester only');
+  assert.deepEqual(s.src['ee-bs'], { 'MATH 1210': 'audit', 'ART 1010': 'added' });
+  assert.deepEqual(s.hypo['ee-bs'], { add: ['CS 1400'], del: [] });
+  assert.deepEqual(s.hgrade['ee-bs'], { 'CS 1400': 'A', 'ECE 2700': 'C' });
+  assert.deepEqual(s.tracks['ee-bs'], { 'choice:1': 'Power' });
+});
+test('mergeDocs: a box both filled holds one class, the account\'s', () => {
+  assert.deepEqual([...mergeDocs(D({ taken: ['ph:8', 'ph:8=ART 1010'] }), D()).taken].sort(), ['MATH 1210', 'ph:8', 'ph:8=DANC 1010']);
+});
+test('mergeEdits: the same class locked in two semesters on two devices ends up in one', () => {
+  const at = (l) => D({ settings: { locks: { 'ee-bs': l } } });
+  const m = mergeEdits(at({ 'Fall 2027': ['A', 'B'] }), at({ 'Spring 2028': ['A'], 'Fall 2027': ['B'] }), at({ 'Fall 2028': ['A'], 'Fall 2027': ['B', 'C'] }));
+  assert.deepEqual(m.settings.locks['ee-bs'], { 'Fall 2027': ['B', 'C'], 'Spring 2028': ['A'] });
+  const gone = mergeEdits(at({ 'Fall 2027': ['A'], 'Fall 2028': ['Z'] }), at({ 'Fall 2028': ['Z'] }), at({ 'Fall 2027': ['A'], 'Fall 2028': ['Z', 'Y'] }));
+  assert.deepEqual(gone.settings.locks['ee-bs'], { 'Fall 2028': ['Z', 'Y'] }, 'an unlocked semester stays unlocked');
+});
+test('M1: a catalog year from the account is the plan\'s year, not a sign that an audit was read', () => {
+  const laptop = { settings: {}, done: {}, grades: {}, plan: { programs: ['ee-bs'], catalogYear: '2025-2026' } };
+  applyDoc(laptop, toDoc({ settings: {}, done: {}, grades: {}, plan: { programs: ['ee-bs'], catalogYear: '2026-2027' }, audit: { 'ee-bs': { catalogYear: '2025-2026' } } }, 'ee-bs'), 'ee-bs');
+  assert.equal(laptop.plan.catalogYear, '2026-2027');
+  assert.equal(laptop.audit?.['ee-bs'], undefined);
+  // classes from an audit on the other device: this one has it too
+  applyDoc(laptop, toDoc({ settings: { src: { 'ee-bs': { 'MATH 1210': 'audit' } } }, done: {}, grades: {}, plan: { programs: ['ee-bs'], catalogYear: '2026-2027' } }, 'ee-bs'), 'ee-bs');
+  assert.equal(laptop.audit['ee-bs'].catalogYear, '2026-2027');
 });
 
 // ---------- outside credit scores on the first sign-in ----------

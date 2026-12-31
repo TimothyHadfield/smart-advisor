@@ -53,24 +53,32 @@ export function applyDoc(state, doc, program) {
   state.done[program] = strList(doc?.taken);
   state.grades[program] = strMap(doc?.grades);
   state.settings = { max: 16, summers: false, start: null, grades: true, ...cleanSettings(state.settings), ...cleanSettings(doc?.settings) };
-  if (doc?.catalogYear) { state.audit ??= {}; state.audit[program] = { ...(state.audit[program] || {}), catalogYear: doc.catalogYear }; }
+  // state.audit says that an audit was read (js/app.js hasAudit), here or on the device this comes from
+  if (doc?.catalogYear && (state.audit?.[program] || Object.values(state.settings.src?.[program] || {}).includes('audit'))) {
+    state.audit ??= {};
+    state.audit[program] = { ...(state.audit[program] || {}), catalogYear: doc.catalogYear };
+  }
   return state;
 }
 
 /**
  * First sign-in on a device that has guest data: keep both.
- * taken = union · grades = whichever has one (both: the account's) · settings = the account's if it
- * has any, else this device's · scores (settings.credit) = both lists, one row per exam (both: the account's) · catalog year / program = the account's, else this device's.
+ * taken = union (another major's: only its course codes) · grades = whichever has one (both: the account's) · settings = the
+ * account's if it has any, else this device's; what the student made for a plan (JOIN: schedule, moves, locks, ...) = both,
+ * key by key (both: the account's) · scores (settings.credit) = both lists, one row per exam (both: the account's)
+ * · catalog year / program = the account's, else this device's.
  */
+const JOIN = ['sched', 'tracks', 'hypo', 'src', 'when', 'hgrade', 'agrade', 'moves', 'locks'];
 export function mergeDocs(local, remote) {
   const { updatedAt, ...l } = local || {};
   if (!remote) return { ...l };
-  const taken = [...strList(l.taken)];
-  for (const k of strList(remote.taken)) if (!taken.includes(k)) taken.push(k);
+  const here = !remote.program || remote.program === l.program ? () => true : isCourse;
+  const taken = mergeList(undefined, strList(l.taken).filter(here), remote.taken, 'remote');
   const lg = strMap(l.grades), rg = strMap(remote.grades);
   const grades = {};
-  for (const k of new Set([...Object.keys(lg), ...Object.keys(rg)])) grades[k] = rg[k] || lg[k] || '';
+  for (const k of new Set([...Object.keys(lg).filter(here), ...Object.keys(rg)])) grades[k] = rg[k] || lg[k] || '';
   const rs = cleanSettings(remote.settings);
+  for (const k of Object.keys(rs).length ? JOIN : []) if (isObj(l.settings?.[k]) && isObj(rs[k])) rs[k] = mergeSetting(k, undefined, l.settings[k], rs[k], 'remote');
   if (Array.isArray(l.settings?.credit)) {
     const acct = normEntries(rs.credit), have = new Set(acct.map((e) => e.id));
     rs.credit = normEntries([...acct, ...normEntries(l.settings.credit).filter((e) => !have.has(e.id))]);
@@ -126,6 +134,17 @@ function merge3(b, l, r, win, key = '') {
   }
   return win === 'remote' ? r : l;
 }
+// locked semesters {[program]: {term: [item ids]}}: merged by class, so none ends up locked in two semesters
+const byItem = (l) => Object.fromEntries(Object.entries(isObj(l) ? l : {}).flatMap(([t, ids]) => strList(ids).map((id) => [id, t])));
+function mergeLocks(b, l, r, win) {
+  const out = {};
+  for (const p of new Set([...Object.keys(r), ...Object.keys(l)])) {
+    out[p] = {};
+    for (const [id, t] of Object.entries(merge3(b?.[p] && byItem(b[p]), byItem(l[p]), byItem(r[p]), win))) (out[p][t] ??= []).push(id);
+  }
+  return out;
+}
+const mergeSetting = (k, b, l, r, win) => (k === 'locks' && isObj(l) && isObj(r) && !same(l, r) ? mergeLocks(isObj(b) ? b : null, l, r, win) : merge3(b, l, r, win, k));
 function mergeSettings(b, l, r, win) {
   const B = cleanSettings(b), L = cleanSettings(l), R = cleanSettings(r), out = {};
   for (const k of SETTINGS) {
@@ -135,7 +154,7 @@ function mergeSettings(b, l, r, win) {
     if (k === 'credit') {
       const by = (v) => Object.fromEntries(normEntries(v).map((e) => [e.id, e]));
       out[k] = normEntries(Object.values(merge3(by(B[k]), by(L[k]), by(R[k]), win)));
-    } else out[k] = merge3(B[k], L[k], R[k], win, k);
+    } else out[k] = mergeSetting(k, B[k], L[k], R[k], win);
   }
   return out;
 }
