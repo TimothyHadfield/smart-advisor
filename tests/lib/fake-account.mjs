@@ -42,6 +42,7 @@ export const onSnapshot = (r, o, f, err) => {
 W.online = () => { W.net = 'ok'; for (const g of W.queue.splice(0)) g(); for (const l of S.listeners) if (l.w === W) l.tell(); for (const f of W.on.online || []) f(); };
 // ('closing': the write reaches the server, its answer never reaches the page)
 export const setDoc = (r, d) => {
+  if (r.c === 'reports') return W.report ? W.report(r, d) : Promise.resolve();
   if (W.refuse) return no(W.refuse);
   if (W.net === 'offline') return new Promise((ok) => W.queue.push(() => { put(d); ok(); }));
   put(d);
@@ -85,7 +86,8 @@ export async function open(store, app, { js = JS, holdAuth = false, net = 'ok', 
   const el = () => new Proxy({ dataset: {}, clicks: [], classList: { toggle() {}, contains() {} }, addEventListener(k, f) { if (k === 'click') this.clicks.push(f); }, setAttribute() {} }, { set: (t, k, v) => (t[k] = v, true) });
   w.document = { hidden: false, getElementById: (i) => (w.els[i] ??= el()), addEventListener: w.listen, get visibilityState() { return w.document.hidden ? 'hidden' : 'visible'; } };
   w.navigator = { get onLine() { return w.net !== 'offline'; } };
-  const head = `const { localStorage, document, navigator, listen: addEventListener } = globalThis.W[${n}], location = { hostname: 'x', search: '' }, window = globalThis;\n`;
+  const head = `const { localStorage, document, navigator, listen: addEventListener } = globalThis.W[${n}], location = { hostname: 'x', search: '' }, window = globalThis;
+const setTimeout = (f, ms) => { const t = globalThis.setTimeout(f, ms); if (ms > 10000) t.unref?.(); return t; }; // (a retry loop must not keep the tests alive)\n`;
   const old = new Set(readdirSync(js)); // (another build's folder may hold only the files that differ)
   for (const f of readdirSync(HERE).filter((f) => f.endsWith('.js'))) {
     let src = readFileSync(join(old.has(f) ? js : HERE, f), 'utf8');

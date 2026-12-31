@@ -33,7 +33,8 @@ let synced = false; // first server copy seen for this sign-in
 let heard = false;  // the server's copy was seen since this page last came into view
 let ids = [];       // the writes the account's copy was built on (js/sync.js idsOf)
 let unsub = null, timer = 0, slow = 0, again = 0, gen = 0, sending = 0;
-let status = '';    // 'saving' | 'saved' | 'offline' | ''
+let status = '';    // 'saving' | 'saved' | 'offline' | 'refused' (the rules said no) | ''
+let deaf = false;   // the live updates stopped with an error: listen again (Firestore never does by itself)
 
 // (read once: it describes this page's copy, and another tab of the site has its own)
 let own;
@@ -70,10 +71,20 @@ export function initAccount(h) {
 
 // A mistake report (js/report.js): one small doc in reports/, from anyone, signed in or not. Nothing about
 // the account goes with it. Rejects when Firebase didn't load, the rules refuse it, or it takes too long.
+// The same report sent again after a slow answer keeps its id, so it can't arrive twice: the rules allow no change to a
+// report, so "refused" then means it is there already.
+let late = null; // the last report that got no answer in time: { key, ref }
 async function report(doc) {
   if (!fb) throw new Error('offline');
-  const write = fb.F.addDoc(fb.F.collection(fb.db, 'reports'), { ...doc, at: fb.F.serverTimestamp() });
+  const key = JSON.stringify(doc), again = late?.key === key;
+  const ref = again ? late.ref : fb.F.doc(fb.F.collection(fb.db, 'reports'));
+  late = { key, ref };
+  const write = fb.F.setDoc(ref, { ...doc, at: fb.F.serverTimestamp() }).catch((e) => {
+    if (!again) late = null;
+    if (!again || e?.code !== 'permission-denied') throw e;
+  });
   await Promise.race([write, new Promise((_, no) => setTimeout(() => no(new Error('slow')), 10000))]);
+  late = null;
 }
 
 async function load() {
@@ -123,7 +134,7 @@ function listen() {
     if (snap.metadata.fromCache) { if (!synced) setStatus('offline'); return; } // wait for the server's copy
     if (snap.metadata.hasPendingWrites) return; // our own write
     settle(snap.exists() ? snap.data() : null);
-  }, () => setStatus('offline'));
+  }, () => { if (user?.uid === uid) { deaf = true; setStatus('offline'); } });
 }
 
 // the server's copy: the first one after signing in on this device, or another device changed it
@@ -144,7 +155,7 @@ function settle(remote) {
 function stopSync() {
   if (unsub) unsub();
   unsub = null;
-  synced = heard = false;
+  synced = heard = deaf = false;
   clearTimeout(timer); timer = 0;
   clearTimeout(again); again = 0;
 }
@@ -153,8 +164,8 @@ function stopSync() {
 function changed() {
   const o = owner();
   if (!user) {
-    // a signed-in student editing before Firebase has loaded: keep the edit for the next sync
-    if (!fb && o) setOwner({ ...o, dirty: true });
+    // a signed-in student editing before Google has answered: keep the edit for the next sync
+    if (o) setOwner({ ...o, dirty: true });
     return;
   }
   if (!o || o.uid !== user.uid) return; // the first-sign-in merge hasn't run yet; it will include this
@@ -201,13 +212,18 @@ async function flush() {
     // (not in the list any more: settle() already saw it arrive)
     if (owner()?.sent?.some((x) => x.id === w.id)) setOwner({ uid, dirty: !!timer, base: w.doc });
     if (!timer) setStatus('saved');
-  } catch {
+  } catch (e) {
     if (mine !== gen) return;
+    // the rules said no: waiting for a connection won't help (tried again with the next edit or visit)
+    if (e?.code === 'permission-denied' || e?.code === 'invalid-argument') { setStatus('refused'); return; }
     setStatus('offline');
     again = setTimeout(resend, RETRY_MS);
   } finally { sending--; }
 }
-function resend() { if (user && synced && !timer && owner()?.dirty) flush(); }
+function resend() {
+  if (user && deaf) { stopSync(); listen(); return; } // (the first copy that arrives sends what's unsaved)
+  if (user && synced && !timer && owner()?.dirty) flush();
+}
 
 // The page is going away and can't wait for an answer: send as is. Only when this page has heard from the server since it
 // was last in view; otherwise the edit stays marked unsaved and is merged the next time the site opens.
@@ -231,7 +247,15 @@ function signIn() {
 
 async function signOut() {
   if (!fb || !user) return;
-  if (timer || owner()?.dirty) await Promise.race([flush(), new Promise((r) => setTimeout(r, 4000))]);
+  const u = user, waiting = () => user === u && owner()?.uid === u.uid && owner().dirty;
+  const known = status === 'refused'; // they saw "Not saved" before tapping: let them go
+  if (timer || waiting()) {
+    flush();
+    for (let i = 0; i < 40 && waiting() && !/offline|refused/.test(status); i++) await new Promise((r) => setTimeout(r, 100));
+    if (user !== u) return;
+    // still not in the account: signing out would delete the only copy
+    if (waiting() && !known) { if (status !== 'refused') setStatus('offline'); return; }
+  }
   stopSync();
   setOwner(null);
   hooks.clear();
@@ -282,7 +306,7 @@ function render() {
   const signedIn = !!user;
   const p = $('profile');
   p.classList.toggle('in', signedIn);
-  p.classList.toggle('warn', signedIn && status === 'offline');
+  p.classList.toggle('warn', signedIn && /offline|refused/.test(status));
   hooks.user?.(signedIn ? { name: user.displayName || '', email: user.email || '' } : null); // Home's greeting
   $('acctOut').hidden = signedIn;
   $('acctIn').hidden = !signedIn;
@@ -293,9 +317,9 @@ function render() {
   if (signedIn) {
     $('acctName').textContent = user.displayName || '';
     $('acctEmail').textContent = user.email || '';
-    const s = !synced && status !== 'offline' ? 'saving' : status || 'saved';
-    $('acctSync').dataset.s = s;
-    $('acctSyncText').textContent = { saving: 'Saving…', saved: 'Saved', offline: 'Offline, will save' }[s];
+    const s = !synced && !/offline|refused/.test(status) ? 'saving' : status || 'saved';
+    $('acctSync').dataset.s = s === 'refused' ? 'offline' : s; // (same color)
+    $('acctSyncText').textContent = { saving: 'Saving…', saved: 'Saved', offline: 'Offline, will save', refused: 'Not saved' }[s];
   }
 }
 

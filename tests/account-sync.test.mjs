@@ -159,7 +159,89 @@ test('the first open after the update: an edit made before the account\'s copy a
   assert.deepEqual(acct().taken, ['PHYS 2210']);
 });
 
-test('an old cached copy on the laptop,the new build on the phone: both devices\' classes are kept', async () => {
+test('M5: an edit made while the sign-in is still loading is kept', async () => {
+  const { phone, laptop } = await pair();
+  await phone.reopen({ holdAuth: true });
+  phone.edit((s) => { s.settings.max = 15; }); // (Firebase has loaded, Google hasn't answered)
+  assert.equal(phone.w.owner().dirty, true);
+  phone.w.auth(phone.w.user);
+  await wait(SEND);
+  for (const d of [acct(), phone.state, laptop.state]) assert.equal(d.settings.max, 15);
+});
+
+test('M6: signing out without a connection keeps the unsaved edits and the sign-in', async () => {
+  const { phone } = await pair();
+  phone.w.net = 'offline';
+  phone.edit((s) => { s.done[EE].push('ENGL 1010'); });
+  await phone.w.click('acctSignOut');
+  assert.equal(phone.cleared, undefined);
+  assert.equal(phone.w.signedOut, undefined);
+  assert.deepEqual(done(phone), ['ENGL 1010', 'MATH 1210']);
+  assert.equal(phone.w.status(), 'Offline, will save');
+  // still working: back online it saves, and then the sign-out goes through
+  phone.w.online();
+  await wait(SEND);
+  assert.deepEqual([...acct().taken].sort(), ['ENGL 1010', 'MATH 1210']);
+  await phone.w.click('acctSignOut');
+  assert.ok(phone.cleared && phone.w.signedOut);
+});
+
+test('signing out with an edit still waiting saves it first', async () => {
+  const { phone, laptop } = await pair();
+  phone.edit((s) => { s.done[EE].push('ENGL 1010'); });
+  await phone.w.click('acctSignOut');
+  assert.ok(phone.cleared && phone.w.signedOut);
+  await wait(20);
+  assert.deepEqual([...acct().taken].sort(), ['ENGL 1010', 'MATH 1210']);
+  assert.deepEqual(done(laptop), ['ENGL 1010', 'MATH 1210']);
+});
+
+test('L3: a save the rules refuse does not say "Offline, will save" and does not trap the student', async () => {
+  const { phone } = await pair();
+  phone.w.refuse = 'permission-denied';
+  phone.edit((s) => { s.settings.max = 15; });
+  await wait(SEND);
+  assert.equal(phone.w.status(), 'Not saved');
+  assert.equal(phone.w.owner().dirty, true);
+  assert.equal(phone.state.settings.max, 15);
+  await phone.w.click('acctSignOut'); // (the status said so before the tap)
+  assert.ok(phone.cleared && phone.w.signedOut);
+});
+
+test('L9: after a listener error, showing the page again brings live updates back', async () => {
+  const { phone, laptop } = await pair();
+  phone.w.listener.err(Object.assign(new Error('x'), { code: 'permission-denied' }));
+  globalThis.SERVER.listeners.delete(phone.w.listener);
+  const n = phone.w.listens;
+  for (let i = 0; i < 2; i++) { phone.w.hide(); phone.w.show(); }
+  await wait(20);
+  laptop.edit((s) => { s.settings.max = 18; });
+  await wait(SEND);
+  assert.equal(phone.state.settings.max, 18);
+  assert.equal(phone.w.listens, n + 1, 'one new listener');
+  assert.equal(phone.w.status(), 'Saved');
+});
+
+test('L4: a report that answered too late is one report, however often it is sent', async () => {
+  const { phone } = await pair();
+  const got = [], refused = () => Promise.reject(Object.assign(new Error('x'), { code: 'permission-denied' }));
+  phone.w.report = (ref, d) => { if (got.some((g) => g.id === ref.id)) return refused(); got.push({ id: ref.id, text: d.text }); return new Promise(() => {}); };
+  const real = globalThis.setTimeout;
+  globalThis.setTimeout = (f, ms, ...a) => real(f, ms === 10000 ? 20 : ms, ...a);
+  try {
+    await assert.rejects(phone.w.api.report({ text: 'wrong credits' }), /slow/);
+    await phone.w.api.report({ text: 'wrong credits' }).catch((e) => { if (e.message !== 'slow') throw e; }); // refused: it is there already
+    assert.deepEqual(got.map((g) => g.text), ['wrong credits']);
+    phone.w.report = (ref, d) => { got.push({ id: ref.id, text: d.text }); return Promise.resolve(); };
+    await phone.w.api.report({ text: 'another one' });
+    await phone.w.api.report({ text: 'another one' });
+    assert.equal(new Set(got.map((g) => g.id)).size, 3, 'a new report each time once the last one was sent');
+    phone.w.report = refused;
+    await assert.rejects(phone.w.api.report({ text: 'refused at once' }), 'refused the first time: not sent');
+  } finally { globalThis.setTimeout = real; }
+});
+
+test('an old cached copy on the laptop, the new build on the phone: both devices\' classes are kept', async () => {
   const { phone, laptop } = await pair();
   await laptop.reopen({ js: OLD });
   phone.edit((s) => { s.settings.max = 13; s.done[EE].push('ENGL 1010'); });
@@ -199,7 +281,7 @@ test('one device that runs the new build, an old cached copy, then the new one a
   assert.deepEqual(done(laptop), all);
 });
 
-test('one device alone:edits save, a reopen changes nothing and writes nothing', async () => {
+test('one device alone: edits save, a reopen changes nothing and writes nothing', async () => {
   const { phone } = await pair();
   phone.edit((s) => { s.settings.max = 15; });
   await wait(SEND);
