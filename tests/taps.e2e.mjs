@@ -33,7 +33,6 @@ async function press(p, sel) {
   const b = await p.locator(sel).first().boundingBox();
   await p.mouse.move(b.x + b.width / 2, b.y + b.height / 4);
   await p.mouse.down();
-  return b;
 }
 const onFlow = (p) => p.waitForSelector(`#main[data-tab="flow"] .box[data-id="MATH 1210"]`, { timeout: 5000 }).then(() => true, () => false);
 
@@ -41,10 +40,12 @@ for (const [name, view] of [['phone', devices['iPhone 15']], ['laptop', { viewpo
   test(`${name}: the plan arrives between press and release on Home: the tap opens what was pressed`, async () => {
     const h = await open(view, /data\/programs\/electrical-engineering-bs\.json/), { p } = h;
     await p.goto(APP);
-    const at = await press(p, FLOW);
+    const rowTop = async () => (await p.locator('#hmGo').boundingBox()).y; // (the row: a pressed button itself shrinks a little)
+    const at = await rowTop();
+    await press(p, FLOW);
     h.let();
     await p.waitForTimeout(1200); // (long enough for the plan to be drawn)
-    assert.equal((await p.locator(FLOW).boundingBox()).y, at.y, 'nothing moves under the finger');
+    assert.equal(await rowTop(), at, 'nothing moves under the finger');
     await p.mouse.up();
     assert.ok(await onFlow(p), 'the flowchart opened');
     await p.click('#back');
