@@ -3,9 +3,12 @@
 // fetched 2026-10-15, trimmed of Banner internals ("class", "id", "bannerId"). No student data exists in this source.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compactSection, dayLetters, isoDate, modeOf, primaryInstructor, upcomingTerms } from '../scripts/lib/banner.mjs';
+import * as weekly from '../scripts/fetch-sections.mjs';
 
 const ROWS = [
   {"term":"202720","termDesc":"2027 Spring","courseReferenceNumber":"14874","partOfTerm":"1","courseNumber":"2250","courseDisplay":"2250","subject":"ECE","subjectDescription":"Electrical Comp Engineering","sequenceNumber":"001","campusDescription":"Main Campus","scheduleTypeDescription":"Face to Face","courseTitle":"Circuit Theory","creditHours":null,"maximumEnrollment":30,"enrollment":0,"seatsAvailable":30,"waitCapacity":25,"waitCount":0,"waitAvailable":25,"crossList":null,"crossListCapacity":null,"crossListCount":null,"crossListAvailable":null,"creditHourHigh":null,"creditHourLow":3,"creditHourIndicator":null,"openSection":true,"linkIdentifier":null,"isSectionLinked":false,"subjectCourse":"ECE2250","faculty":[{"category":null,"courseReferenceNumber":"14874","displayName":"Manzak, Ali","emailAddress":"AManzak@uvu.edu","primaryIndicator":true,"term":"202720"}],"meetingsFaculty":[{"category":"01","courseReferenceNumber":"14874","faculty":[],"meetingTime":{"beginTime":"0830","building":"SE","buildingDescription":"Smith Engineering Building","campus":"M","campusDescription":"Main Campus","category":"01","courseReferenceNumber":"14874","creditHourSession":3,"endDate":"05/05/2027","endTime":"0945","friday":false,"hoursWeek":2.5,"meetingScheduleType":"F","meetingType":"CLAS","meetingTypeDescription":"Class","monday":false,"room":"320","saturday":false,"startDate":"01/11/2027","sunday":false,"term":"202720","thursday":true,"tuesday":true,"wednesday":false},"term":"202720"}],"sectionAttributes":null,"instructionalMethod":"LEC","instructionalMethodDescription":"Regular Class without Lab"},
@@ -119,6 +122,80 @@ test('upcomingTerms: today 2026-10-15 → Fall 2026, Spring 2027, Summer 2027 (n
   assert.deepEqual(upcomingTerms(terms, new Date('2027-01-20T12:00:00')).map((t) => t.code), ['202720', '202730']);
 });
 
+// ---- the weekly read (the review of 2026-12-31): a new small term stopped three weekly runs in November
+// ("202730 has 2 sections"), while a read of 1,500 of 7,500 sections would have been published ----
+// A made-up Banner: terms = { code: { subject: how many sections } }. cap = the listing's own limit; breaks(term, subject, offset, size) = no answer.
+const banner = (terms, { cap = 8192, serves = {}, breaks = () => false } = {}) => {
+  const asked = [];
+  const rowsOf = (term, subject) => Object.entries(terms[term]).filter(([s]) => !subject || s === subject).flatMap(([s, n]) => Array.from({ length: n }, (_, i) => ({ ...ROWS[0], subject: s, subjectDescription: s + ' name', courseReferenceNumber: String(10000 + Object.keys(terms[term]).indexOf(s) * 9000 + i) })));
+  return {
+    asked,
+    bindTerm: async () => {},
+    subjects: async (term) => Object.keys(terms[term]).map((code) => ({ code, description: code })),
+    page: async (term, offset, size = 500, subject = null) => {
+      asked.push([term, subject, offset]);
+      if (breaks(term, subject, offset, size)) throw new Error('Banner search failed');
+      const all = rowsOf(term, subject), listed = subject ? all : all.slice(0, cap);
+      return { success: true, totalCount: listed.length, data: listed.slice(offset, Math.min(offset + size, serves[term] ?? Infinity)) };
+    },
+  };
+};
+const readWeek = async (s, terms, before = {}) => {
+  const out = mkdtempSync(join(tmpdir(), 'sections-'));
+  for (const [t, n] of Object.entries(before)) writeFileSync(join(out, `${t}.json`), JSON.stringify({ term: t, termName: t, fetched: 'last week', count: n, subjects: { ECE: 'x' }, sections: [] }));
+  const warned = [], log = console.log, warn = console.warn;
+  console.log = () => {}; console.warn = (x) => warned.push(x);
+  try { await weekly.refresh(s, terms.map((code) => ({ code, name: code })), { delay: 0, out }); }
+  finally { console.log = log; console.warn = warn; }
+  const files = Object.fromEntries(readdirSync(out).map((f) => [f, JSON.parse(readFileSync(join(out, f), 'utf8'))]));
+  rmSync(out, { recursive: true, force: true });
+  return { files, warned: warned.join('\n'), listed: files['index.json'].terms.map((t) => `${t.term}=${t.count}`) };
+};
+
+test('weekly read: a term UVU has only begun to post (2 of 2) waits outside the list, and the others are refreshed', async () => {
+  const r = await readWeek(banner({ 202720: { ECE: 7500 }, 202740: { ART: 2 } }), ['202720', '202740'], { 202720: 7400 });
+  assert.deepEqual(r.listed, ['202720=7500']);
+  assert.ok(!('202740.json' in r.files));
+  assert.equal(r.warned, '', 'nothing is wrong with it');
+  const full = await readWeek(banner({ 202740: { ART: 1000 } }), ['202740']);
+  assert.deepEqual(full.listed, ['202740=1000'], 'in the list from 1,000 on');
+});
+
+test('weekly read: 1,500 of 7,500 sections keeps the old file and warns; 98% is enough', async () => {
+  const r = await readWeek(banner({ 202720: { ECE: 7500 }, 202730: { ART: 1900 } }, { serves: { 202720: 1500 } }), ['202720', '202730'], { 202720: 7400, 202730: 1800 });
+  assert.equal(r.files['202720.json'].fetched, 'last week');
+  assert.deepEqual(r.listed, ['202720=7400', '202730=1900'], 'the other term is refreshed all the same');
+  assert.match(r.warned, /::warning::.*202720.*1500 of 7500/);
+  assert.deepEqual((await readWeek(banner({ 202720: { ECE: 7500 } }, { serves: { 202720: 7350 } }), ['202720'], { 202720: 7400 })).listed, ['202720=7350']);
+  assert.deepEqual((await readWeek(banner({ 202720: { ECE: 7500 } }, { serves: { 202720: 7349 } }), ['202720'], { 202720: 7400 })).listed, ['202720=7400']);
+});
+
+test('weekly read: a term Banner cannot answer keeps its old file; when no term could be read the run fails', async () => {
+  const s = () => banner({ 202720: { ECE: 7500 }, 202730: { ART: 1900 } }, { breaks: (t) => t === '202720' });
+  const r = await readWeek(s(), ['202720', '202730'], { 202720: 7400 });
+  assert.deepEqual(r.listed, ['202720=7400', '202730=1900']);
+  assert.match(r.warned, /::warning::.*202720/);
+  await assert.rejects(readWeek(s(), ['202720'], { 202720: 7400 }), /no term/i);
+});
+
+test('weekly read: a term near the listing\'s limit of 8,192 rows is read subject by subject', async () => {
+  const s = banner({ 202740: { ACC: 4000, ART: 3000, ECE: 1500 } });
+  const r = await readWeek(s, ['202740'], { 202740: 8185 });
+  assert.deepEqual(r.listed, ['202740=8500'], 'the listing alone would say 8192');
+  assert.deepEqual(r.files['index.json'].subjects, { ACC: 'ACC name', ART: 'ART name', ECE: 'ECE name' });
+  // one block Banner always fails (a bad row, seen in every seasons run) is read in small pieces: only the piece with the bad row is missing
+  const bad = await readWeek(banner({ 202740: { ACC: 4000, ART: 3000, ECE: 1500 } }, { breaks: (t, sub, off, size) => sub === 'ART' && off <= 1010 && off + size > 1010 }), ['202740'], { 202740: 8185 });
+  assert.deepEqual(bad.listed, ['202740=8475']);
+  // a small subject that never answers costs only itself; a big one keeps the old file
+  const lost = (code) => readWeek(banner({ 202740: { ACC: 4000, ART: 4400, BOT: 20 } }, { breaks: (t, sub) => sub === code }), ['202740'], { 202740: 8185 });
+  assert.deepEqual((await lost('BOT')).listed, ['202740=8400']);
+  assert.equal((await lost('ART')).files['202740.json'].fetched, 'last week');
+  // a smaller term is read as one listing, as before
+  const small = banner({ 202720: { ACC: 4000, ART: 3000 } });
+  await readWeek(small, ['202720']);
+  assert.ok(small.asked.every(([, subject]) => !subject));
+});
+
 // Shape check of the committed data files (skipped when they have not been fetched).
 const DIR = fileURLToPath(new URL('../data/sections/', import.meta.url));
 test('committed data/sections files have the documented shape', { skip: !existsSync(DIR + 'index.json') }, () => {
@@ -128,7 +205,6 @@ test('committed data/sections files have the documented shape', { skip: !existsS
     const j = JSON.parse(readFileSync(DIR + `${t.term}.json`, 'utf8'));
     assert.equal(j.term, t.term);
     assert.equal(j.count, j.sections.length);
-    assert.ok(j.count > 1000, `${t.term} has ${j.count} sections`);
     const crns = new Set(j.sections.map((s) => s.crn));
     assert.equal(crns.size, j.count, 'CRNs unique');
     for (const s of j.sections) {

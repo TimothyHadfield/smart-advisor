@@ -5,7 +5,7 @@
 import { currentTermCode } from '../../js/terms.js';
 
 export const BANNER = 'https://userve.uvu.edu/StudentRegistrationSsb/ssb';
-const UA = 'SmartAdvisor/1.0 (student project; github.com/TimothyHadfield/smart-advisor)';
+const UA = globalThis.process?.env?.FETCH_UA || 'SmartAdvisor/1.0 (student project; github.com/TimothyHadfield/smart-advisor)';
 
 const DAY_KEYS = [['monday', 'M'], ['tuesday', 'T'], ['wednesday', 'W'], ['thursday', 'R'], ['friday', 'F'], ['saturday', 'S'], ['sunday', 'U']];
 
@@ -145,8 +145,11 @@ export class BannerSession {
       body: `term=${encodeURIComponent(term)}&uniqueSessionId=${this.sid}`,
     });
   }
-  async page(term, offset, size = 500) {
-    const q = `txt_term=${term}&uniqueSessionId=${this.sid}&pageOffset=${offset}&pageMaxSize=${size}&sortColumn=subjectDescription&sortDirection=asc`;
+  async subjects(term) { return (await this.req(`/classSearch/get_subject?searchTerm=&term=${term}&offset=1&max=500`)).json(); }
+  /** One block of a term's rows, all subjects or one (the form is reset first then: Banner otherwise repeats the last search). */
+  async page(term, offset, size = 500, subject = null) {
+    if (subject) await this.req('/classSearch/resetDataForm', { method: 'POST' }).catch(() => {});
+    const q = `${subject ? `txt_subject=${encodeURIComponent(subject)}&` : ''}txt_term=${term}&uniqueSessionId=${this.sid}&pageOffset=${offset}&pageMaxSize=${size}&sortColumn=${subject ? 'courseNumber' : 'subjectDescription'}&sortDirection=asc`;
     const j = await (await this.req(`/searchResults/searchResults?${q}`)).json();
     if (!j.success) throw new Error(`Banner search failed for ${term} at ${offset}`);
     return j;
