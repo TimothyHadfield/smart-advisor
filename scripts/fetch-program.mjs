@@ -352,7 +352,7 @@ export function parseTable(tbl, foot = {}) {
       if (!hrs && !instr) {
         const gt = gateOf(label), g = gradeIn(label);
         if (!group && (gt || g) && !indented) { under = label; scope = { ...scope, ...(g ? { minGrade: g } : {}), ...(gt ? { gate: gt.gate, gateText: gt.text } : {}) }; }
-        else if (!group && /:$/.test(label) && !indented) under = label; // "Distribution Courses:"
+        else if (!group && (/:$/.test(label) || /^matriculation courses?$/i.test(label)) && !indented) under = label; // "Distribution Courses:"
         continue; // stray note / sub-heading
       }
       section = null;

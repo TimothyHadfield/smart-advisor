@@ -115,6 +115,25 @@ test('a file that only carries a new date keeps its stored date; any other diffe
   assert.match(R('scripts/fetch-all.mjs'), /programText\(prog, /);
 });
 
+// The review of 2026-12-31: 14 of the 21 programs a refresh would have rewritten differed only in the order of their fields.
+test('the same content with its fields in another order gives the stored file back, byte for byte', () => {
+  const doc = JSON.parse(R('data/programs/social-work-bsw.json')), stored = JSON.stringify(doc, null, 1) + '\n';
+  assert.ok(Object.keys(doc.admissionInfo).length > 2);
+  const turned = { ...doc, fetched: '2027-01-03', admissionInfo: Object.fromEntries(Object.entries(doc.admissionInfo).reverse()) };
+  assert.equal(programText(turned, stored), stored);
+  // the order of a list is content: the same rows in another order is a change
+  assert.equal(JSON.parse(programText({ ...turned, requirements: [...doc.requirements].reverse() }, stored)).fetched, '2027-01-03');
+  assert.equal(JSON.parse(programText({ ...turned, admissionInfo: { ...turned.admissionInfo, minGrade: 'F' } }, stored)).fetched, '2027-01-03');
+});
+
+test('"Matriculation Courses" stays in the wording above its classes, and gates none of them', () => {
+  // UVU's row (Substance Use Disorder Counseling certificate, read 2026-12-30)
+  const row = (code, title) => `<tr class="odd"><td class="codecol"><a href="/search/?P=x" title="${code}" class="bubblelink code">${code}</a></td><td>${title}</td><td class="hourscol">3</td></tr>`;
+  const { items } = fp.parseTable(`<table class="sc_courselist"><tbody><tr class="pdf-border-after listsum"><td colspan="2">Total Credit Hours</td><td class="hourscol">26</td></tr> <tr class="even firstrow"><td colspan="2"><span class="courselistcomment">Matriculation Courses</span></td><td class="hourscol"></td></tr> ${row('ENGL 2010', 'Intermediate Academic Writing')}${row('PSY 1010', 'General Psychology')}</tbody></table>`);
+  assert.deepEqual(items.map((x) => x.src), ['Matriculation Courses › ENGL 2010 Intermediate Academic Writing | 3', 'Matriculation Courses › PSY 1010 General Psychology | 3']);
+  assert.ok(items.every((x) => !x.gate), 'these come before admission: none of them needs it');
+});
+
 const snap = (o = {}) => ({
   year: '2026-2027',
   programs: Object.fromEntries(Array.from({ length: 413 }, (_, i) => [`p${i}`, 'ok'])),

@@ -92,14 +92,15 @@ export function verdict(before, after, limits = LIMITS) {
 /**
  * A data file carries the day it was read or built (`fetched`, `generated`). When nothing else differs from the
  * stored copy, keep the stored day, so a refresh that found nothing new gives the file back byte for byte. (The
- * first full run, 2026-12-15, saw "413 of 413 programs changed": each file differed only in that one line.)
+ * first full run, 2026-12-15, saw "413 of 413 programs changed": each file differed only in that one line.) The order
+ * of the fields doesn't count either (the order of a list does); the stored copy is what comes back.
  */
+const inOrder = (v) => (Array.isArray(v) ? v.map(inOrder) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, inOrder(v[k])])) : v);
 export function keepDate(doc, oldText, key = 'fetched') {
   let old;
   try { old = JSON.parse(oldText); } catch { return doc; }
   if (!old || typeof old !== 'object' || old[key] === undefined || doc[key] === undefined) return doc;
-  const kept = { ...doc, [key]: old[key] };
-  return JSON.stringify(kept) === JSON.stringify(old) ? kept : doc;
+  return JSON.stringify(inOrder({ ...doc, [key]: old[key] })) === JSON.stringify(inOrder(old)) ? old : doc;
 }
 
 /** A reminder when data/uvu-dates.json (kept by hand) is about to run out of semesters. '' = fine. */
