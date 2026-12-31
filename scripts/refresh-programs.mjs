@@ -86,7 +86,11 @@ const steps = [
 ];
 for (const [what, args] of steps) {
   console.log(`\n== ${what}`);
-  if (!run(args)) { finish('refused', [`This step failed: ${what}. See the run's log.`]); process.exit(0); }
+  if (run(args)) continue;
+  // damaged programs can stop a rebuild or a check before the comparison: name them here too
+  const why = args === steps[0][1] ? [] : verdict(before, snapshot()).reasons;
+  finish('refused', [`This step failed: ${what}. See the run's log.`, ...why]);
+  process.exit(0);
 }
 
 // 4. compare
