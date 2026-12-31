@@ -29,12 +29,19 @@ export const LIMITS = {
   changedShare: 0.15,  // share of program files that may differ in one run
   coursesLost: 10,     // classes that had a catalog entry and now have none
   coursesDrop: 0.02,   // share of all class entries that may disappear
+  rowsDrop: 0.25,      // share of one program's requirement rows that may go (and never fewer than rowsMin rows count)
+  rowsMin: 3,
+  newWarnings: 3,      // programs that read cleanly before and read oddly now (status ok -> warn)
   sentencesDrop: 0.02, // share of the classes with a prerequisite or corequisite sentence that may lose it
 };
+
+/** One program file in three numbers: requirement rows, total credits, semesters in its graduation plan. */
+export const programSize = (p) => ({ rows: p?.requirements?.length || 0, credits: p?.totalCredits ?? null, plan: p?.gradPlan?.length || 0 });
 
 /**
  * before / after: { year, programs: { id: 'ok' | 'warn' | 'failed' }, hashes: { id: hash of its file },
  *                   courses: { code: true (has an entry) | false }, derived: { file: hash },
+ *                   sizes: { id: programSize },
  *                   sentences: how many classes have a prerequisite / corequisite sentence }
  * -> { ok, changed, reasons: [why nothing may be changed], lines: [what changed, for the note] }
  */
@@ -50,6 +57,18 @@ export function verdict(before, after, limits = LIMITS) {
   if (broke.length) reasons.push(`${broke.length} program${broke.length === 1 ? '' : 's'} that read fine before could not be read (${broke.slice(0, 8).join(', ')}${broke.length > 8 ? ', …' : ''}).`);
   const changedIds = ids1.filter((id) => id in before.hashes && id in after.hashes && before.hashes[id] !== after.hashes[id]);
   if (changedIds.length > Math.max(5, ids0.length * limits.changedShare)) reasons.push(`${changedIds.length} of ${ids0.length} programs changed in one run. That much at once needs a person to look.`);
+  // the files still parse, but what is in them shrank: what a changed page layout of one college looks like. Every one is named.
+  const s0 = before.sizes || {}, s1 = after.sizes || {};
+  const both = ids1.filter((id) => s0[id] && s1[id]);
+  const its = (l) => (l.length === 1 ? 'its' : 'their'), progs = (l) => `${l.length} program${l.length === 1 ? '' : 's'}`;
+  const fewer = both.filter((id) => { const d = s0[id].rows - s1[id].rows; return d >= limits.rowsMin && d > s0[id].rows * limits.rowsDrop; });
+  if (fewer.length) reasons.push(`${progs(fewer)} lost more than a quarter of ${its(fewer)} requirement rows (${fewer.map((id) => `${id} ${s0[id].rows} -> ${s1[id].rows}`).join(', ')}).`);
+  const noPlan = both.filter((id) => s0[id].plan && !s1[id].plan);
+  if (noPlan.length) reasons.push(`${progs(noPlan)} lost ${its(noPlan)} whole graduation plan (${noPlan.join(', ')}).`);
+  const noTotal = both.filter((id) => s0[id].credits && !s1[id].credits);
+  if (noTotal.length) reasons.push(`${progs(noTotal)} lost ${its(noTotal)} total credits (${noTotal.join(', ')}).`);
+  const odd = ids1.filter((id) => before.programs[id] === 'ok' && after.programs[id] === 'warn');
+  if (odd.length > limits.newWarnings) reasons.push(`${odd.length} programs that read cleanly before now read oddly (${odd.join(', ')}). data/programs/_report.json says why; more than ${limits.newWarnings} at once looks like a changed page layout.`);
   const had = Object.keys(before.courses).filter((c) => before.courses[c]);
   const has = Object.keys(after.courses).filter((c) => after.courses[c]);
   const lost = had.filter((c) => c in after.courses && !after.courses[c]);
@@ -64,6 +83,7 @@ export function verdict(before, after, limits = LIMITS) {
   if (added.length) lines.push(`New programs: ${added.join(', ')}`);
   if (gone.length) lines.push(`No longer listed: ${gone.join(', ')}`);
   if (changedIds.length) lines.push(`Changed programs (${changedIds.length}): ${changedIds.slice(0, 40).join(', ')}${changedIds.length > 40 ? ', …' : ''}`);
+  if (statusMoved.length) lines.push(`How a program reads changed (${statusMoved.length}): ${statusMoved.map((id) => `${id} ${before.programs[id]} -> ${after.programs[id]}`).join(', ')}`);
   if (lost.length) lines.push(`Classes with no catalog entry now: ${lost.join(', ')}`);
   if (derived.length) lines.push(`Changed files: ${derived.join(', ')}`);
   return { ok: !reasons.length, changed, reasons, lines };

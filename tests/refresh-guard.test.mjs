@@ -2,11 +2,13 @@
 // subject pages it reads give the same class entries as the data on the site.  node --test tests/refresh-guard.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { robotsAllows, verdict, datesNote, keepDate, LIMITS } from '../scripts/lib/refresh-guard.mjs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import * as guard from '../scripts/lib/refresh-guard.mjs';
 import * as fp from '../scripts/fetch-program.mjs';
 import { programText } from '../scripts/fetch-all.mjs';
 
+const { robotsAllows, verdict, datesNote, keepDate, LIMITS } = guard;
 const R = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 // catalog.uvu.edu/robots.txt as read on 2026-12-15 (shortened: every line kind it has)
@@ -175,6 +177,69 @@ test('a page layout change that empties fields changes nothing', () => {
   // and a renamed class block leaves no classes at all
   assert.deepEqual(fp.parseSubjectPage(FIX('subject-blocks.html').replace(/class="courseblock"/g, 'class="course"')), {});
   assert.match(R('scripts/refresh-programs.mjs'), /sentences:/, 'the refresh counts the sentences before and after');
+});
+
+// ---- what is inside the programs (the review of 2026-12-31: 60 programs cut to half their rows were accepted) ----
+// The site's real program files; the damage is done to copies in memory, nothing is written.
+const PROGRAMS = readdirSync(new URL('../data/programs/', import.meta.url)).filter((f) => /^[a-z].*\.json$/.test(f) && !['index.json', 'ee-bs.json'].includes(f)).map((f) => R('data/programs/' + f));
+const YEAR = JSON.parse(R('data/programs/_year.json'));
+const real = (harm = (p) => p, status = {}) => {
+  const docs = PROGRAMS.map((t) => harm(JSON.parse(t)));
+  return {
+    year: YEAR.catalogYear, courses: { 'ECE 1000': true }, derived: {}, sentences: 1,
+    programs: { ...Object.fromEntries(YEAR.programs.map((p) => [p.id, p.status])), ...status },
+    hashes: Object.fromEntries(docs.map((p) => [p.id, createHash('sha1').update(JSON.stringify(p)).digest('hex')])),
+    sizes: Object.fromEntries(docs.map((p) => [p.id, guard.programSize?.(p)])),
+  };
+};
+const BIG = PROGRAMS.map((t) => JSON.parse(t)).filter((p) => p.requirements.length > 20 && p.gradPlan.length).slice(0, 60).map((p) => p.id);
+const damage = (ids, fn) => (p) => (ids.includes(p.id) ? { ...p, ...fn(p) } : p);
+
+test('programs that lose their requirements, their graduation plan or their credits change nothing, and each is named', () => {
+  assert.equal(BIG.length, 60);
+  const b = real();
+  assert.deepEqual(verdict(b, real()), { ok: true, changed: false, reasons: [], lines: [] });
+  // the review's damage: 60 programs, half their rows, no graduation plan
+  const half = verdict(b, real(damage(BIG, (p) => ({ requirements: p.requirements.slice(0, Math.ceil(p.requirements.length / 2)), gradPlan: [] }))));
+  assert.equal(half.ok, false);
+  for (const id of BIG) assert.ok(half.reasons.some((r) => r.includes(id)), `${id} is named`);
+  // each kind of damage alone, in one program
+  const one = [BIG[7]];
+  const alone = (fn) => verdict(b, real(damage(one, fn)));
+  for (const [fn, says] of [
+    [(p) => ({ requirements: p.requirements.slice(0, Math.floor(p.requirements.length * 0.7)) }), /lost more than a quarter of (?:its|their) requirement rows/],
+    [() => ({ gradPlan: [] }), /graduation plan/],
+    [() => ({ totalCredits: null }), /total credits/],
+    [() => ({ totalCredits: 0 }), /total credits/],
+  ]) {
+    const v = alone(fn);
+    assert.equal(v.ok, false, String(fn));
+    assert.match(v.reasons.join('\n'), says);
+    assert.ok(v.reasons[0].includes(one[0]));
+  }
+  // a normal month: a row or two fewer, a term fewer in the plan, other credits, more rows
+  for (const fn of [(p) => ({ requirements: p.requirements.slice(2) }), (p) => ({ gradPlan: p.gradPlan.slice(1) }), (p) => ({ totalCredits: p.totalCredits - 3 }), (p) => ({ requirements: [...p.requirements, ...p.requirements] })]) assert.equal(alone(fn).ok, true, String(fn));
+  // a small certificate that goes from 6 rows to 4 lost a third, but only 2 rows
+  const size = (rows) => ({ rows, credits: 18, plan: 2 });
+  assert.equal(verdict({ ...snap(), sizes: { p1: size(6) } }, { ...snap(), sizes: { p1: size(4) } }).ok, true);
+  assert.equal(verdict({ ...snap(), sizes: { p1: size(6) } }, { ...snap(), sizes: { p1: size(3) } }).ok, false);
+  // a program that never had a plan or a total is not news
+  assert.equal(verdict({ ...snap(), sizes: { p1: { rows: 6, credits: null, plan: 0 } } }, { ...snap(), sizes: { p1: { rows: 6, credits: null, plan: 0 } } }).ok, true);
+  assert.match(R('scripts/refresh-programs.mjs'), /programSize\(/, 'the refresh measures every program before and after');
+});
+
+test('programs that start to read oddly: up to 3 pass and are in the note, more change nothing', () => {
+  const b = snap(), odd = (n) => edit(b, (s) => { for (let i = 0; i < n; i++) s.programs[`p${i}`] = 'warn'; });
+  const three = verdict(b, odd(3));
+  assert.equal(three.ok, true);
+  assert.match(three.lines.join('\n'), /p0 ok -> warn, p1 ok -> warn, p2 ok -> warn/);
+  const four = verdict(b, odd(4));
+  assert.equal(four.ok, false);
+  assert.match(four.reasons[0], /4 programs .*p0, p1, p2, p3/);
+  // the other way is good news: listed, never refused
+  const better = verdict(odd(60), b);
+  assert.equal(better.ok, true);
+  assert.match(better.lines.join('\n'), /p59 warn -> ok/, 'every status change is listed');
 });
 
 test('semester dates stay by hand; the refresh only reminds when they are about to run out', () => {

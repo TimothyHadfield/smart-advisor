@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { robotsAllows, verdict, datesNote } from './lib/refresh-guard.mjs';
+import { robotsAllows, verdict, datesNote, programSize } from './lib/refresh-guard.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG = 'https://catalog.uvu.edu';
@@ -28,12 +28,16 @@ const J = (f) => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
 function snapshot() {
   const yr = J('data/programs/_year.json');
   const store = J('data/courses.json');
-  const hashes = {};
-  for (const f of readdirSync(join(ROOT, 'data/programs'))) if (f.endsWith('.json') && !NOT_PROGRAMS.has(f) && f !== 'ee-bs.json') hashes[f.slice(0, -5)] = hash(`data/programs/${f}`);
+  const hashes = {}, sizes = {};
+  for (const f of readdirSync(join(ROOT, 'data/programs'))) if (f.endsWith('.json') && !NOT_PROGRAMS.has(f) && f !== 'ee-bs.json') {
+    hashes[f.slice(0, -5)] = hash(`data/programs/${f}`);
+    sizes[f.slice(0, -5)] = programSize(J(`data/programs/${f}`));
+  }
   return {
     year: yr.catalogYear,
     programs: Object.fromEntries(yr.programs.map((p) => [p.id, p.status])),
     hashes,
+    sizes,
     courses: Object.fromEntries(Object.entries(store).map(([k, v]) => [k, !!v])),
     derived: Object.fromEntries(DERIVED.map((f) => [f, hash(f)])),
     sentences: Object.values(store).filter((c) => c && (c.prereqText || c.coreqText || c.precoreqText)).length,
