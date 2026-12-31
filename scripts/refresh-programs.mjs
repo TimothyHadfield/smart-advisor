@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The unattended refresh of the current catalog year's programs and classes (.github/workflows/refresh-programs.yml).
-//   node scripts/refresh-programs.mjs [--note <file>]
+//   node scripts/refresh-programs.mjs [--note <file>]        (NEW_NAMES=<file>: where the names without a short one go)
 // 1. reads catalog.uvu.edu/robots.txt and stops if a page it needs is closed to robots
 // 2. reads the program list, every program page and each subject's class page: one request a second
 //    (scripts/fetch-all.mjs --subject-pages). Never the course API and never the archived years: robots.txt
@@ -9,12 +9,14 @@
 // 4. compares before and after (scripts/lib/refresh-guard.mjs)
 // Prints one line `result=same | changed | refused` (also to $GITHUB_OUTPUT) and writes the note (what changed, or
 // why nothing may be changed, plus the semester-dates reminder) to --note and $GITHUB_STEP_SUMMARY.
+// A new class or requirement without a short name is shown in full and named in the note (`names=yes`).
 // It only writes under data/. The workflow decides what happens next: `refused` or a failed test puts data/ back.
 import { readFileSync, readdirSync, writeFileSync, appendFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
 import { robotsAllows, verdict, datesNote, programSize } from './lib/refresh-guard.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,6 +24,7 @@ const CATALOG = 'https://catalog.uvu.edu';
 const UA = process.env.FETCH_UA || 'Mozilla/5.0 (compatible; catalog-reader)';
 const DERIVED = ['data/courses.json', 'data/prereq-courses.json', 'data/short-titles.json', 'data/minors.json', 'data/2025-2026/prereq-courses.json', 'data/2025-2026/minors.json'];
 const NOT_PROGRAMS = new Set(['index.json', '_report.json', '_by-college.json', '_year.json']);
+const NEW_NAMES = process.env.NEW_NAMES || join(tmpdir(), 'new-names.json');
 const hash = (f) => (existsSync(join(ROOT, f)) ? createHash('sha1').update(readFileSync(join(ROOT, f))).digest('hex') : '');
 const J = (f) => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
 
@@ -45,15 +48,16 @@ function snapshot() {
 }
 const run = (args) => spawnSync(process.execPath, args, { cwd: ROOT, stdio: ['ignore', 'inherit', 'inherit'] }).status === 0;
 
-function finish(result, lines) {
+function finish(result, lines, names = []) {
   const today = new Date().toISOString().slice(0, 10);
   const remind = datesNote(J('data/uvu-dates.json'), today);
   const head = { same: 'Program refresh: nothing changed in UVU\'s catalog.', changed: 'Program refresh: UVU\'s catalog changed and the checks passed.', refused: 'Program refresh: nothing was changed on the site.' }[result];
-  const note = [`### ${head}`, '', ...lines.map((l) => `- ${l}`), ...(remind ? ['', `Reminder: ${remind}`] : []), ''].join('\n');
+  const say = names.length ? [`New names without a short one, shown in full for now (${names.length}); give them one in scripts/short-titles-hand.json: ${names.slice(0, 40).join('; ')}${names.length > 40 ? '; …' : ''}`] : [];
+  const note = [`### ${head}`, '', ...[...lines, ...say].map((l) => `- ${l}`), ...(remind ? ['', `Reminder: ${remind}`] : []), ''].join('\n');
   const i = process.argv.indexOf('--note');
   if (i > 0) writeFileSync(process.argv[i + 1], note);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, note + '\n');
-  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `result=${result}\nremind=${remind ? 'yes' : 'no'}\n`);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `result=${result}\nremind=${remind ? 'yes' : 'no'}\nnames=${names.length ? 'yes' : 'no'}\n`);
   console.log(note);
   console.log(`result=${result}`);
 }
@@ -75,7 +79,7 @@ if (closed.length) { finish('refused', [`UVU's robots.txt now closes these pages
 const steps = [
   ['Reading the catalog', ['scripts/fetch-all.mjs', '--year', 'current', '--subject-pages', '--delay', '1000']],
   ['Rebuilding prerequisite classes', ['scripts/build-prereq-courses.mjs']],
-  ['Rebuilding short names (a new class or requirement name needs a short name by hand: scripts/short-titles-hand.json)', ['scripts/build-short-titles.mjs']],
+  ['Rebuilding short names', ['scripts/build-short-titles.mjs', '--new-names', NEW_NAMES]],
   ['Rebuilding minors', ['scripts/build-minors.mjs']],
   ['Checking prerequisites', ['scripts/check-prereqs.mjs']],
   ['Checking that no plan lost a class', ['scripts/check-dropped.mjs']],
@@ -87,4 +91,4 @@ for (const [what, args] of steps) {
 
 // 4. compare
 const v = verdict(before, snapshot());
-finish(!v.ok ? 'refused' : v.changed ? 'changed' : 'same', v.ok ? v.lines : [...v.reasons, ...v.lines]);
+finish(!v.ok ? 'refused' : v.changed ? 'changed' : 'same', v.ok ? v.lines : [...v.reasons, ...v.lines], [...new Set(JSON.parse(readFileSync(NEW_NAMES, 'utf8')).map((x) => x.name))]);

@@ -12,7 +12,7 @@
 //     their box and their one-line plan row
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { boxTitles, buildShortTitles, reqLabels, buildReqLabels, planTitles, buildRowNames } from '../scripts/build-short-titles.mjs';
 import { fitsBox, BOX, ruleShort, fitsReq, fitsRow, PLAN } from '../scripts/lib/short-titles.mjs';
@@ -26,6 +26,9 @@ const read = (p) => JSON.parse(readFileSync(ROOT + p, 'utf8'));
 const DATA = read('data/short-titles.json');
 const MAP = DATA.titles;
 const PER = boxTitles();
+// Only in the monthly refresh (NEW_NAMES = the file scripts/build-short-titles.mjs --new-names wrote): names UVU has just
+// added, shown in full until they get a short one by hand. Everywhere else a name that doesn't fit still fails here.
+const NEW = new Set(process.env.NEW_NAMES && existsSync(process.env.NEW_NAMES) ? JSON.parse(readFileSync(process.env.NEW_NAMES, 'utf8')).map((x) => x.name) : []);
 
 test("Tim's examples", () => {
   assert.equal(shortTitle(MAP, 'Calculus III'), 'Calc 3');
@@ -42,6 +45,23 @@ test("Tim's examples", () => {
   // a title it doesn't list is shown as it is
   assert.equal(shortTitle(MAP, 'Genetics'), 'Genetics');
   assert.equal(shortTitle(MAP, ''), '');
+});
+
+test('a name with no short one that fits: the full name is shown and it is listed; two classes never share one', () => {
+  const long = 'Transdisciplinary Phenomenological Hermeneutics of Extraterrestrial Socioeconomics';
+  const per = new Map([['x', [{ code: 'A 1', title: 'Calculus III' }, { code: 'A 2', title: long }]]]);
+  const r = buildShortTitles(per, {});
+  assert.equal(r.titles['Calculus III'], 'Calc 3');
+  assert.equal(r.titles[long], undefined, 'not half a name: the box shows the full one');
+  assert.deepEqual(r.bad.map((b) => b.name), [long]);
+  // a new class whose rule name another class of the program already has
+  const same = buildShortTitles(new Map([['x', [{ code: 'A 1', title: 'Calculus III' }, { code: 'A 2', title: 'Calculus 3' }, { code: 'A 3', title: 'My Calculus' }]]]), { 'My Calculus': 'Calc 3' });
+  assert.deepEqual(same.titles, { 'My Calculus': 'Calc 3' }, 'the hand name stays');
+  assert.deepEqual(same.bad.map((b) => b.name).sort(), ['Calculus 3', 'Calculus III']);
+  const req = buildReqLabels(new Map([['x', [{ label: long + ' ' + long, name: '' }]]]), {});
+  assert.deepEqual([req.labels, req.bad.map((b) => b.name)], [{}, [long + ' ' + long]]);
+  // the names on the site today all fit
+  assert.deepEqual(buildShortTitles(PER).bad.map((b) => b.name).filter((n) => !NEW.has(n)), []);
 });
 
 test('the box size the fit check assumes matches the real CSS (narrowest box, name font)', () => {
@@ -62,7 +82,7 @@ test('the box size the fit check assumes matches the real CSS (narrowest box, na
 test('every class name a box shows fits the box (all programs, both catalog years)', () => {
   const bad = new Set();
   let n = 0;
-  for (const list of PER.values()) for (const { title, joined } of list) { if (joined) continue; n++; const s = shortTitle(MAP, title); if (!fitsBox(s)) bad.add(`${title} -> ${s}`); }
+  for (const list of PER.values()) for (const { title, joined } of list) { if (joined || NEW.has(title)) continue; n++; const s = shortTitle(MAP, title); if (!fitsBox(s)) bad.add(`${title} -> ${s}`); }
   assert.ok(n > 10000, `only ${n} box titles found`);
   assert.deepEqual([...bad], [], 'write hand names in scripts/short-titles-hand.json, then node scripts/build-short-titles.mjs');
 });
@@ -82,7 +102,9 @@ test('option boxes with several classes ("A + B") fit too', () => {
       for (const node of nodes) {
         if (node.kind !== 'option' || (node.codes || []).length < 2) continue;
         n++;
-        const s = boxName(MAP, node, { ...(extra.extraCourses || {}), ...program.courses });
+        const courses = { ...(extra.extraCourses || {}), ...program.courses };
+        if (NEW.has(node.title) || node.codes.some((c) => NEW.has(courses[c]?.title))) continue;
+        const s = boxName(MAP, node, courses);
         if (!fitsBox(s)) bad.add(`${f} ${node.codes.join(' + ')}: ${s}`);
       }
     }
@@ -162,6 +184,7 @@ test('every requirement row label fits its box (2 lines) and its plan row (1 lin
   let n = 0;
   for (const [prog, list] of REQ) for (const { label, name } of list) {
     n++;
+    if (NEW.has(label) || NEW.has(name)) continue;
     const s = reqName(DATA, label, name);
     if (!fitsReq(s)) bad.add(`${prog}: ${label.slice(0, 60)} -> ${s}`);
   }
@@ -193,6 +216,7 @@ test('every class row in the plan fits its one line, and no two classes of one p
     const seen = new Map();
     for (const x of list) {
       n++;
+      if (NEW.has(x.title) || x.parts?.some((p) => NEW.has(p))) continue;
       const courses = Object.fromEntries((x.codes || []).map((c, i) => [c, { title: x.parts[i] }]));
       const s = rowName(DATA, { kind: x.codes ? 'option' : 'course', codes: x.codes, title: x.title }, courses);
       if (!fitsRow(s)) bad.add(`${x.title} -> ${s}`);

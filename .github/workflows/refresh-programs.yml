@@ -27,6 +27,7 @@ jobs:
     env:
       FETCH_UA: 'Mozilla/5.0 (compatible; catalog-reader)'
       GH_TOKEN: ${{ github.token }}
+      NEW_NAMES: /tmp/new-names.json # names UVU added that have no short one yet: shown in full, listed in the note
       NOTE: /tmp/refresh-note.md # (the runner context can't be read here: GitHub refused the file, 12-15)
     steps:
       - uses: actions/checkout@v4
@@ -60,8 +61,10 @@ jobs:
           git clean -fdq data
 
       - name: Commit the changed data
+        id: commit
         if: steps.read.outputs.result == 'changed' && steps.tests.outcome == 'success'
         run: |
+          BASE=$(git rev-parse HEAD)
           git add data/programs data/courses.json data/catalogs.json data/prereq-courses.json data/short-titles.json data/minors.json data/2025-2026/prereq-courses.json data/2025-2026/minors.json
           if git diff --cached --quiet; then
             echo "No data changes."
@@ -70,15 +73,25 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Refresh programs from UVU's catalog ($(date -u +%Y-%m-%d))"
-          git pull --rebase origin main
+          # The tests ran on this commit. If main got other data or code meanwhile, the two together were never tested: stop.
+          # (git push refuses anything that arrives after the fetch.)
+          git fetch origin main
+          if [ -n "$(git diff --name-only "$BASE" origin/main -- data scripts js)" ]; then
+            echo "::error::main got other data or code during the run; nothing was pushed. Run the refresh again."
+            exit 1
+          fi
+          git rebase origin/main
           git push origin HEAD:main
 
       - name: Leave a note when a person is needed
-        if: always() && (steps.read.outputs.result == 'refused' || steps.read.outputs.remind == 'yes' || steps.read.outcome == 'failure' || steps.tests.outcome == 'failure')
+        if: always() && (steps.read.outputs.result == 'refused' || steps.read.outputs.remind == 'yes' || steps.read.outputs.names == 'yes' || steps.read.outcome == 'failure' || steps.tests.outcome == 'failure' || steps.commit.outcome == 'failure')
         run: |
           [ -f "$NOTE" ] || echo "### Program refresh: the run stopped before it could finish. Nothing was changed on the site." > "$NOTE"
           if [ "${{ steps.tests.outcome }}" = "failure" ]; then
             printf '\n- The tests failed on the new data, so nothing was changed on the site.\n' >> "$NOTE"
+          fi
+          if [ "${{ steps.commit.outcome }}" = "failure" ]; then
+            printf '\n- The new data passed its tests but could not be put on the site (main changed during the run, or the push failed). Nothing was changed; run it again.\n' >> "$NOTE"
           fi
           printf '\nRun: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$NOTE"
           n=$(gh issue list --state open --search 'in:title "Program refresh needs a look"' --json number --jq '.[0].number // empty')
@@ -89,5 +102,5 @@ jobs:
           fi
 
       - name: Mark the run failed when nothing could be changed
-        if: always() && (steps.read.outputs.result == 'refused' || steps.read.outcome == 'failure' || steps.tests.outcome == 'failure')
+        if: always() && (steps.read.outputs.result == 'refused' || steps.read.outcome == 'failure' || steps.tests.outcome == 'failure' || steps.commit.outcome == 'failure')
         run: exit 1

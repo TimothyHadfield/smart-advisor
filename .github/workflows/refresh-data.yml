@@ -19,6 +19,8 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 55
+    env:
+      FETCH_UA: 'Mozilla/5.0 (compatible; catalog-reader)'
     steps:
       - uses: actions/checkout@v4
         with:

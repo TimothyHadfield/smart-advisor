@@ -55,6 +55,26 @@ test('the scheduled refresh reads only what robots.txt allows, slowly, under a p
   assert.match(R('scripts/fetch-program.mjs'), /process\.env\.FETCH_UA/);
 });
 
+// the steps of the workflow file: { name: its text }
+const steps = () => Object.fromEntries(R('.github/workflows/refresh-programs.yml').replace(/\r\n/g, '\n').split(/^      - (?=name: )/m).slice(1).map((s) => [s.match(/^name: (.*)/)[1], s]));
+
+test('the refresh puts nothing on the site that its tests have not seen, and a failed push leaves a note', () => {
+  const all = steps(), commit = all['Commit the changed data'];
+  assert.match(commit, /^        id: commit$/m);
+  assert.doesNotMatch(commit, /git pull/, 'what arrives between the check and the push would go live untested');
+  assert.match(commit, /git diff --name-only "\$BASE" origin\/main -- data scripts js/);
+  assert.ok(commit.indexOf('exit 1') > 0 && commit.indexOf('exit 1') < commit.indexOf('git rebase'), 'it stops before it rebases');
+  for (const name of ['Leave a note when a person is needed', 'Mark the run failed when nothing could be changed']) assert.match(all[name].match(/if: (.*)/)[1], /steps\.commit\.outcome == 'failure'/, name);
+});
+
+test('a new class or requirement without a short name does not stop the month: the note names it', () => {
+  const run = R('scripts/refresh-programs.mjs'), all = steps();
+  assert.match(run, /build-short-titles\.mjs', '--new-names'/);
+  assert.match(run, /names=\$\{/);
+  assert.match(all['Leave a note when a person is needed'].match(/if: (.*)/)[1], /steps\.read\.outputs\.names == 'yes'/);
+  assert.match(R('.github/workflows/refresh-programs.yml'), /^      NEW_NAMES: \S+/m, 'set for the whole job: the name tests excuse exactly the names the note lists');
+});
+
 // two classes as catalog.uvu.edu/courses/ece/ prints them (read 2026-12-15)
 const SUBJECT = `<div class="sc_sccoursedescs">
 <div class="courseblock"><div class="cols noindent"><span class="text detail-code margin--tiny text--semibold text--big"><strong>ECE 1000.</strong></span>  <span class="text detail-title margin--tiny text--semibold text--big"><strong>Introduction to Electrical and Computer Engineering.</strong></span>  <span class="text detail-hours_html margin--tiny text--semibold text--big"><strong>(3 Credits)</strong></span>  </div><div class="noindent"></div><div class="noindent"><div class="courseblockextra noindent">Prerequisite(s): <a href="/search/?P=MATH%201060" title="MATH 1060" class="bubblelink code" onclick="return showCourse(this, 'MATH 1060');">MATH 1060</a> or higher<br/>

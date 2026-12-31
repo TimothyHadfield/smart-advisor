@@ -6,7 +6,8 @@
 //   - hand names in scripts/short-titles-hand.json win; every other title gets the rule-based name
 //     (scripts/lib/short-titles.mjs)
 //   - stores only titles whose short name differs (the box shows the full title otherwise)
-//   - exits 1 and lists any title whose short name doesn't fit the box: write a hand name for it
+//   - a name with no short one that fits is shown in full; the script lists it and exits 1: write a hand name for it
+//     (--new-names <file>, the monthly refresh: write the list there as [{ kind, name, got }] and exit 0)
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { buildModel, flowNodes, flowEdges } from '../js/planner.js';
@@ -123,7 +124,7 @@ export function buildReqLabels(perProgram = reqLabels(), handAll = read('scripts
   for (const l of [...all].sort()) {
     const s = hand[l] ?? reqShort(l);
     if (hand[l] !== undefined) nHand++;
-    if (s === null || (s !== '' && !fitsReq(s))) { bad.push(`label: ${l} -> ${s}`); continue; }
+    if (s === null || (s !== '' && !fitsReq(s))) { bad.push({ kind: 'label', name: l, got: s }); continue; }
     if (s !== l) labels[l] = s;
   }
   // the group names a generic label shows
@@ -131,7 +132,7 @@ export function buildReqLabels(perProgram = reqLabels(), handAll = read('scripts
   for (const n of [...shown].sort()) {
     let s = handNames[n];
     if (s === undefined) { const r = reqShort(n); s = r || n; }
-    if (!fitsReq(s)) { bad.push(`name: ${n} -> ${s}`); continue; }
+    if (!fitsReq(s)) { bad.push({ kind: 'name', name: n, got: s }); continue; }
     if (s !== n) names[n] = s;
   }
   return { labels, names, bad, counts: { labels: all.size, labelHand: nHand } };
@@ -143,7 +144,7 @@ export function buildPicks(perProgram = reqLabels(), hand = read('scripts/short-
   const picks = {}, bad = [];
   for (const [k, s] of Object.entries(hand)) {
     if (!rows.has(k)) continue;
-    if (fitsReq(s)) picks[k] = s; else bad.push(`pick: ${k} -> ${s}`);
+    if (fitsReq(s)) picks[k] = s; else bad.push({ kind: 'pick', name: k, got: s });
   }
   return { picks, bad };
 }
@@ -157,8 +158,14 @@ export function buildShortTitles(perProgram = boxTitles(), hand = read('scripts/
   for (const t of [...all].sort()) {
     const s = hand[t] ?? ruleShort(t).short;
     if (hand[t] !== undefined) nHand++; else nRule++;
-    if (!fitsBox(s)) bad.push(`${t} -> ${s}`);
+    if (!fitsBox(s)) { bad.push({ kind: 'title', name: t, got: s }); continue; }
     if (s !== t) titles[t] = s; else same++;
+  }
+  // two classes of one program under the same name: the one(s) named by rule keep their full name
+  for (const list of perProgram.values()) {
+    const by = new Map();
+    for (const { title: t, joined } of list) if (!joined && !bad.some((b) => b.name === t)) { const s = (titles[t] ?? t).toLowerCase(); by.set(s, (by.get(s) || new Set()).add(t)); }
+    for (const set of by.values()) if (set.size > 1) for (const t of set) if (hand[t] === undefined && titles[t] !== undefined) { bad.push({ kind: 'title', name: t, got: titles[t] }); delete titles[t]; }
   }
   return { titles, bad, counts: { titles: all.size, hand: nHand, rule: nRule, unchanged: same } };
 }
@@ -177,7 +184,7 @@ export function buildRowNames(titles, perProgram = planTitles(), hand = read('sc
     const tries = [lec && titles[lec] && ruleShort(`${titles[lec]} Lab`, fitsRow), ruleShort(t, fitsRow), ruleShort(box, fitsRow)].filter(Boolean);
     const s = hand[t] ?? (tries.find((r) => r.fits) || tries[0]).short;
     if (hand[t] !== undefined) nHand++;
-    if (!fitsRow(s)) { bad.push(`row: ${t} -> ${s}`); continue; }
+    if (!fitsRow(s)) { bad.push({ kind: 'row', name: t, got: s }); continue; }
     rows[t] = s;
   }
   return { rows, bad, counts: { rowHand: nHand } };
@@ -205,5 +212,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   writeFileSync(ROOT + 'data/short-titles.json', JSON.stringify(keepDate(doc, was, 'generated'), null, 1) + '\n');
   console.log(`data/short-titles.json: ${counts.titles} box titles (${counts.hand} hand, ${counts.rule} rule, ${counts.unchanged} already short); ${req.counts.labels} requirement labels (${req.counts.labelHand} hand)`);
   const all = [...bad, ...req.bad, ...pick.bad, ...row.bad];
-  if (all.length) { console.error(`${all.length} short names don't fit; add hand names in scripts/short-titles-hand.json:\n` + all.join('\n')); process.exit(1); }
+  const at = process.argv.indexOf('--new-names');
+  if (at > 0) writeFileSync(process.argv[at + 1], JSON.stringify(all, null, 1) + '\n');
+  if (all.length) {
+    console.error(`${all.length} names have no short one that fits; add hand names in scripts/short-titles-hand.json:\n` + all.map((b) => `${b.kind}: ${b.name} -> ${b.got}`).join('\n'));
+    if (at < 0) process.exit(1);
+  }
 }
